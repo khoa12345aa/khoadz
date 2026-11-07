@@ -1,45 +1,37 @@
 # Checklist công việc (đồ án 1 người)
 
-## 1. Gom code về repo
-- [x] Code ML (`ml/`) lên nhánh `feat/ml-pipeline`
-- [x] Adapter log thật ECS → feature (`ml/src/ecs_to_auth.py`, `ml/src/score_real.py`)
-- [ ] Cấu hình ELK từ Ubuntu server → `platform/wazuh_elastic/` (chạy `collect_elk_config.sh`)
-- [ ] Merge `feat/ml-pipeline` vào `main` qua PR
+Nguồn dữ liệu: **LANL** (auth + redteam). Server ELK (khoa-srv, ES/Kibana 9.5.3) chỉ dùng làm nền
+lưu dữ liệu LANL + alert. Log Win/Linux trong ELK là của project endpoint cũ – không thuộc đồ án này.
 
-## 2. Hạ tầng log (`platform/wazuh_elastic/`)
-- [x] Elasticsearch + Kibana cài bằng apt trên Ubuntu server
-- [x] Winlogbeat (Windows) + Filebeat (Linux), log đã parse vào ES
-- [ ] Index template cho `alerts-ueba`
-- [ ] `docker-compose.yml` tương đương bản apt (để dựng lại bằng 1 lệnh)
+## 1. Nền tảng
+- [x] Repo local + code ML + schema
+- [x] Elasticsearch chạy, cluster green (replica 0), truy cập từ máy dev
+- [x] Index template + index `lanl-auth`, `alerts-ueba` (`platform/wazuh_elastic/setup_es.sh`)
+- [x] Tải LANL `redteam.txt.gz`; `auth.txt.gz` (7,6 GB)
+- [x] Môi trường Python `ml/.venv` (có torch)
 
-## 3. Data & ML (`ml/`)
-- [x] A1 Đọc, lọc subset LANL (CERT: đưa vào hướng phát triển)
-- [x] A2 Feature engineering theo user × giờ (32 feature)
-- [x] A3 Baseline thống kê (z-score, IQR, peer group)
-- [x] A4 Isolation Forest, Autoencoder, LOF; tinh chỉnh theo PR-AUC
-- [x] A5 Bộ phân loại người thật / bot
-- [x] A6 Đánh giá P/R/F1, ROC-AUC, PR-AUC, ablation
-- [x] A7 Mapping MITRE ATT&CK
-- [x] A8 Xuất alert đúng schema, đẩy vào ES
-- [ ] Chạy trên LANL thật → số liệu báo cáo (`reports/metrics.md`, `roc_pr.png`, `ablation.csv`)
-- [ ] Chạy `score_real.py` trên log thật (sau khi có ≥ 3 ngày baseline)
+## 2. Data & ML (`ml/`)
+- [x] Code A1–A8 (feature, thống kê, IF/AE/LOF, người/bot, đánh giá, MITRE, export alert)
+- [x] Chạy thử pipeline bằng dữ liệu giả + đẩy alert vào ES (29 alert, mapping đúng)
+- [ ] Chạy trên LANL thật → `reports/metrics.md`, `roc_pr.png`, `ablation.csv`
+- [ ] Nạp subset LANL vào index `lanl-auth` (cho dashboard + agent tra lịch sử user)
 
-## 4. Demo tấn công trong lab
-- [ ] Brute force SSH (hydra), RDP ngoài giờ, lateral movement NTLM (psexec)
-- [ ] Ghi `attacks.csv` (user,start,end) → đo P/R/F1 trên log thật
-
-## 5. Rule (`platform/rules/`)
+## 3. Rule (`platform/rules/`)
 - [ ] 4–6 rule Sigma-style + test case (ngưỡng đồng bộ `ml/src/rules.py`)
 
-## 6. AI Agent (`platform/agent/`)
+## 4. AI Agent (`platform/agent/`)
 - [ ] LangChain + Claude API; input alert JSON
-- [ ] Tool: lịch sử user trong ES, baseline user/peer, tra MITRE
-- [ ] Output `agent_analysis` đúng schema, ghi ngược vào alert
+- [ ] Tool: lịch sử user (`lanl-auth`), baseline user/peer, tra MITRE
+- [ ] Output `agent_analysis` đúng schema, ghi ngược vào `alerts-ueba`
 
-## 7. API + Dashboard (`platform/api/`, `platform/dashboard/`)
+## 5. API + Dashboard
 - [ ] FastAPI: list/chi tiết alert, gọi agent, duyệt/từ chối hành động (có log)
 - [ ] Kibana dashboard: severity, MITRE, top user, timeline
 
-## 8. Đóng gói & báo cáo
+## 6. Đóng gói & báo cáo
 - [ ] Script demo end-to-end
 - [ ] Báo cáo 7 chương (`report/`), slide, tập bảo vệ
+
+## Mở rộng (tuỳ chọn)
+- [x] Adapter log endpoint thật ECS → feature (`ml/src/ecs_to_auth.py`, `score_real.py`)
+- [ ] `linux.v2.conf` (grok sshd/login/sudo) cho Logstash
