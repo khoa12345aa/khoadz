@@ -256,7 +256,16 @@ def main():
     a = ap.parse_args()
 
     docs = read_es(a.es, a.index, a.since, a.until) if a.es else read_ndjson(a.file)
-    df = to_auth_rows(docs)
+    try:
+        df = to_auth_rows(docs)
+    except Exception as e:  # lỗi kết nối / xác thực ES -> báo ngắn gọn thay vì traceback
+        name = type(e).__name__
+        if name == "AuthenticationException":
+            raise SystemExit("Sai user/mật khẩu ES (401). Kiểm tra biến ELASTIC_PASSWORD "
+                             "(CMD: set \"ELASTIC_PASSWORD=...\" – không gõ dấu < >).")
+        if name in ("ConnectionError", "ConnectionTimeout", "TransportError"):
+            raise SystemExit(f"Không kết nối được {a.es}: {e}")
+        raise
     if df.empty:
         raise SystemExit("Không có sự kiện xác thực nào – kiểm tra index/khoảng thời gian/tên trường.")
     df = finalize(df, a.tz_offset)
