@@ -216,7 +216,7 @@ def main():
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--es", help="URL Elasticsearch, vd https://192.168.1.10:9200")
     src.add_argument("--file", help="file NDJSON/JSON đã export")
-    ap.add_argument("--index", default="winlogbeat-*,filebeat-*")
+    ap.add_argument("--index", default="winlogbeat-*,linux-logs-*,filebeat-*")
     ap.add_argument("--since", default="now-7d/d")
     ap.add_argument("--until", default="now")
     ap.add_argument("--tz-offset", type=float, default=7, help="giờ địa phương so với UTC (VN = 7)")

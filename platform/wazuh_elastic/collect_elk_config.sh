@@ -22,6 +22,7 @@ copy /etc/kibana/kibana.yml              kibana/kibana.yml
 copy /etc/logstash/logstash.yml          logstash/logstash.yml
 copy /etc/logstash/pipelines.yml         logstash/pipelines.yml
 copy /etc/logstash/conf.d                logstash/conf.d
+copy /etc/logstash/pipelines             logstash/pipelines
 copy /etc/filebeat/filebeat.yml          filebeat/filebeat.yml
 copy /etc/filebeat/modules.d             filebeat/modules.d
 # chỉ giữ module đang bật (file .yml, không phải .disabled)
@@ -45,7 +46,10 @@ if [[ -n ${ES_PASS:-} ]]; then
   # 1 document mẫu mỗi loại -> dùng để kiểm tra adapter ml/src/ecs_to_auth.py
   c 'winlogbeat-*/_search?size=3&q=event.code:4624&pretty' > "$OUT/sample_win_4624.json"
   c 'winlogbeat-*/_search?size=3&q=event.code:4625&pretty' > "$OUT/sample_win_4625.json"
-  c 'filebeat-*/_search?size=3&q=process.name:sshd&pretty' > "$OUT/sample_linux_sshd.json"
+  c 'linux-logs-*/_search?size=3&q=sshd&pretty'           > "$OUT/sample_linux_sshd.json"
+  c 'linux-logs-*/_search?size=3&q=Failed%20password&pretty' > "$OUT/sample_linux_ssh_fail.json"
+  c 'linux-logs-2026.09.30/_mapping?pretty'                    > "$OUT/mapping_linux.json"
+  c 'winlogbeat-9.5.3-2026.09.30/_mapping?pretty'                    > "$OUT/mapping_winlogbeat.json"
   echo "  + es_info, index_templates, ingest_pipelines, indices, sample_*.json"
 else
   echo "  (bỏ qua – đặt ES_PASS để lấy)"
