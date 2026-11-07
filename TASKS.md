@@ -7,7 +7,8 @@ lưu dữ liệu LANL + alert. Log Win/Linux trong ELK là của project endpoin
 - [x] Repo local + code ML + schema
 - [x] Elasticsearch chạy, cluster green (replica 0), truy cập từ máy dev
 - [x] Index template + index `lanl-auth`, `alerts-ueba` (`platform/wazuh_elastic/setup_es.sh`)
-- [x] Tải LANL `redteam.txt.gz`; `auth.txt.gz` (7,6 GB)
+- [x] Tải LANL `redteam.txt.gz`
+- [ ] Tải LANL `auth.txt.gz` (7,6 GB) – đang tải song song, ~4 giờ
 - [x] Môi trường Python `ml/.venv` (có torch)
 
 ## 2. Data & ML (`ml/`)
