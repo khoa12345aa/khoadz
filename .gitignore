@@ -17,3 +17,6 @@ platform/**/data/
 node_modules/
 .DS_Store
 !.gitkeep
+# kết quả chấm log thật (chứa user/IP lab)
+ml/reports/*_real*
+ml/reports/real_report.md

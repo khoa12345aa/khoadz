@@ -105,7 +105,8 @@ def map_windows(doc) -> dict | None:
         auth = "NTLM"
     else:
         pkg = str(ed("AuthenticationPackageName") or ed("LogonProcessName") or "?")
-        auth = ("Kerberos" if "kerberos" in pkg.lower() else "NTLM" if "ntlm" in pkg.lower()
+        auth = ("Kerberos" if "kerberos" in pkg.lower()
+                else "NTLM" if any(k in pkg.lower() for k in ("ntlm", "msv1_0", "authentication_package_v1_0"))
                 else "Negotiate" if "negotiate" in pkg.lower() else pkg)
     lt = LOGON_TYPE.get(str(ed("LogonType")), "?") if code not in ("4768", "4769", "4776") else "Network"
     if code == "4648":
@@ -125,7 +126,7 @@ def map_windows(doc) -> dict | None:
 
 # --- Linux: dòng syslog thô (linux.conf trên server chưa grok) ---------------------
 # "Sep 12 16:02:01 host sshd[123]: ..."  hoặc  "2026-09-12T16:02:01.1+07:00 host sshd[123]: ..."
-RE_SYSLOG = re.compile(r"^(?:[A-Z][a-z]{2}\s+\d+\s+[\d:]+|\d{4}-\d\d-\d\dT\S+)\s+(?P<host>\S+)\s+"
+RE_SYSLOG = re.compile(r"^(?:[A-Z][a-z]{2}\s+\d+\s+[\d:]+|(?P<iso>\d{4}-\d\d-\d\dT\S+))\s+(?P<host>\S+)\s+"
                        r"(?P<prog>[^\s\[:]+)(?:\[\d+\])?:\s+(?P<msg>.*)$")
 RE_REPEAT = re.compile(r"^message repeated (?P<n>\d+) times: \[\s*(?P<msg>.*?)\s*\]$")
 RE_SSH = re.compile(r"^(?P<res>Accepted|Failed) (?P<method>[\w/\-]+) for (?:invalid user )?"
@@ -134,6 +135,9 @@ RE_SSH = re.compile(r"^(?P<res>Accepted|Failed) (?P<method>[\w/\-]+) for (?:inva
 RE_LOGIN = re.compile(r"^pam_unix\((?:login|gdm-password|lightdm):session\): session opened for user "
                       r"(?P<user>[^\s(]+)")
 RE_LOGIN_FAIL = re.compile(r"^FAILED LOGIN \(\d+\) on '\S+' FOR '(?P<user>[^']+)'")
+# sai mật khẩu ở màn hình đăng nhập GNOME / console (sshd đã có dòng "Failed ..." nên không lấy)
+RE_PAM_FAIL = re.compile(r"^pam_unix\((?:login|gdm-password|lightdm):auth\): authentication failure;"
+                         r".*?\buser=(?P<user>\S+)")
 
 
 def _parse_linux_message(doc) -> tuple[str, dict] | None:
@@ -142,16 +146,20 @@ def _parse_linux_message(doc) -> tuple[str, dict] | None:
     m = RE_SYSLOG.match(raw)
     prog, msg = (m["prog"].lower(), m["msg"]) if m else \
         (str(get(doc, "process.name", default="")).lower(), raw)
+    # @timestamp của linux-logs-* là lúc Filebeat gửi, không phải lúc xảy ra -> ưu tiên giờ ISO trong log
+    ts = int(pd.Timestamp(m["iso"]).timestamp()) if m and m["iso"] else None
     n = 1
     if r := RE_REPEAT.match(msg):  # rsyslog gộp dòng trùng
         n, msg = int(r["n"]), r["msg"]
     if prog == "sshd" and (s := RE_SSH.match(msg)):
         return prog, {"user": s["user"], "ip": s["ip"], "ok": s["res"] == "Accepted",
-                      "method": s["method"].lower(), "repeat": n}
+                      "method": s["method"].lower(), "repeat": n, "ts": ts}
     if prog == "login" and (s := RE_LOGIN_FAIL.match(msg)):
-        return prog, {"user": s["user"], "ip": None, "ok": False, "method": "", "repeat": n}
+        return prog, {"user": s["user"], "ip": None, "ok": False, "method": "", "repeat": n, "ts": ts}
     if (s := RE_LOGIN.match(msg)):
-        return "login", {"user": s["user"], "ip": None, "ok": True, "method": "", "repeat": n}
+        return "login", {"user": s["user"], "ip": None, "ok": True, "method": "", "repeat": n, "ts": ts}
+    if (s := RE_PAM_FAIL.match(msg)):
+        return "login", {"user": s["user"], "ip": None, "ok": False, "method": "", "repeat": n, "ts": ts}
     return None
 
 
@@ -177,7 +185,7 @@ def map_linux(doc) -> dict | None:
     src = _host(info["ip"]) or dst
     auth = ("SSH-key" if "publickey" in info["method"] else "SSH-password") if proc == "sshd" \
         else "Local"
-    return {"time": _ts(doc), "user": f"{info['user']}@{dst}", "dst_user": f"{info['user']}@{dst}",
+    return {"time": info.get("ts") or _ts(doc), "user": f"{info['user']}@{dst}", "dst_user": f"{info['user']}@{dst}",
             "src_comp": src, "dst_comp": dst, "auth_type": auth,
             "logon_type": "RemoteInteractive" if proc == "sshd" else "Interactive",
             "auth_orient": "LogOn", "success": info["ok"], "os": "linux",
@@ -200,7 +208,9 @@ def to_auth_rows(docs) -> pd.DataFrame:
 
 def finalize(df: pd.DataFrame, tz_offset: float) -> pd.DataFrame:
     df = df.sort_values("time", kind="stable").reset_index(drop=True)
-    df["is_machine"] = df["user"].str.contains(r"\$@", regex=True)
+    # tài khoản máy (C$) + tài khoản dịch vụ ảo của Windows (vd sshd_1234@VIRTUAL USERS của OpenSSH)
+    df["is_machine"] = df["user"].str.contains(r"\$@|@(?:VIRTUAL USERS|NT SERVICE|WINDOW MANAGER)$",
+                                               regex=True)
     # "day" theo giờ địa phương để active_hours_day / hour_entropy_day có nghĩa
     df["day"] = ((df["time"] + int(tz_offset * 3600)) // 86400).astype("int32")
     for c in ["dst_user", "src_comp", "dst_comp", "auth_type", "logon_type", "auth_orient"]:
@@ -236,7 +246,9 @@ def read_es(url, index, since, until, size=2000):
         "filter": [{"range": {"@timestamp": {"gte": since, "lt": until}}}],
         "should": [{"terms": {"event.code": sorted(WIN_CODES)}},
                    {"terms": {"event.dataset": ["system.auth"]}},
-                   {"terms": {"process.name": ["sshd", "login"]}}],
+                   {"terms": {"process.name": ["sshd", "login"]}},
+                   # linux-logs-* (linux.conf chưa grok): lấy nguyên auth.log / secure
+                   {"terms": {"log.file.path.keyword": ["/var/log/auth.log", "/var/log/secure"]}}],
         "minimum_should_match": 1}}
     print(f"  truy vấn {url}/{index} từ {since} đến {until} ...")
     yield from helpers.scan(es, index=index, query={"query": query}, size=size,

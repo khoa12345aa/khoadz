@@ -48,10 +48,10 @@ def add_attack_labels(feat: pd.DataFrame, path: str | None, window: int) -> pd.D
     return feat
 
 
-def fit_local(base: pd.DataFrame, all_feat: pd.DataFrame):
+def fit_local(base: pd.DataFrame, all_feat: pd.DataFrame, min_windows: int = 20):
     """Học baseline trên giai đoạn đầu của chính môi trường này."""
     hum = base[~base.is_machine]
-    if len(hum) < 20:
+    if len(hum) < min_windows:
         raise SystemExit(f"Baseline chỉ có {len(hum)} cửa sổ của user người – cần thêm ngày log "
                          "(tăng --baseline-days hoặc thu log lâu hơn).")
     prep = Prep(ALL_FEATURES).fit(hum)
@@ -135,6 +135,8 @@ def main():
     ap.add_argument("--inp", default="real_auth")
     ap.add_argument("--mode", choices=["local", "lanl"], default="local")
     ap.add_argument("--baseline-days", type=int, default=3)
+    ap.add_argument("--min-baseline", type=int, default=20,
+                    help="số cửa sổ user người tối thiểu trong baseline (lab ít log có thể hạ, kết quả kém tin cậy)")
     ap.add_argument("--window", type=int, default=3600)
     ap.add_argument("--tz-offset", type=float, default=7)
     ap.add_argument("--labels", default=None)
@@ -158,7 +160,7 @@ def main():
     if a.mode == "lanl":
         m = joblib.load(MODELS / "ueba_models.joblib")
     else:
-        m = fit_local(feat[feat.split == "train"], feat)
+        m = fit_local(feat[feat.split == "train"], feat, a.min_baseline)
         joblib.dump(m, MODELS / "ueba_real.joblib")
     out = score(m, feat)
     save_df(out, "scores_real")
