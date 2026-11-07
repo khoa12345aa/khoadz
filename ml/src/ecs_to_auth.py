@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import json
+import re
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -122,34 +123,65 @@ def map_windows(doc) -> dict | None:
             "os": "windows"}
 
 
+# --- Linux: dòng syslog thô (linux.conf trên server chưa grok) ---------------------
+# "Sep 12 16:02:01 host sshd[123]: ..."  hoặc  "2026-09-12T16:02:01.1+07:00 host sshd[123]: ..."
+RE_SYSLOG = re.compile(r"^(?:[A-Z][a-z]{2}\s+\d+\s+[\d:]+|\d{4}-\d\d-\d\dT\S+)\s+(?P<host>\S+)\s+"
+                       r"(?P<prog>[^\s\[:]+)(?:\[\d+\])?:\s+(?P<msg>.*)$")
+RE_REPEAT = re.compile(r"^message repeated (?P<n>\d+) times: \[\s*(?P<msg>.*?)\s*\]$")
+RE_SSH = re.compile(r"^(?P<res>Accepted|Failed) (?P<method>[\w/\-]+) for (?:invalid user )?"
+                    r"(?P<user>\S+) from (?P<ip>\S+) port \d+")
+# đăng nhập tại console (tty) – "pam_unix(login:session): session opened for user khoa(uid=..)"
+RE_LOGIN = re.compile(r"^pam_unix\((?:login|gdm-password|lightdm):session\): session opened for user "
+                      r"(?P<user>[^\s(]+)")
+RE_LOGIN_FAIL = re.compile(r"^FAILED LOGIN \(\d+\) on '\S+' FOR '(?P<user>[^']+)'")
+
+
+def _parse_linux_message(doc) -> tuple[str, dict] | None:
+    """Trả về (prog, thông tin) từ message thô; None nếu không phải sự kiện đăng nhập."""
+    raw = str(get(doc, "message", "event.original", default=""))
+    m = RE_SYSLOG.match(raw)
+    prog, msg = (m["prog"].lower(), m["msg"]) if m else \
+        (str(get(doc, "process.name", default="")).lower(), raw)
+    n = 1
+    if r := RE_REPEAT.match(msg):  # rsyslog gộp dòng trùng
+        n, msg = int(r["n"]), r["msg"]
+    if prog == "sshd" and (s := RE_SSH.match(msg)):
+        return prog, {"user": s["user"], "ip": s["ip"], "ok": s["res"] == "Accepted",
+                      "method": s["method"].lower(), "repeat": n}
+    if prog == "login" and (s := RE_LOGIN_FAIL.match(msg)):
+        return prog, {"user": s["user"], "ip": None, "ok": False, "method": "", "repeat": n}
+    if (s := RE_LOGIN.match(msg)):
+        return "login", {"user": s["user"], "ip": None, "ok": True, "method": "", "repeat": n}
+    return None
+
+
 def map_linux(doc) -> dict | None:
+    if "winlog" in doc:
+        return None
     ds = str(get(doc, "event.dataset", "fileset.name", default=""))
-    proc = str(get(doc, "process.name", "system.auth.program", default="")).lower()
-    cats = get(doc, "event.category", default="")
-    if not ("auth" in ds or "authentication" in str(cats) or proc in ("sshd", "login")):
+    if not any(k in ds for k in ("auth", "linux", "system")) and not get(doc, "process.name"):
         return None
-    if proc not in ("sshd", "login", "gdm-password", "lightdm"):
-        return None  # sudo/su/cron: không phải sự kiện đăng nhập, bỏ qua (có thể bổ sung sau)
-    outcome = get(doc, "event.outcome")
-    msg = str(get(doc, "message", default=""))
-    if outcome is None:  # pipeline tự viết (grok) có thể chưa có event.outcome
-        if "Accepted" in msg:
-            outcome = "success"
-        elif "Failed" in msg or "Invalid user" in msg or "authentication failure" in msg:
-            outcome = "failure"
-        else:
-            return None  # "Disconnected", "session closed"... không tính
     name = get(doc, "user.name", "system.auth.user")
-    if not name:
-        return None
+    outcome = get(doc, "event.outcome")
+    proc = str(get(doc, "process.name", "system.auth.program", default="")).lower()
+    if name and outcome and proc in ("sshd", "login"):  # đã parse sẵn (Filebeat module / grok)
+        info = {"user": name, "ip": get(doc, "source.ip", "source.address", "system.auth.ssh.ip"),
+                "ok": outcome == "success", "repeat": int(get(doc, "system.syslog.repeat", default=1)),
+                "method": str(get(doc, "system.auth.ssh.method", default="")).lower()}
+    else:
+        p = _parse_linux_message(doc)
+        if p is None:
+            return None
+        proc, info = p
     dst = _host(get(doc, "host.name", "host.hostname", "agent.hostname"))
-    src = _host(get(doc, "source.ip", "source.address", "system.auth.ssh.ip")) or dst
-    method = str(get(doc, "system.auth.ssh.method", default="")).lower()
-    auth = "SSH-key" if "publickey" in method else "SSH-password" if proc == "sshd" else "Local"
-    return {"time": _ts(doc), "user": f"{name}@{dst}", "dst_user": f"{name}@{dst}",
+    src = _host(info["ip"]) or dst
+    auth = ("SSH-key" if "publickey" in info["method"] else "SSH-password") if proc == "sshd" \
+        else "Local"
+    return {"time": _ts(doc), "user": f"{info['user']}@{dst}", "dst_user": f"{info['user']}@{dst}",
             "src_comp": src, "dst_comp": dst, "auth_type": auth,
             "logon_type": "RemoteInteractive" if proc == "sshd" else "Interactive",
-            "auth_orient": "LogOn", "success": outcome == "success", "os": "linux"}
+            "auth_orient": "LogOn", "success": info["ok"], "os": "linux",
+            "repeat": info["repeat"]}
 
 
 def to_auth_rows(docs) -> pd.DataFrame:
@@ -161,7 +193,7 @@ def to_auth_rows(docs) -> pd.DataFrame:
         if r is None or r["time"] is None:
             skipped += 1
             continue
-        rows.append(r)
+        rows.extend([r] * r.pop("repeat", 1))  # "message repeated N times" -> N sự kiện
     print(f"  {n:,} document -> {len(rows):,} sự kiện xác thực (bỏ {skipped:,})")
     return pd.DataFrame(rows)
 
