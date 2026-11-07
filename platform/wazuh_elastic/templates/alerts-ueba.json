@@ -1,0 +1,43 @@
+{
+  "index_patterns": ["alerts-ueba*"],
+  "priority": 200,
+  "_meta": {"description": "Alert UEBA theo schema/alert.schema.json (+ trường xử lý của analyst)"},
+  "template": {
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+    "mappings": {
+      "dynamic": "false",
+      "properties": {
+        "alert_id":      {"type": "keyword"},
+        "timestamp":     {"type": "date"},
+        "user":          {"type": "keyword"},
+        "src_host":      {"type": "keyword"},
+        "dst_host":      {"type": "keyword"},
+        "source":        {"type": "keyword"},
+        "rule_id":       {"type": "keyword"},
+        "anomaly_score": {"type": "float"},
+        "is_human_prob": {"type": "float"},
+        "severity":      {"type": "keyword"},
+        "mitre": {
+          "properties": {
+            "tactic":         {"type": "keyword"},
+            "technique_id":   {"type": "keyword"},
+            "technique_name": {"type": "keyword"}
+          }
+        },
+        "features": {"type": "object", "dynamic": true},
+        "agent_analysis": {
+          "properties": {
+            "summary":            {"type": "text"},
+            "explanation":        {"type": "text"},
+            "confidence":         {"type": "float"},
+            "recommended_action": {"type": "keyword"},
+            "requires_approval":  {"type": "boolean"}
+          }
+        },
+        "status":      {"type": "keyword"},
+        "reviewed_by": {"type": "keyword"},
+        "reviewed_at": {"type": "date"}
+      }
+    }
+  }
+}

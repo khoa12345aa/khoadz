@@ -1,0 +1,26 @@
+{
+  "index_patterns": ["lanl-auth*"],
+  "priority": 200,
+  "_meta": {"description": "Sự kiện xác thực LANL (subset) nạp vào ES để dashboard/agent tra lịch sử user"},
+  "template": {
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "30s"},
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp":  {"type": "date"},
+        "time":        {"type": "long", "doc_values": true},
+        "day":         {"type": "integer"},
+        "user":        {"type": "keyword"},
+        "dst_user":    {"type": "keyword"},
+        "src_comp":    {"type": "keyword"},
+        "dst_comp":    {"type": "keyword"},
+        "auth_type":   {"type": "keyword"},
+        "logon_type":  {"type": "keyword"},
+        "auth_orient": {"type": "keyword"},
+        "success":     {"type": "boolean"},
+        "is_machine":  {"type": "boolean"},
+        "redteam":     {"type": "boolean"}
+      }
+    }
+  }
+}
