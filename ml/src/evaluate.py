@@ -22,15 +22,15 @@ from sklearn.metrics import (average_precision_score, confusion_matrix,  # noqa:
                              precision_recall_curve, precision_recall_fscore_support,
                              roc_auc_score, roc_curve)
 
-from common import FEATURE_GROUPS, MODELS, REPORTS, load_df, load_json  # noqa: E402
+from common import FEATURE_GROUPS, MODELS, RARITY_FEATURES, REPORTS, load_df, load_json  # noqa: E402
 from models import IFModel, Prep  # noqa: E402
-from statistical import DEV_FEATURES, MODEL_FEATURES  # noqa: E402
+from statistical import DEV_FEATURES, LATERAL_FEATURES, MODEL_FEATURES  # noqa: E402
 
-ABLATION_GROUPS = {**FEATURE_GROUPS, "deviation": DEV_FEATURES}
+ABLATION_GROUPS = {**FEATURE_GROUPS, "deviation": DEV_FEATURES, "rarity": RARITY_FEATURES}
 
 METHODS = {"zscore": "Z-score (user)", "iqr": "IQR (user)", "peer_z": "Peer group z",
            "stat": "Thống kê tổng hợp", "rule": "Rule-only", "if": "Isolation Forest",
-           "ae": "Autoencoder", "lof": "LOF", "combined": "Kết hợp (rule+thống kê+ML)"}
+           "ae": "Autoencoder", "ecod": "ECOD", "combined": "Kết hợp (ECOD + IF)"}
 
 
 def metrics(y, s, thr):
@@ -134,8 +134,9 @@ def main():
         trc = tr[tr.label == 0] if cfg.get("clean_train") else tr
         p_if = cfg["params"].get("if", {})
         abl = []
-        for g in ["(đầy đủ)"] + list(ABLATION_GROUPS):
-            feats = MODEL_FEATURES if g == "(đầy đủ)" else [f for f in MODEL_FEATURES if f not in ABLATION_GROUPS[g]]
+        groups = [g for g, fs in ABLATION_GROUPS.items() if set(fs) & set(LATERAL_FEATURES)]
+        for g in ["(đầy đủ)"] + groups:
+            feats = LATERAL_FEATURES if g == "(đầy đủ)" else [f for f in LATERAL_FEATURES if f not in ABLATION_GROUPS[g]]
             prep = Prep(feats).fit(trc)
             s = IFModel(**p_if).fit(prep.transform(trc)).score(prep.transform(te))
             abl.append({"bỏ nhóm": g, "roc_auc": roc_auc_score(y, s), "pr_auc": average_precision_score(y, s)})

@@ -1,5 +1,5 @@
-"""A4 – Mô hình phát hiện bất thường không giám sát: Isolation Forest (chính),
-Autoencoder (PyTorch; tự fallback sang sklearn MLP nếu chưa cài torch), LOF.
+"""A4 – Mô hình phát hiện bất thường không giám sát: Isolation Forest và ECOD (chính),
+Autoencoder (PyTorch; tự fallback sang sklearn MLP nếu chưa cài torch) để so sánh.
 
 Mọi model trả về điểm "càng cao càng bất thường".
 """
@@ -8,7 +8,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
-from sklearn.neighbors import LocalOutlierFactor
 from sklearn.preprocessing import StandardScaler
 
 from common import COUNT_FEATURES
@@ -50,18 +49,28 @@ class IFModel:
         return -self.m.score_samples(X)
 
 
-class LOFModel:
-    def __init__(self, n_neighbors=20, max_train=50_000, seed=42):
-        self.k, self.max_train, self.seed = n_neighbors, max_train, seed
+class ECODModel:
+    """ECOD (Li et al., 2022): cộng độ hiếm theo phân phối thực nghiệm của từng feature, không có tham số cần chỉnh."""
 
     def fit(self, X):
-        if len(X) > self.max_train:
-            X = X[np.random.default_rng(self.seed).choice(len(X), self.max_train, replace=False)]
-        self.m = LocalOutlierFactor(n_neighbors=self.k, novelty=True, n_jobs=-1).fit(X)
+        self.ref = np.sort(X, axis=0)
+        mean, std = X.mean(axis=0), X.std(axis=0)
+        self.left_skew = ((X - mean) ** 3).mean(axis=0) / np.clip(std ** 3, 1e-12, None) < 0
         return self
 
+    def tails(self, X):
+        """-log xác suất đuôi trái và phải của từng feature."""
+        n = self.ref.shape[0]
+        left, right = np.empty(X.shape), np.empty(X.shape)
+        for j in range(X.shape[1]):
+            left[:, j] = -np.log((np.searchsorted(self.ref[:, j], X[:, j], side="right") + 1) / (n + 1))
+            right[:, j] = -np.log((n - np.searchsorted(self.ref[:, j], X[:, j], side="left") + 1) / (n + 1))
+        return left, right
+
     def score(self, X):
-        return -self.m.score_samples(X)
+        left, right = self.tails(X)
+        auto = np.where(self.left_skew, left, right)
+        return np.max([left.sum(axis=1), right.sum(axis=1), auto.sum(axis=1)], axis=0)
 
 
 class AEModel:

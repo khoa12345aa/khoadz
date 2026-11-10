@@ -1,5 +1,5 @@
-"""A3+A4+A5 – Huấn luyện toàn bộ: thống kê, rule baseline, Isolation Forest,
-Autoencoder, LOF, bộ phân loại người/bot; tinh chỉnh trên tập validation;
+"""A3+A4+A5 – Huấn luyện toàn bộ: thống kê, rule baseline, ECOD, Isolation Forest trên nhóm
+di chuyển ngang, Autoencoder để so sánh, bộ phân loại người/bot; tinh chỉnh trên tập validation;
 lưu model và bảng điểm cho evaluate.py / export_alerts.py.
 
 Chia train/val/test THEO THỜI GIAN (không shuffle):
@@ -16,13 +16,15 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
 
-from common import MODELS, load_df, save_df, save_json
+from common import MODELS, RARITY_FEATURES, load_df, save_df, save_json
 from human_bot import HumanBotClassifier
-from models import AEModel, ECDF, IFModel, LOFModel, Prep
+from models import AEModel, ECDF, ECODModel, IFModel, Prep
+from rarity import rarity_table
 from rules import apply_rules
-from statistical import MODEL_FEATURES, StatBaseline
+from statistical import LATERAL_FEATURES, MODEL_FEATURES, StatBaseline
 
-DEFAULT_WEIGHTS = {"if": 0.35, "ae": 0.25, "stat": 0.25, "rule": 0.15}
+DEFAULT_WEIGHTS = {"ecod": 0.5, "if": 0.5}
+QUARANTINE_QUANTILE = 0.995  # cửa sổ có điểm thống kê vượt ngưỡng này không được học làm bình thường
 
 
 def split_days(feat, train_end, val_end):
@@ -39,7 +41,7 @@ def pr_auc(y, s):
     return float(average_precision_score(y, s)) if y.sum() > 0 else float("nan")
 
 
-def tune(Xtr, Xva, yva, quick=False):
+def tune(Xtr_if, Xva_if, Xtr, Xva, yva, quick=False):
     """Chọn tham số theo PR-AUC trên validation (nếu val có nhãn red team)."""
     best = {"if": dict(n_estimators=300, max_samples=256, max_features=1.0), "ae": dict(bottleneck=4)}
     log = []
@@ -51,7 +53,7 @@ def tune(Xtr, Xva, yva, quick=False):
         grid_if = grid_if[:2]
     best_s = -1
     for ne, ms, mf in grid_if:
-        s = pr_auc(yva, IFModel(ne, min(ms, len(Xtr)), mf).fit(Xtr).score(Xva))
+        s = pr_auc(yva, IFModel(ne, min(ms, len(Xtr_if)), mf).fit(Xtr_if).score(Xva_if))
         log.append({"model": "if", "n_estimators": ne, "max_samples": ms, "max_features": mf, "val_pr_auc": s})
         if s > best_s:
             best_s, best["if"] = s, dict(n_estimators=ne, max_samples=ms, max_features=mf)
@@ -68,6 +70,7 @@ def tune(Xtr, Xva, yva, quick=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inp", default="features")
+    ap.add_argument("--events", default="auth_subset", help="bảng sự kiện để tính độ hiếm")
     ap.add_argument("--train-end-day", type=int, default=None)
     ap.add_argument("--val-end-day", type=int, default=None)
     ap.add_argument("--clean-train", action="store_true",
@@ -95,22 +98,37 @@ def main():
     stat = StatBaseline().fit(tr)
     st = stat.score(hum)
     hum = pd.concat([hum, stat.deviations(hum, fitted=hum.index.isin(tr.index))], axis=1)
+    print("    Độ hiếm có tần suất (bỏ cửa sổ bị cảnh báo khỏi lịch sử)")
+    in_fit = hum.index.isin(tr.index)
+    limit = np.quantile(st.stat.to_numpy()[in_fit], QUARANTINE_QUANTILE)
+    flagged = hum.loc[st.stat.to_numpy() >= limit, ["user", "win"]]
+    ev = load_df(a.events)
+    ev = ev.loc[~ev.is_machine.to_numpy(), ["user", "src_comp", "dst_comp", "time"]]
+    print(f"    {len(flagged):,} cửa sổ bị cách ly, {len(ev):,} sự kiện")
+    rt = rarity_table(ev, flagged).reset_index()
+    del ev
+    idx = hum.index
+    hum = hum.merge(rt, on=["user", "win"], how="left")
+    hum.index = idx
+    hum[RARITY_FEATURES] = hum[RARITY_FEATURES].fillna(0)
     tr = hum.loc[tr.index]
     rl = apply_rules(hum)
 
     print("[2/5] Chuẩn hoá feature + tinh chỉnh")
     prep = Prep(MODEL_FEATURES).fit(tr)
     Xtr, Xall = prep.transform(tr), prep.transform(hum)
-    va = hum.split == "val"
+    prep_if = Prep(LATERAL_FEATURES).fit(tr)
+    Xtr_if, Xall_if = prep_if.transform(tr), prep_if.transform(hum)
+    va = (hum.split == "val").to_numpy()
     params, tune_log = ({"if": {}, "ae": {}}, []) if a.no_tune else \
-        tune(Xtr, Xall[va.values], hum.label[va].to_numpy(), a.quick)
+        tune(Xtr_if, Xall_if[va], Xtr, Xall[va], hum.label.to_numpy()[va], a.quick)
 
-    print("[3/5] Isolation Forest / Autoencoder / LOF")
-    m_if = IFModel(**params["if"]).fit(Xtr)
+    print("[3/5] ECOD / Isolation Forest / Autoencoder")
+    m_ecod = ECODModel().fit(Xtr)
+    m_if = IFModel(**params["if"]).fit(Xtr_if)
     m_ae = AEModel(**params["ae"]).fit(Xtr, verbose=True)
     print(f"    AE backend: {m_ae.backend}")
-    m_lof = LOFModel().fit(Xtr)
-    raw = {"if": m_if.score(Xall), "ae": m_ae.score(Xall), "lof": m_lof.score(Xall),
+    raw = {"if": m_if.score(Xall_if), "ecod": m_ecod.score(Xall), "ae": m_ae.score(Xall),
            "zscore": st.zscore.to_numpy(), "iqr": st.iqr.to_numpy(), "peer_z": st.peer_z.to_numpy(),
            "stat": st.stat.to_numpy(), "rule": rl.rule.to_numpy()}
 
@@ -140,11 +158,12 @@ def main():
     out["rule_id"], out["n_rules"] = rl.rule_id, rl.n_rules
     p = save_df(out, "scores")
 
-    joblib.dump({"prep": prep, "if": m_if, "ae": m_ae, "lof": m_lof, "stat": stat,
+    joblib.dump({"prep": prep, "prep_if": prep_if, "if": m_if, "ecod": m_ecod, "ae": m_ae, "stat": stat,
                  "human_bot": hb, "ecdf": ecdf, "weights": w}, MODELS / "ueba_models.joblib")
     save_json({"train_end_day": tr_end, "val_end_day": va_end, "clean_train": a.clean_train,
                "params": params, "weights": w, "tune_log": tune_log, "human_bot": hb.report,
-               "features": MODEL_FEATURES}, MODELS / "train_config.json")
+               "features": MODEL_FEATURES, "if_features": LATERAL_FEATURES,
+               "quarantine_quantile": QUARANTINE_QUANTILE}, MODELS / "train_config.json")
     print(f"  điểm -> {p}\n  model -> {MODELS / 'ueba_models.joblib'}")
 
 

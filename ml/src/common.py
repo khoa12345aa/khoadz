@@ -36,10 +36,11 @@ FEATURE_GROUPS: dict[str, list[str]] = {
                  "active_hours_day", "hour_entropy_day"],
 }
 ALL_FEATURES = [f for g in FEATURE_GROUPS.values() for f in g]
+RARITY_FEATURES = ["rare_dst_max", "n_rare_dst", "rare_src_max", "n_rare_src"]  # rarity.py
 # feature dạng đếm -> log1p trước khi chuẩn hoá
 COUNT_FEATURES = ["n_events", "n_success", "n_fail", "distinct_dst", "distinct_src",
                   "distinct_dst_user", "new_src", "new_dst", "interval_mean",
-                  "interval_std", "peak_per_min"]
+                  "interval_std", "peak_per_min", "n_rare_dst", "n_rare_src"]
 # feature cho bộ phân loại người thật / bot (không dùng logon_type để tránh rò nhãn)
 BOT_FEATURES = ["interval_mean", "interval_std", "interval_cv", "peak_per_min",
                 "active_hours_day", "hour_entropy_day", "n_events", "hour_sin", "hour_cos"]

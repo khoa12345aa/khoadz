@@ -290,7 +290,7 @@ async function renderDetail(tok, id) {
   const d = await api('alerts/' + enc(id));
   if (tok !== routeToken) return;
   const a = d.alert, f = d.features;
-  const scores = [['Baseline (StatBaseline)', f.score_stat, '25%'], ['Autoencoder', f.score_ae, '25%'], ['Isolation Forest', f.score_if, '35%'], ['Rule', f.score_rule, '15%']];
+  const scores = [['ECOD', f.score_ecod, 'trọng số 50%'], ['Isolation Forest', f.score_if, 'trọng số 50%'], ['Baseline thống kê', f.score_stat, 'tham khảo'], ['Autoencoder', f.score_ae, 'tham khảo'], ['Rule', f.score_rule, 'tham khảo']];
   const maxN = Math.max(1, ...d.history.map(x => x.n));
   const zc = z => Math.abs(z) >= 10 ? 'var(--critical-fg)' : Math.abs(z) >= 3 ? 'var(--high-fg)' : 'var(--text-2)';
   view.innerHTML = `
@@ -484,6 +484,7 @@ function startClock() {
 function initClock() {
   const [a, b] = health.alert_days;
   clock.start = a * 86400; clock.end = (b + 1) * 86400;
+  document.getElementById('clkReset').textContent = `Về đầu D${a}`;
   let saved = NaN;
   try { saved = parseInt(localStorage.getItem(CLOCK_KEY), 10); } catch (_) { /* dùng mặc định */ }
   clock.t = saved >= clock.start && saved <= clock.end ? saved : clock.start + 86400;

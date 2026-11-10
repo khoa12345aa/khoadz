@@ -163,6 +163,8 @@ def main():
         raise SystemExit("Không còn cửa sổ nào sau baseline – giảm --baseline-days.")
 
     if a.mode == "lanl":
+        raise SystemExit("--mode lanl không còn dùng được: model LANL hiện cần feature lệch baseline và độ hiếm "
+                         "của chính LANL. Dùng --mode local để học baseline trên log của môi trường này.")
         m = joblib.load(MODELS / "ueba_models.joblib")
     else:
         m = fit_local(feat[feat.split == "train"], feat, a.min_baseline)

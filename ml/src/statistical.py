@@ -13,13 +13,18 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
-from common import ALL_FEATURES, COUNT_FEATURES
+from common import ALL_FEATURES, COUNT_FEATURES, RARITY_FEATURES
 
 STAT_FEATURES = ["n_events", "n_fail", "fail_ratio", "distinct_dst", "distinct_src",
                  "distinct_dst_user", "new_src", "new_dst", "ntlm_ratio",
                  "offhours_ratio", "peak_per_min", "remote_interactive_ratio"]
 DEV_FEATURES = [f"dev_{f}" for f in STAT_FEATURES]  # độ lệch so với baseline của chính user
-MODEL_FEATURES = ALL_FEATURES + DEV_FEATURES
+MODEL_FEATURES = ALL_FEATURES + DEV_FEATURES + RARITY_FEATURES
+# Isolation Forest chỉ học nhóm di chuyển ngang để tín hiệu không bị các feature khác làm loãng
+LATERAL_FEATURES = ["distinct_dst", "distinct_src", "distinct_dst_user", "new_src", "new_dst", "self_auth_ratio",
+                    "ntlm_ratio", "network_ratio", "remote_interactive_ratio",
+                    "dev_distinct_dst", "dev_distinct_src", "dev_distinct_dst_user", "dev_new_src", "dev_new_dst",
+                    "dev_ntlm_ratio", "dev_remote_interactive_ratio"] + RARITY_FEATURES
 
 
 def _transform(df: pd.DataFrame, cols) -> pd.DataFrame:

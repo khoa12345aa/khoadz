@@ -14,9 +14,9 @@ lưu dữ liệu LANL + alert. Log Win/Linux trong ELK là của project endpoin
 ## 2. Data & ML (`ml/`)
 - [x] Code A1–A8 (feature, thống kê, IF/AE/LOF, người/bot, đánh giá, MITRE, export alert)
 - [x] Chạy thử pipeline bằng dữ liệu giả + đẩy alert vào ES (29 alert, mapping đúng)
-- [x] Chạy trên LANL thật → `reports/metrics.md`, `roc_pr.png`, `ablation.csv` (train ngày 2–7, val 8–11, test 12–29)
-- [x] Đẩy 665 alert vào `alerts-ueba`
-- [x] Nạp log của 247 user có alert/red team vào `lanl-auth` (10.965.417 dòng, `ml/src/load_lanl_es.py`)
+- [x] Chạy trên LANL thật → `reports/metrics.md`, `roc_pr.png`, `ablation.csv` (train ngày 2–7, val 8–19, test 20–29; điểm = trung bình ECOD và Isolation Forest nhóm di chuyển ngang)
+- [x] Đẩy 256 alert vào `alerts-ueba`
+- [x] Nạp đủ mẫu vào `lanl-auth` (17.055.188 dòng, 2.368 user, `ml/src/load_lanl_es.py --all-users`)
 
 ## 3. Rule (`platform/rules/`)
 - [x] 6 rule Sigma-style + test case, kiểm tra khớp `ml/src/rules.py` (`test_rules.py`)

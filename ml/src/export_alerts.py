@@ -18,7 +18,7 @@ from common import MITRE, ML_DIR, SCHEMA, env, load_df, load_json, save_json
 
 KEY_FEATURES = ["n_events", "n_fail", "fail_ratio", "distinct_dst", "distinct_src", "new_src",
                 "new_dst", "ntlm_ratio", "offhours_ratio", "peak_per_min", "interval_cv",
-                "active_hours_day"]
+                "active_hours_day", "rare_dst_max", "n_rare_dst", "rare_src_max", "n_rare_src"]
 NS = uuid.UUID("6f1c2b7e-0000-4000-8000-0000000000a1")
 
 
@@ -52,7 +52,7 @@ def build_alerts(df: pd.DataFrame, base: datetime) -> list[dict]:
     for r in df.itertuples(index=False):
         feats = {k: _num(getattr(r, k)) for k in KEY_FEATURES}
         feats.update({"top_feature": r.top_feature, "top_z": _num(r.top_z),
-                      "score_if": _num(r.norm_if), "score_ae": _num(r.norm_ae),
+                      "score_if": _num(r.norm_if), "score_ecod": _num(r.norm_ecod), "score_ae": _num(r.norm_ae),
                       "score_stat": _num(r.norm_stat), "score_rule": _num(r.norm_rule),
                       "peer_group": int(r.peer)})
         hp = None if pd.isna(r.is_human_prob) else round(float(r.is_human_prob), 4)
