@@ -1,8 +1,8 @@
-title: Nhiều lần thất bại
+title: Multiple Login Failures
 id: d643c71c-b2ef-5ebd-85a3-dca3354b0d67
 name: sigma_many_fails
 status: experimental
-description: Trong một giờ user thất bại ít nhất 10 lần.
+description: In one hour the user failed at least 10 times.
 author: SOC-UEBA
 date: 2026-11-10
 tags:
@@ -11,13 +11,13 @@ tags:
 logsource:
     product: lanl
     service: auth
-    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+    definition: Per user-hour windows computed by ml/src/features.py, not raw logs
 detection:
     selection:
         n_fail|gte: 10
     condition: selection
 falsepositives:
-    - Dịch vụ dùng mật khẩu cũ, user hoạt động rất nhiều
+    - Service using an old password, very active user
 level: medium
 ueba:
     weight: 0.6

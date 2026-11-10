@@ -1,8 +1,8 @@
-title: Nhiều lần thất bại rồi thành công
+title: Successful Login After Multiple Failures
 id: d1241103-f304-5e6d-b1f1-494085b95cca
 name: sigma_bruteforce_then_success
 status: experimental
-description: Trong một giờ user thất bại ít nhất 5 lần, chiếm từ 20% số sự kiện trở lên, và có xác thực thành công.
+description: In one hour the user failed at least 5 times, at least 20% of events, and also authenticated successfully.
 author: SOC-UEBA
 date: 2026-11-10
 tags:
@@ -11,7 +11,7 @@ tags:
 logsource:
     product: lanl
     service: auth
-    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+    definition: Per user-hour windows computed by ml/src/features.py, not raw logs
 detection:
     selection:
         n_fail|gte: 5
@@ -19,7 +19,7 @@ detection:
         fail_ratio|gte: 0.2
     condition: selection
 falsepositives:
-    - User nhập sai mật khẩu nhiều lần hoặc dịch vụ dùng mật khẩu cũ, trong giờ ít hoạt động
+    - User mistyping a password repeatedly or a service using an old password during a quiet hour
 level: high
 ueba:
     weight: 0.8

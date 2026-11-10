@@ -1,8 +1,8 @@
-title: Nhiều máy đích mới
+title: Multiple New Destination Hosts Anomaly
 id: fd590061-3744-5e34-8088-40a0c2c965e8
 name: sigma_new_dst_burst
 status: experimental
-description: Trong một giờ user xác thực tới ít nhất 3 máy lần đầu xuất hiện với user đó.
+description: In one hour the user authenticated to at least 3 destination hosts for the first time.
 author: SOC-UEBA
 date: 2026-11-10
 tags:
@@ -11,13 +11,13 @@ tags:
 logsource:
     product: lanl
     service: auth
-    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+    definition: Per user-hour windows computed by ml/src/features.py, not raw logs
 detection:
     selection:
         new_dst|gte: 3
     condition: selection
 falsepositives:
-    - User mới, đổi vai trò, giai đoạn đầu của dữ liệu
+    - New user, role change, early period of the data
 level: medium
 ueba:
     weight: 0.6

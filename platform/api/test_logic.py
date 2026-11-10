@@ -50,7 +50,7 @@ class TestRow(unittest.TestCase):
              "severity": "low", "user": "U", "anomaly_score": 0.9, "features": {"n_fail": 10, "n_events": 7912}}
         r = L.to_row(a, {}, BASE)
         self.assertEqual((r["day"], r["hour"], r["status"], r["short"]), (12, 10, "new", "A-55AA4799"))
-        self.assertIn("7.912", r["desc"])
+        self.assertIn("7,912", r["desc"])
 
 
     def test_window_starts_on_the_hour(self):
@@ -75,6 +75,25 @@ class TestBaseline(unittest.TestCase):
         self.assertEqual(src, "peer")
         self.assertIsNone(rows[0]["user"])
         self.assertAlmostEqual(rows[0]["z"], round((math.log1p(99) - 1.0) / 0.5, 1))
+
+
+class TestAlertName(unittest.TestCase):
+    RULES = {"r1": {"title": "Nhiều lần thất bại"}}
+
+    def test_evidence_name_comes_first(self):
+        self.assertEqual(L.alert_name({"new_ntlm_edges": 1, "rule_id": "r1", "features": {}}, self.RULES), "NTLM Login Between New Host Pair")
+
+    def test_rule_then_top_feature(self):
+        self.assertEqual(L.alert_name({"rule_id": "r1", "features": {"top_feature": "new_dst"}}, self.RULES), "Nhiều lần thất bại")
+        self.assertEqual(L.alert_name({"rule_id": None, "features": {"top_feature": "new_dst"}}, self.RULES), "User Login to New Destination Host")
+
+    def test_every_alert_gets_a_name(self):
+        self.assertEqual(L.alert_name({"features": {"top_feature": "feature_la"}}, {}), "Anomalous Authentication Behavior")
+        self.assertEqual(L.alert_name({}, {}), "Anomalous Authentication Behavior")
+
+    def test_no_raw_feature_name_in_title(self):
+        title, _ = L.describe({"features": {"top_feature": "new_src"}}, {})
+        self.assertNotIn("new_src", title)
 
 
 class TestQueueGroups(unittest.TestCase):
@@ -136,16 +155,16 @@ class TestReason(unittest.TestCase):
 
     def test_names_the_most_deviating_features_in_words(self):
         r = L.reason({"user": "A", "features": {"new_dst": 7, "fail_ratio": 0.9, "peer_group": 0}}, self.B)
-        self.assertTrue(r.startswith("7 máy đích mới, thường 0"), r)
-        self.assertIn("tỉ lệ thất bại 90%, thường 10%", r)
+        self.assertTrue(r.startswith("7 new destination hosts, usually 0"), r)
+        self.assertIn("failure rate 90%, usually 10%", r)
 
     def test_peer_baseline_is_named(self):
         r = L.reason({"user": "NEW", "features": {"new_dst": 7, "peer_group": 0}}, self.B)
-        self.assertIn("nhóm tương đồng thường", r)
+        self.assertIn("peer group usually", r)
 
     def test_mild_deviation_falls_back(self):
         r = L.reason({"user": "A", "features": {"new_dst": 0, "fail_ratio": 0.1, "peer_group": 0}}, self.B)
-        self.assertEqual(r, "Nhiều hành vi cùng lệch nhẹ so với thói quen")
+        self.assertEqual(r, "Several behaviors deviate slightly from the usual pattern")
 
 
 class TestTrace(unittest.TestCase):
@@ -172,7 +191,7 @@ class TestTrace(unittest.TestCase):
         t = L.build_trace([ev(1, "A", "B", dst_user="U2@D"), ev(2, "B", "C", auth="NTLM")], {("A", "B")}, "U1@D")
         self.assertEqual([h["level"] for h in t["hops"]], ["bad", "bad"])
         self.assertIn("U2@D", t["hops"][0]["flag"])
-        self.assertNotIn("Cạnh mới", t["hops"][0]["flag"])
+        self.assertNotIn("New host pair", t["hops"][0]["flag"])
 
     def test_fanout_picks_busiest_source(self):
         t = L.build_trace([ev(1, "A", "B"), ev(1, "S", "X"), ev(1, "S", "Y")], set(), "U1@D")

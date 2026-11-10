@@ -15,7 +15,7 @@ BASE = datetime(2026, 10, 1, tzinfo=timezone.utc)
 ALERT = {"alert_id": "55aa4799-1306-5307-9425-2562adbf539f", "timestamp": "2026-10-13T10:00:09Z", "user": "U1@D",
          "src_host": "C1", "dst_host": "C2", "severity": "low", "anomaly_score": 0.9, "rule_id": None, "mitre": {},
          "features": {"n_events": 10, "n_fail": 0, "distinct_dst": 2, "peer_group": 0, "top_feature": "n_events"}}
-GOOD = {"summary": "Chưa đủ căn cứ", "explanation": "x", "confidence": 0.5, "recommended_action": "y", "requires_approval": True}
+GOOD = {"summary": "Insufficient evidence", "explanation": "x", "confidence": 0.5, "recommended_action": "y", "requires_approval": True}
 WINDOW_START = 12 * 86400 + 10 * 3600
 
 
@@ -56,7 +56,7 @@ class TestLoop(unittest.TestCase):
         self.assertEqual(r["analysis"], GOOD)
         self.assertEqual(r["run"]["rounds"], 2)
         self.assertEqual(r["run"]["tokens"], {"input": 20, "output": 4})
-        self.assertEqual([s["title"] for s in r["run"]["steps"]], [U.TITLES["get_window_summary"], "Soạn kết luận"])
+        self.assertEqual([s["title"] for s in r["run"]["steps"]], [U.TITLES["get_window_summary"], "Drafting conclusion"])
 
     def test_invalid_submit_is_returned_to_model(self):
         a, llm = agent([ai((U.SUBMIT, {**GOOD, "confidence": 2})), ai((U.SUBMIT, GOOD))])

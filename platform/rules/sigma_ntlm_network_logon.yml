@@ -1,8 +1,8 @@
-title: NTLM qua network logon
+title: NTLM Network Logon
 id: 02c92781-8ff0-5c8a-a7ab-1beaa186cbbf
 name: sigma_ntlm_network_logon
 status: experimental
-description: Trên 50% sự kiện là NTLM và trên 50% là network logon, có ít nhất 3 sự kiện.
+description: More than 50% of events are NTLM and more than 50% are network logons, with at least 3 events.
 author: SOC-UEBA
 date: 2026-11-10
 tags:
@@ -11,7 +11,7 @@ tags:
 logsource:
     product: lanl
     service: auth
-    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+    definition: Per user-hour windows computed by ml/src/features.py, not raw logs
 detection:
     selection:
         ntlm_ratio|gt: 0.5
@@ -19,7 +19,7 @@ detection:
         n_events|gte: 3
     condition: selection
 falsepositives:
-    - Hệ thống cũ chỉ hỗ trợ NTLM
+    - Legacy systems that only support NTLM
 level: medium
 ueba:
     weight: 0.5

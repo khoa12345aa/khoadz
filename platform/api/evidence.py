@@ -10,7 +10,7 @@ import logic as L
 
 PRIORITY_K = 1  # số cặp máy mới dùng NTLM thành công để xếp "Cần xem ngay", chọn trên validation
 SERVICE_IDS = ("SYSTEM@", "LOCAL SERVICE@", "NETWORK SERVICE@", "ANONYMOUS LOGON@")
-LEVELS = {"high": "Cần xem ngay", "medium": "Theo dõi", "low": "Ít dấu hiệu"}
+LEVELS = {"high": "Priority", "medium": "Watchlist", "low": "Low signal"}
 
 
 def _is_service_id(name: str) -> bool:
@@ -40,31 +40,31 @@ def build_evidence(events: list[dict], history: dict, user: str, truncated: bool
         r["auth"] = sorted(r["auth"])
         flags = []
         if r["is_new"]:
-            flags.append("Cặp máy mới với user")
+            flags.append("New host pair for this user")
         if r["ntlm_success"]:
-            flags.append(f"NTLM thành công {r['ntlm_success']} lần")
+            flags.append(f"NTLM success x{r['ntlm_success']}")
         if r["auth_shift"]:
-            flags.append("Trước đây chưa từng dùng NTLM trên cặp này")
+            flags.append("NTLM never used on this pair before")
         r["flags"] = flags
     ranked = sorted(edges.values(), key=lambda r: (not r["is_new"], not r["ntlm_success"], r["n"], r["src"], r["dst"]))
     new_ntlm = [r for r in ranked if r["is_new"] and r["ntlm_success"]]
     n_new = sum(r["is_new"] for r in ranked)
     level = "high" if len(new_ntlm) >= k else "medium" if n_new or others else "low"
-    basis = (f"{len(new_ntlm)} cặp máy mới dùng NTLM thành công" if level == "high"
-             else f"{n_new} cặp máy mới, {len(others)} lần dùng danh tính khác" if level == "medium"
-             else "Không có cặp máy mới hay danh tính khác trong giờ này")
+    basis = (f"{len(new_ntlm)} new host pair(s) with successful NTLM" if level == "high"
+             else f"{n_new} new host pair(s), {len(others)} other identity use(s)" if level == "medium"
+             else "No new host pairs or other identities in this hour")
     pick = (new_ntlm or [r for r in ranked if r["is_new"] and r["n_success"]])[:3]
     iocs = []
     for r in pick:
         why = f"{r['src']} → {r['dst']}: " + ", ".join(r["flags"])
-        iocs += [{"type": "Máy nguồn", "value": r["src"], "field": "src_comp", "why": why}, {"type": "Máy đích", "value": r["dst"], "field": "dst_comp", "why": why}]
+        iocs += [{"type": "Source host", "value": r["src"], "field": "src_comp", "why": why}, {"type": "Destination host", "value": r["dst"], "field": "dst_comp", "why": why}]
     seen, unique = set(), []
     for i in iocs:
         if i["value"] not in seen:
             seen.add(i["value"])
             unique.append(i)
     if pick:
-        unique.append({"type": "Tài khoản", "value": user, "field": "user", "why": "Tài khoản dùng trên các cặp máy ở trên"})
+        unique.append({"type": "Account", "value": user, "field": "user", "why": "Account used on the host pairs above"})
     return {"priority": level, "priority_label": LEVELS[level], "basis": basis, "total_edges": len(ranked), "new_edges": n_new,
             "new_ntlm_edges": len(new_ntlm), "truncated": truncated,
             "edges": [{**r, "clock": f"{r['first_t'] % 86400 // 3600:02d}:{r['first_t'] % 3600 // 60:02d}"} for r in ranked[:top]],

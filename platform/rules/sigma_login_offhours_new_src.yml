@@ -1,8 +1,8 @@
-title: Ngoài giờ từ máy nguồn mới
+title: Off-Hours Login from New Source Host
 id: 72eb7a42-d3de-53af-a7c3-64f914bf3b8e
 name: sigma_login_offhours_new_src
 status: experimental
-description: Trên 50% sự kiện ngoài giờ và có máy nguồn lần đầu xuất hiện với user.
+description: More than 50% of events are off-hours and a source host appears for the first time for the user.
 author: SOC-UEBA
 date: 2026-11-10
 tags:
@@ -11,14 +11,14 @@ tags:
 logsource:
     product: lanl
     service: auth
-    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+    definition: Per user-hour windows computed by ml/src/features.py, not raw logs
 detection:
     selection:
         offhours_ratio|gt: 0.5
         new_src|gt: 0
     condition: selection
 falsepositives:
-    - Làm việc ngoài giờ trên thiết bị mới
+    - Working off-hours on a new device
 level: medium
 ueba:
     weight: 0.5

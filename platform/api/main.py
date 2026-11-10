@@ -46,7 +46,7 @@ def env(key: str, default: str | None = None) -> str | None:
 
 password = env("ELASTIC_PASSWORD")
 if not password:
-    raise SystemExit("Thiếu ELASTIC_PASSWORD (biến môi trường hoặc file .env ở gốc repo)")
+    raise SystemExit("Missing ELASTIC_PASSWORD (environment variable or .env at the repo root)")
 ca = env("ES_CA_CERT")
 es = Elasticsearch(env("ES_URL", "https://192.168.157.134:9200"),
                    basic_auth=(env("ELASTIC_USER", "elastic"), password),
@@ -81,12 +81,12 @@ app = FastAPI(title="SOC UEBA API")
 
 @app.exception_handler(TransportError)
 async def _es_down(_: Request, __: TransportError):
-    return JSONResponse({"detail": "Không kết nối được Elasticsearch"}, status_code=502)
+    return JSONResponse({"detail": "Cannot connect to Elasticsearch"}, status_code=502)
 
 
 @app.exception_handler(ApiError)
 async def _es_error(_: Request, e: ApiError):
-    return JSONResponse({"detail": f"Elasticsearch báo lỗi: {e.message}"}, status_code=502)
+    return JSONResponse({"detail": f"Elasticsearch error: {e.message}"}, status_code=502)
 
 
 @app.exception_handler(ValueError)
@@ -103,11 +103,11 @@ def _alert_days() -> tuple[int, int]:
 
 def _get_alert(alert_id: str) -> dict:
     if not ID_RE.match(alert_id):
-        raise HTTPException(400, "Alert ID không hợp lệ")
+        raise HTTPException(400, "Invalid alert ID")
     try:
         return es.get(index=ALERTS, id=alert_id)["_source"]
     except NotFoundError:
-        raise HTTPException(404, "Không tìm thấy alert") from None
+        raise HTTPException(404, "Alert not found") from None
 
 
 def _sources(r: dict) -> list[dict]:
@@ -184,32 +184,7 @@ def overview(asof: int | None = Query(default=None, ge=0)):
     }
 
 
-@app.get("/api/auth-stats")
-def auth_stats(asof: int | None = Query(default=None, ge=0)):
-    """Thống kê log xác thực trong 7 ngày gần nhất tính tới thời điểm phát lại."""
-    now = asof if asof is not None else (_alert_days()[1] + 1) * 86400
-    d2 = max(0, (now - 1) // 86400)
-    d1 = max(0, d2 - 6)
-    interval = 10800
-    fail = {"term": {"success": False}}
-    a = es.search(index=LOGS, size=0, query={"range": {"time": {"gte": d1 * 86400, "lt": now}}}, aggs={
-        "fail": {"filter": fail}, "users": {"cardinality": {"field": "user"}},
-        "timeline": {"histogram": {"field": "time", "interval": interval, "min_doc_count": 0,
-                                   "extended_bounds": {"min": d1 * 86400, "max": max(d1 * 86400, now - interval)}},
-                     "aggs": {"fail": {"filter": fail}}},
-        "auth": {"terms": {"field": "auth_type", "size": 12}}, "logon": {"terms": {"field": "logon_type", "size": 12}},
-        "hosts": {"terms": {"field": "dst_comp", "size": 6}},
-        "heat": {"filter": fail, "aggs": {"h": {"histogram": {"field": "time", "interval": 3600, "min_doc_count": 1}}}},
-    }, track_total_hits=True)
-    x = a["aggregations"]
-    return {"period": [d1, d2], "heat_days": [d1, d2], "interval": interval, "logs": {
-        "total": a["hits"]["total"]["value"], "fail": x["fail"]["doc_count"], "users": x["users"]["value"],
-        "timeline": [{"t": b["key"], "n": b["doc_count"], "fail": b["fail"]["doc_count"]} for b in x["timeline"]["buckets"]],
-        "auth": _terms(x["auth"]), "logon": _terms(x["logon"]), "hosts": _terms(x["hosts"]),
-        "heat": [{"t": b["key"], "n": b["doc_count"]} for b in x["heat"]["h"]["buckets"]]}}
-
-
-FACETS = {"severity": None, "priority": None, "status": "new", "tactic": None, "rule": "(none)"}
+FACETS = {"severity": None, "priority": None, "status": "new", "tactic": None}
 SORTS = {"time": [{"timestamp": "desc"}, {"anomaly_score": "desc"}],
          "score": [{"anomaly_score": "desc"}, {"timestamp": "desc"}]}
 
@@ -225,7 +200,7 @@ def alerts(q: str | None = None, f: list[str] = Query(default=[]), nf: list[str]
            size: int = Query(default=PAGE, ge=1, le=PAGE), asof: int | None = Query(default=None, ge=0)):
     pos, neg = L.split_pairs(f), L.split_pairs(nf)
     if sort not in SORTS:
-        raise ValueError("sort chỉ nhận time hoặc score")
+        raise ValueError("sort must be time or score")
     aggs = {}
     for name, missing in FACETS.items():
         terms = {"field": L.ALERT_FIELDS[name], "size": 30}
@@ -306,18 +281,18 @@ else { ctx._source.remove('reviewed_by'); ctx._source.remove('reviewed_at'); }
 @app.post("/api/alerts/status")
 def change_status(body: StatusChange):
     if body.status not in L.STATUSES:
-        raise ValueError(f"Trạng thái không hợp lệ: {body.status}")
+        raise ValueError(f"Invalid status: {body.status}")
     ts = L.iso(datetime.now(timezone.utc))
     changed = 0
     for alert_id in body.ids:
         if not ID_RE.match(alert_id):
-            raise HTTPException(400, "Alert ID không hợp lệ")
+            raise HTTPException(400, "Invalid alert ID")
         try:
             r = es.update(index=ALERTS, id=alert_id, script={"lang": "painless", "source": STATUS_SCRIPT, "params": {
                 "status": body.status, "note": body.note.strip(), "ts": ts, "actor": ANALYST,
                 "decided": body.status in L.DECIDED}})
         except NotFoundError:
-            raise HTTPException(404, f"Không tìm thấy alert {alert_id}") from None
+            raise HTTPException(404, f"Alert not found: {alert_id}") from None
         changed += r["result"] == "updated"
     es.indices.refresh(index=ALERTS)
     return {"changed": changed}
@@ -339,13 +314,13 @@ ctx._source.agent_run = params.run;
 @app.post("/api/alerts/{alert_id}/agent")
 def run_agent(alert_id: str, body: AgentRequest):
     if AGENT is None:
-        raise HTTPException(503, "AI Agent chưa được cấu hình (thiếu LLM_API_KEY)")
+        raise HTTPException(503, "AI Agent is not configured (missing LLM_API_KEY)")
     a = _get_alert(alert_id)
     if a.get("agent_analysis") and not body.force:  # bộ nhớ theo alert: không gọi model lần nữa
         return {"cached": True, "agent_analysis": a["agent_analysis"]}
     with _running_lock:
         if alert_id in _running:
-            raise HTTPException(409, "Agent đang phân tích alert này")
+            raise HTTPException(409, "The Agent is already analyzing this alert")
         _running.add(alert_id)
     try:
         result = AGENT.run(a)
@@ -356,7 +331,7 @@ def run_agent(alert_id: str, body: AgentRequest):
             _running.discard(alert_id)
     run = {**result["run"], "ts": L.iso(datetime.now(timezone.utc))}
     x = result["analysis"]
-    note = f"{x['summary']} (độ tin cậy {x['confidence']})"
+    note = f"{x['summary']} (confidence {x['confidence']})"
     es.update(index=ALERTS, id=alert_id, refresh=True,
               script={"lang": "painless", "source": AGENT_SCRIPT, "params": {"analysis": x, "run": run, "note": note}})
     return {"cached": False, "agent_analysis": x, "agent_run": run}
@@ -369,7 +344,7 @@ def _log_query(q, pos, neg, day, h1, h2, skip=None, asof=None) -> dict:
         must.append({"range": {"time": {"lt": asof}}})
     if day is not None:
         if not 0 <= h1 < h2 <= 24:
-            raise ValueError("Khoảng giờ không hợp lệ")
+            raise ValueError("Invalid hour range")
         must.append({"range": {"time": {"gte": day * 86400 + h1 * 3600, "lt": day * 86400 + h2 * 3600}}})
     return {"bool": {"must": must, "must_not": must_not}}
 
@@ -408,7 +383,7 @@ def log_values(field: str, q: str | None = None, f: list[str] = Query(default=[]
                day: int | None = Query(default=None, ge=0, le=60), h1: int = 0, h2: int = 24,
                asof: int | None = Query(default=None, ge=0)):
     if field not in L.LOG_FIELDS:
-        raise ValueError(f"trường không hỗ trợ: {field}")
+        raise ValueError(f"unsupported field: {field}")
     r = es.search(index=LOGS, size=0, query=_log_query(q, L.split_pairs(f), L.split_pairs(nf), day, h1, h2, skip=field, asof=asof),
                   aggs={"v": {"terms": {"field": L.LOG_FIELDS[field], "size": 50}}})
     return [{"v": k, "n": n} for k, n in _terms(r["aggregations"]["v"]).items()]

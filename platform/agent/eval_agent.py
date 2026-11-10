@@ -33,7 +33,7 @@ import ueba_agent as U  # noqa: E402
 MAX_RUNS = 60
 REPORTS = ROOT / "ml" / "reports"
 PROC = ROOT / "ml" / "data" / "processed"
-ATTACK, BENIGN, UNSURE = "Nghi tấn công", "Nhiều khả năng báo nhầm", "Chưa đủ căn cứ"
+ATTACK, BENIGN, UNSURE = "Suspected attack", "Likely false positive", "Insufficient evidence"
 
 
 def load_alerts():

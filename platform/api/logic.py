@@ -47,7 +47,7 @@ def split_pairs(values: list[str] | None) -> list[tuple[str, str]]:
     for v in values or []:
         field, sep, value = v.partition(":")
         if not sep or not value:
-            raise ValueError(f"filter phải có dạng trường:giá trị, nhận được: {v}")
+            raise ValueError(f"filter must be field:value, got: {v}")
         out.append((field, value))
     return out
 
@@ -67,7 +67,7 @@ def filter_clauses(pos, neg, allowed: dict, skip: str | None = None) -> tuple[li
     for flag, pairs in ((True, pos), (False, neg)):
         for field, value in pairs:
             if field not in allowed:
-                raise ValueError(f"trường không hỗ trợ: {field}")
+                raise ValueError(f"unsupported field: {field}")
             if field != skip:
                 groups[flag][field].append(value)
     return ([_clause(f, v, allowed) for f, v in groups[True].items()],
@@ -86,16 +86,33 @@ def text_clauses(q: str | None, fields) -> list[dict]:
 
 
 def number(n) -> str:
-    return f"{int(n):,}".replace(",", ".")
+    return f"{int(n):,}"
+
+
+FEATURE_NAMES = {"new_dst": "User Login to New Destination Host", "new_src": "User Login from New Source Host",
+                 "distinct_dst": "Multiple Destination Hosts Anomaly", "distinct_src": "Multiple Source Hosts Login Anomaly",
+                 "distinct_dst_user": "Multiple Target Accounts Anomaly", "n_events": "Authentication Volume Spike",
+                 "peak_per_min": "Authentication Burst", "n_fail": "Login Failure Anomaly", "fail_ratio": "Login Failure Ratio Anomaly",
+                 "ntlm_ratio": "NTLM Usage Ratio Anomaly", "offhours_ratio": "Off-Hours Activity Anomaly",
+                 "remote_interactive_ratio": "Remote Interactive Logon Anomaly"}
+
+
+def alert_name(a: dict, rules: dict) -> str:
+    """Tên alert mô tả hành vi quan sát được, không khẳng định là tấn công."""
+    if a.get("new_ntlm_edges"):
+        return "NTLM Login Between New Host Pair"
+    rule = rules.get(a.get("rule_id") or "")
+    if rule:
+        return rule["title"]
+    return FEATURE_NAMES.get((a.get("features") or {}).get("top_feature"), "Anomalous Authentication Behavior")
 
 
 def describe(a: dict, rules: dict) -> tuple[str, str]:
-    """Tiêu đề và mô tả của alert, chỉ dùng số đo thật trong alert."""
+    """Tên và mô tả của alert, chỉ dùng số đo thật trong alert."""
     f = a.get("features") or {}
-    rule = rules.get(a.get("rule_id") or "")
-    title = rule["title"] if rule else f"Hành vi bất thường theo model ({f.get('top_feature', '?')})"
-    desc = (f"{title} · {number(f.get('n_fail') or 0)} thất bại / {number(f.get('n_events') or 0)} sự kiện"
-            f" · {number(f.get('distinct_dst') or 0)} máy đích")
+    title = alert_name(a, rules)
+    desc = (f"{title} · {number(f.get('n_fail') or 0)} failures / {number(f.get('n_events') or 0)} events"
+            f" · {number(f.get('distinct_dst') or 0)} destination hosts")
     return title, desc
 
 
@@ -139,15 +156,15 @@ def feature_table(a: dict, baseline: dict | None) -> tuple[list[dict], str]:
     return rows, "user" if um else "peer"
 
 
-REASON_LABELS = {"new_dst": "máy đích mới", "new_src": "máy nguồn mới", "distinct_dst": "máy đích", "distinct_src": "máy nguồn",
-                 "n_fail": "lần thất bại", "n_events": "sự kiện", "peak_per_min": "sự kiện/phút lúc cao điểm",
-                 "fail_ratio": "tỉ lệ thất bại", "ntlm_ratio": "tỉ lệ NTLM", "offhours_ratio": "tỉ lệ ngoài giờ"}
+REASON_LABELS = {"new_dst": "new destination hosts", "new_src": "new source hosts", "distinct_dst": "destination hosts", "distinct_src": "source hosts",
+                 "n_fail": "failures", "n_events": "events", "peak_per_min": "events/min at peak",
+                 "fail_ratio": "failure rate", "ntlm_ratio": "NTLM share", "offhours_ratio": "off-hours share"}
 RATIO_FEATURES = ("fail_ratio", "ntlm_ratio", "offhours_ratio")
 
 
 def _plain(v: float) -> str:
-    """Số gọn kiểu Việt: 7.912 hoặc 0,5."""
-    return number(v) if abs(v - round(v)) < 0.05 else f"{v:.1f}".replace(".", ",")
+    """Số gọn: 7,912 hoặc 0.5."""
+    return number(v) if abs(v - round(v)) < 0.05 else f"{v:.1f}"
 
 
 def reason(a: dict, baseline: dict | None, limit: int = 2) -> str:
@@ -160,9 +177,9 @@ def reason(a: dict, baseline: dict | None, limit: int = 2) -> str:
         value = f"{_plain(r['value'] * 100)}%" if ratio else _plain(r["value"])
         usual = f"{_plain(base * 100)}%" if ratio else _plain(base)
         name = REASON_LABELS.get(r["name"], r["name"])
-        who = "thường" if source == "user" else "nhóm tương đồng thường"
+        who = "usually" if source == "user" else "peer group usually"
         parts.append(f"{name} {value}, {who} {usual}" if ratio else f"{value} {name}, {who} {usual}")
-    return "; ".join(parts) if parts else "Nhiều hành vi cùng lệch nhẹ so với thói quen"
+    return "; ".join(parts) if parts else "Several behaviors deviate slightly from the usual pattern"
 
 
 SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
@@ -232,14 +249,14 @@ def _hop(e: dict, user: str, seen: set) -> dict:
     ntlm = e["auth_type"] == "NTLM"
     flags = []
     if is_new:
-        flags.append("Cạnh mới với user này")
+        flags.append("New host pair for this user")
     if other:
-        flags.append(f"Đổi danh tính sang {e['dst_user']}")
+        flags.append(f"Identity switched to {e['dst_user']}")
     if ntlm:
-        flags.append("Dùng NTLM")
+        flags.append("Uses NTLM")
     return {"t": _clock(e["time"]), "time": e["time"], "src": e["src_comp"], "dst": e["dst_comp"],
-            "what": f"{e['logon_type']} {e['auth_orient']} bằng {e['auth_type']}",
-            "flag": " · ".join(flags) or "Cạnh đã từng xuất hiện",
+            "what": f"{e['logon_type']} {e['auth_orient']} via {e['auth_type']}",
+            "flag": " · ".join(flags) or "Known host pair",
             "level": "bad" if other or (ntlm and is_new) else "warn" if is_new or ntlm else "ok"}
 
 
@@ -247,29 +264,29 @@ def build_trace(events: list[dict], seen: set, user: str, max_hops: int = 8) -> 
     """Dựng đường đi trong cửa sổ: ưu tiên chuỗi pivot, nếu không có thì một máy toả ra nhiều máy."""
     edges = _edges(events)
     if not edges:
-        return {"kind": "empty", "summary": "Không có xác thực thành công giữa hai máy khác nhau trong cửa sổ này.",
+        return {"kind": "empty", "summary": "No successful authentication between two different hosts in this window.",
                 "nodes": [], "hops": []}
     chain = longest_chain(edges)
     if len(chain) >= 2:
         kind, picked = "chain", chain[:max_hops]
         mins = (picked[-1]["time"] - picked[0]["time"]) // 60
-        summary = f"{len(chain)} bước nhảy trong {mins} phút"
+        summary = f"{len(chain)} hops in {mins} minutes"
         if len(chain) > max_hops:
-            summary += f", hiển thị {max_hops} bước đầu"
+            summary += f", showing the first {max_hops}"
     else:
         by_src = defaultdict(list)
         for e in edges:
             by_src[e["src_comp"]].append(e)
         src, out = max(by_src.items(), key=lambda kv: len(kv[1]))
         kind, picked = "fanout", out[:max_hops]
-        summary = f"Không có chuỗi pivot. Máy {src} toả ra {len(out)} máy đích"
+        summary = f"No pivot chain. Host {src} fanned out to {len(out)} destination hosts"
     hops = [_hop(e, user, seen) for e in picked]
     if kind == "chain":
         names = [picked[0]["src_comp"]] + [e["dst_comp"] for e in picked]
-        roles = ["nguồn"] + [f"pivot {i + 1}" for i in range(len(picked) - 1)] + ["đích"]
+        roles = ["source"] + [f"pivot {i + 1}" for i in range(len(picked) - 1)] + ["destination"]
     else:
         names = [picked[0]["src_comp"]] + [e["dst_comp"] for e in picked]
-        roles = ["nguồn"] + ["đích"] * len(picked)
+        roles = ["source"] + ["destination"] * len(picked)
     nodes = [{"name": n, "role": r} for n, r in zip(names, roles)]
     for node, hop in zip(nodes[1:], hops):
         node.update(edge=hop["what"], time=hop["t"], level=hop["level"])
