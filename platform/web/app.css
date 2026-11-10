@@ -205,6 +205,8 @@ input[type=checkbox].rd:checked { border-color: var(--accent); background: var(-
 .ev .tr { grid-template-columns: 80px 90px 90px 100px 90px 80px 70px; padding: 0; min-width: 640px; min-height: 30px; font: 12px var(--mono); }
 .ev .tr.head { background: transparent; font-family: inherit; font-size: 11px; padding: 6px 0; }
 .num { text-align: right; }
+.evd .tr { grid-template-columns: 170px 60px 60px 110px minmax(0, 1fr); padding: 6px 0; min-width: 620px; font: 12px var(--mono); }
+.evd .tr.head { background: transparent; font-family: inherit; font-size: 11px; padding: 6px 0; }
 .bars { display: flex; align-items: flex-end; gap: 6px; height: 150px; border-bottom: 1px solid var(--line-ctl); }
 .bars > div { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
 .bars span { font: 10px var(--mono); color: var(--text-2); }

@@ -3,6 +3,7 @@ import math
 import unittest
 from datetime import datetime, timezone
 
+import evidence as E
 import logic as L
 
 BASE = datetime(2026, 10, 1, tzinfo=timezone.utc)
@@ -74,6 +75,43 @@ class TestBaseline(unittest.TestCase):
         self.assertEqual(src, "peer")
         self.assertIsNone(rows[0]["user"])
         self.assertAlmostEqual(rows[0]["z"], round((math.log1p(99) - 1.0) / 0.5, 1))
+
+
+class TestEvidence(unittest.TestCase):
+    def build(self, rows, hist=None, **kw):
+        return E.build_evidence([ev(t, s, d, **a) for t, s, d, a in rows], hist or {}, "U1@D", **kw)
+
+    def test_new_ntlm_success_edge_ranks_first_and_is_high(self):
+        r = self.build([(1, "A", "B", {}), (2, "X", "Y", {"auth": "NTLM"})], {("A", "B"): {"Kerberos": 9}})
+        self.assertEqual(r["priority"], "high")
+        self.assertEqual(r["ranked_pairs"][0], ["X", "Y"])
+        self.assertEqual({i["value"] for i in r["iocs"]}, {"X", "Y", "U1@D"})
+
+    def test_failed_ntlm_is_not_high(self):
+        r = self.build([(1, "X", "Y", {"auth": "NTLM", "ok": False})])
+        self.assertEqual(r["priority"], "medium")
+        self.assertEqual(r["new_ntlm_edges"], 0)
+
+    def test_known_pair_with_first_ntlm_is_auth_shift(self):
+        r = self.build([(1, "A", "B", {"auth": "NTLM"})], {("A", "B"): {"Kerberos": 5}})
+        self.assertTrue(r["edges"][0]["auth_shift"])
+        self.assertFalse(r["edges"][0]["is_new"])
+
+    def test_known_pairs_only_is_low(self):
+        r = self.build([(1, "A", "B", {})], {("A", "B"): {"Kerberos": 5}})
+        self.assertEqual(r["priority"], "low")
+        self.assertEqual(r["iocs"], [])
+
+    def test_local_logon_ignored(self):
+        self.assertEqual(self.build([(1, "A", "A", {"auth": "NTLM"})])["total_edges"], 0)
+
+    def test_identity_change_ignores_service_accounts(self):
+        r = self.build([(1, "A", "A", {"dst_user": "SYSTEM@C1"}), (2, "A", "A", {"dst_user": "C9$@D"}), (3, "A", "A", {"dst_user": "U2@D"})])
+        self.assertEqual([x["dst_user"] for x in r["identity_changes"]], ["U2@D"])
+
+    def test_threshold_k(self):
+        rows = [(1, "X", "Y", {"auth": "NTLM"})]
+        self.assertEqual(self.build(rows, k=2)["priority"], "medium")
 
 
 class TestReason(unittest.TestCase):

@@ -279,6 +279,19 @@ async function renderAlerts(tok) {
 const setStatus = (ids, status, note) => api('alerts/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, status, note }) });
 
 /* ---------- Chi tiết alert ---------- */
+const PRIORITY_CLS = { high: 'badge-critical', medium: 'badge-medium', low: 'badge-low' };
+function evidenceHtml(ev, a) {
+  if (!ev) return '';
+  const link = (field, value) => `#/logs?${params({ [field]: value, ...(field === 'user' ? {} : { user: a.user }), day: a.day, h1: a.hour, h2: a.hour + 1 })}`;
+  const rows = ev.edges.map(e => `<div class="tr"><span>${esc(e.src)} → ${esc(e.dst)}</span><span>${esc(e.clock)}</span><span class="num">${num(e.n)}</span><span>${esc(e.auth.join(', '))}</span><span style="white-space:normal;font-family:inherit;color:${e.is_new || e.ntlm_success ? 'var(--high-fg)' : 'var(--muted)'}">${esc(e.flags.join(' · ') || 'Cặp máy quen')}</span></div>`).join('');
+  return `<section class="panel"><div class="panel-h"><h2>Bằng chứng và IOC</h2><span class="badge-sev ${PRIORITY_CLS[ev.priority]}">${esc(ev.priority_label)}</span><span class="sub ml">Rút từ log trong giờ alert</span></div>
+    <div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
+      <span>${esc(ev.basis)}. Tổng ${num(ev.total_edges)} cặp máy, ${num(ev.new_edges)} cặp mới.${ev.truncated ? ' Chỉ xét 10.000 sự kiện đầu.' : ''}</span>
+      ${ev.iocs.length ? `<div><span class="sub">IOC ứng viên, cần analyst xác minh</span><div class="chips" style="margin-top:6px">${ev.iocs.map(i => `<a class="rchip" title="${esc(i.why)}" href="${link(i.field, i.value)}">${esc(i.type)}: ${esc(i.value)}</a>`).join('')}</div></div>` : ''}
+      ${rows ? `<div class="tbl evd"><div class="tr head"><span>CẶP MÁY</span><span>LẦN ĐẦU</span><span class="num">SỐ LẦN</span><span>KIỂU</span><span>DẤU HIỆU</span></div>${rows}</div>` : '<span class="sub">Không có đăng nhập giữa hai máy khác nhau trong giờ này.</span>'}
+      ${ev.identity_changes.length ? `<div class="sub">Dùng danh tính khác: ${ev.identity_changes.map(x => `${esc(x.dst_user)} (${esc(x.src)} → ${esc(x.dst)}, ${x.n} lần)`).join('; ')}</div>` : ''}
+    </div></section>`;
+}
 function agentPanel(x) {
   if (!x) return `<div class="box"><span class="sub">Chưa có phân tích.</span><span class="prose">${health.agent_ready ? 'Bấm “Chạy Agent” ở màn Xử lý để phân tích alert này.' : 'AI Agent chưa được tích hợp nên alert này chưa có nhận định AI.'}</span></div>`;
   const conf = Number(x.confidence);
@@ -298,6 +311,7 @@ async function renderDetail(tok, id) {
       <div class="ml" style="display:flex;gap:8px"><a class="btn" href="${logLink(a.user, a.day, a.hour)}">Tra log user</a><a class="btn" href="#/logs?tab=trace&alert=${a.id}">Trace phiên</a><a class="btn cta" href="#/response/${a.id}">Xử lý</a></div></div>
     <div class="facts"><div><span>Alert ID</span><b title="${esc(a.id)}">${esc(a.short)}</b></div><div><span>User</span><b>${esc(a.user)}</b></div><div><span>Cửa sổ</span><b>D${a.day} ${pad(a.hour)}:00–${pad(a.hour + 1)}:00</b></div><div><span>Máy nguồn → đích chính</span><b>${esc(a.src)} → ${esc(a.dst)}</b></div><div><span>Điểm gộp</span><b style="color:var(--critical-fg)">${dec(a.score, 4)}</b></div></div>
     <div class="row"><div class="col" style="flex:3 1 560px">
+      ${evidenceHtml(d.evidence, a)}
       <section class="panel"><div class="panel-h"><h2>Điểm theo thành phần</h2><span class="sub ml">chuẩn hoá ECDF trên train</span></div><div class="panel-b">
         ${scores.map(s => `<div class="score"><span>${s[0]} <span class="sub">· ${s[2]}</span></span><div class="t"><i style="width:${(s[1] || 0) * 100}%"></i></div><b>${dec(s[1], 3)}</b></div>`).join('')}
         ${d.is_human_prob != null ? `<div class="score"><span>Giống máy <span class="sub">· không vào điểm</span></span><div class="t"><i style="width:${(1 - d.is_human_prob) * 100}%;background:#5b6b85"></i></div><b>${dec(1 - d.is_human_prob, 3)}</b></div>` : ''}</div></section>
@@ -337,6 +351,7 @@ async function renderResponse(tok, id) {
       ${q.total > q.rows.length ? `<div class="pager">Hiển thị ${q.rows.length} alert điểm cao nhất</div>` : ''}</section>
     <div class="col" style="flex:3 1 560px">
       <div class="chips" style="gap:12px"><h1 style="font-size:20px">${esc(a.short)} · ${esc(a.user)}</h1><span class="badge-sev badge-${a.severity}">${a.severity.toUpperCase()}</span>${pill(a.status)}<a class="ml" href="#/alert/${a.id}">Xem chi tiết alert →</a></div>
+      ${evidenceHtml(d.evidence, a)}
       <section class="panel"><div class="panel-h"><h2>Agent điều tra</h2><button class="btn primary ml" id="runAgent" ${health.agent_ready ? '' : 'disabled title="AI Agent chưa được cấu hình"'}>${d.agent_analysis ? 'Chạy lại' : 'Chạy Agent'}</button></div><div class="panel-b" style="display:flex;flex-direction:column;gap:12px">${stepsHtml(d.agent_run)}${agentPanel(d.agent_analysis)}${d.agent_analysis?.requires_approval ? '<span class="sub">Đề xuất này cần analyst duyệt trước khi thực hiện.</span>' : ''}</div></section>
       <section class="panel"><div class="panel-h"><h2>Quyết định của analyst</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
         ${decided ? `<div class="box" style="flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px"><b>${STATUS[a.status]}</b><span>bởi <code>${esc(d.reviewed_by)}</code> lúc ${realTime(d.reviewed_at)}</span><button class="btn ml" id="undo">Hoàn tác</button></div>` : `

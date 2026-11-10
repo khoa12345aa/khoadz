@@ -1,0 +1,57 @@
+{
+  "k": 1,
+  "val": {
+    "Mức 'Cần xem ngay'": {
+      "n": 368,
+      "dương thật": 80,
+      "báo": 174,
+      "đúng": 78,
+      "accuracy": 0.734,
+      "precision": 0.448,
+      "recall": 0.975,
+      "F1": 0.614
+    },
+    "critical": {
+      "n": 368,
+      "dương thật": 80,
+      "báo": 127,
+      "đúng": 45,
+      "accuracy": 0.682,
+      "precision": 0.354,
+      "recall": 0.562,
+      "F1": 0.435
+    },
+    "hit": {
+      "hit@1": "61/80",
+      "hit@3": "72/80",
+      "hit@5": "72/80"
+    }
+  },
+  "test": {
+    "Mức 'Cần xem ngay'": {
+      "n": 256,
+      "dương thật": 4,
+      "báo": 54,
+      "đúng": 4,
+      "accuracy": 0.805,
+      "precision": 0.074,
+      "recall": 1.0,
+      "F1": 0.138
+    },
+    "critical": {
+      "n": 256,
+      "dương thật": 4,
+      "báo": 59,
+      "đúng": 1,
+      "accuracy": 0.762,
+      "precision": 0.017,
+      "recall": 0.25,
+      "F1": 0.032
+    },
+    "hit": {
+      "hit@1": "3/4",
+      "hit@3": "4/4",
+      "hit@5": "4/4"
+    }
+  }
+}

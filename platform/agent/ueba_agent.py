@@ -19,6 +19,7 @@ from elasticsearch import ApiError, TransportError
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
+import evidence as Ev
 import logic as L
 
 MAX_ROUNDS = 4  # mỗi vòng gọi model tính phí riêng
@@ -31,6 +32,7 @@ Alert do mô hình bất thường sinh ra và phần lớn alert loại này l�
 Khi đánh giá:
 - Nhãn rule và MITRE trong alert chỉ là gợi ý. Đối chiếu với số đo thật, ví dụ nhãn brute force phải đi cùng tỉ lệ thất bại đáng kể.
 - So sánh với baseline của chính user và nhóm tương đồng, không chỉ nhìn con số tuyệt đối.
+- Bằng chứng theo cặp máy và IOC là ứng viên, cặp máy mới vẫn có thể là hoạt động bình thường. Đừng để số lần thất bại nổi bật che mất các đăng nhập thành công đáng ngờ.
 - Alert cũ của user và quyết định cũ của analyst chỉ để tham khảo, có thể đã sai. Số liệu của alert hiện tại mới là căn cứ chính.
 - rare_dst_max và rare_src_max gần 1 nghĩa là user hầu như chưa dùng máy đó gần đây; n_rare_dst và n_rare_src là số máy như vậy trong giờ alert.
 - Dữ liệu chỉ có log xác thực nên không kết luận về tiến trình, tệp hay mạng.
@@ -41,6 +43,9 @@ Gọi song song các công cụ cần thiết ngay từ lượt đầu, vì số
 Viết tiếng Việt, ngắn gọn, nêu số liệu cụ thể."""
 
 TOOLS = [
+    {"name": "get_evidence",
+     "description": "Bằng chứng theo từng cặp máy trong giờ alert: cặp máy mới với user, NTLM thành công, đổi kiểu xác thực, đổi danh tính và IOC ứng viên, đã xếp cặp đáng ngờ lên đầu. Nên gọi đầu tiên.",
+     "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "get_window_summary",
      "description": "Thống kê log của user trong đúng giờ xảy ra alert: kiểu xác thực, kiểu logon, thất bại, máy nguồn/đích hàng đầu, danh tính đích khác user.",
      "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
@@ -67,13 +72,31 @@ TOOLS = [
                           "recommended_action": {"type": "string", "description": "Việc analyst nên làm tiếp"},
                           "requires_approval": {"type": "boolean", "description": "True nếu hành động đề xuất ảnh hưởng tới tài khoản hoặc máy và cần người duyệt"}}}},
 ]
-TITLES = {"get_window_summary": "Truy vấn log trong cửa sổ alert", "get_user_history": "Xem lịch sử xác thực của user",
+TITLES = {"get_evidence": "Rút bằng chứng theo cặp máy", "get_window_summary": "Truy vấn log trong cửa sổ alert", "get_user_history": "Xem lịch sử xác thực của user",
           "get_baseline_comparison": "So sánh với baseline user và nhóm", "get_prior_alerts": "Đọc alert cũ của user",
           "lookup_mitre": "Đối chiếu MITRE ATT&CK"}
 
 
 class AgentError(Exception):
     pass
+
+
+class AuditedES:
+    """Bọc ES cho Agent: ghi lại mọi truy vấn và chặn truy vấn đọc quá hạn hoặc chạm trường redteam."""
+
+    def __init__(self, es, logs_index: str, max_time: int, alerts_index: str, max_ts: str):
+        self.es, self.logs, self.max_time, self.alerts, self.max_ts = es, logs_index, max_time, alerts_index, max_ts
+        self.log = []
+
+    def search(self, index, **kw):
+        q = kw.get("query") or {}
+        ranges = [f["range"] for f in q.get("bool", {}).get("filter", []) if "range" in f]
+        upper = next((r["time"]["lt"] for r in ranges if "time" in r), None) if index == self.logs else next((r["timestamp"]["lt"] for r in ranges if "timestamp" in r), None)
+        limit = self.max_time if index == self.logs else self.max_ts
+        if upper is None or upper > limit or "redteam" in json.dumps(q) or "redteam" in json.dumps(kw.get("aggs") or {}):
+            raise ValueError(f"truy vấn vi phạm giới hạn: index={index}, upper={upper}")
+        self.log.append({"index": index, "upper": upper})
+        return self.es.search(index=index, **kw)
 
 
 def _terms(agg: dict) -> dict:
@@ -84,9 +107,15 @@ class Investigation:
     """Các công cụ đọc dữ liệu, gắn cố định với một alert."""
 
     def __init__(self, alert: dict, es, logs_index: str, alerts_index: str, base, baseline: dict | None, mitre: dict):
-        self.a, self.es, self.logs, self.alerts, self.baseline, self.mitre = alert, es, logs_index, alerts_index, baseline, mitre
         self.start = L.window_start(alert["timestamp"], base)
+        self.a, self.logs, self.alerts, self.baseline, self.mitre, self.base = alert, logs_index, alerts_index, baseline, mitre, base
+        self.es = AuditedES(es, logs_index, self.start + 3600, alerts_index, alert["timestamp"])
         self.user = {"term": {"user": alert["user"]}}
+
+    def get_evidence(self) -> dict:
+        r = Ev.fetch_evidence(self.es, self.logs, self.a, self.base)
+        r.pop("ranked_pairs")
+        return r
 
     def get_window_summary(self) -> dict:
         q = {"bool": {"filter": [self.user, {"range": {"time": {"gte": self.start, "lt": self.start + 3600}}}]}}
@@ -174,6 +203,8 @@ def validate_analysis(x: dict) -> str | None:
 def _brief(name: str, r: dict) -> str:
     if "error" in r:
         return "Lỗi: " + str(r["error"])
+    if name == "get_evidence":
+        return f"{r['priority_label']}: {r['new_edges']} cặp máy mới, {r['new_ntlm_edges']} dùng NTLM thành công"
     if name == "get_window_summary":
         return f"{L.number(r['events'])} bản ghi, {L.number(r['failures'])} thất bại, {r['distinct_dst']} máy đích"
     if name == "get_user_history":
@@ -217,8 +248,9 @@ class UebaAgent:
 
     def run(self, alert: dict) -> dict:
         inv = Investigation(alert, self.es, self.logs, self.alerts, self.base, self.baseline, self.mitre)
-        msgs = [SystemMessage(SYSTEM), HumanMessage(alert_prompt(alert, self.rules, self.base))]
-        steps, tokens = [], {"input": 0, "output": 0}
+        prompt = alert_prompt(alert, self.rules, self.base)
+        msgs = [SystemMessage(SYSTEM), HumanMessage(prompt)]
+        steps, tokens, seen = [], {"input": 0, "output": 0}, [prompt]
         for rnd in range(1, MAX_ROUNDS + 1):
             t0 = time.monotonic()
             ai = self._invoke(msgs)
@@ -229,7 +261,8 @@ class UebaAgent:
             submit = next((c for c in ai.tool_calls if c["name"] == SUBMIT), None)
             if submit and (err := validate_analysis(submit["args"])) is None:
                 steps.append({"title": "Soạn kết luận", "detail": f"Độ tin cậy {submit['args']['confidence']}", "ms": int((time.monotonic() - t0) * 1000)})
-                return {"analysis": submit["args"], "run": {"model": self.model, "rounds": rnd, "tokens": tokens, "steps": steps}}
+                return {"analysis": submit["args"], "tool_text": "\n".join(seen),
+                        "run": {"model": self.model, "rounds": rnd, "tokens": tokens, "steps": steps, "queries": inv.es.log}}
             for c in ai.tool_calls:
                 if c["name"] == SUBMIT:
                     msgs.append(ToolMessage(json.dumps({"error": err}, ensure_ascii=False), tool_call_id=c["id"], status="error"))
@@ -238,7 +271,9 @@ class UebaAgent:
                 r = self._call_tool(inv, c["name"], c["args"])
                 steps.append({"title": TITLES.get(c["name"], c["name"]), "detail": _brief(c["name"], r) if c["name"] in TITLES else str(r.get("error")),
                               "ms": int((time.monotonic() - t1) * 1000)})
-                msgs.append(ToolMessage(json.dumps(r, ensure_ascii=False), tool_call_id=c["id"], status="error" if "error" in r else "success"))
+                text = json.dumps(r, ensure_ascii=False, default=str)
+                seen.append(text)
+                msgs.append(ToolMessage(text, tool_call_id=c["id"], status="error" if "error" in r else "success"))
             if rnd == MAX_ROUNDS - 1 or not ai.tool_calls:
                 msgs.append(HumanMessage("Hết số vòng điều tra. Hãy gọi submit_analysis ngay với căn cứ hiện có."))
         raise AgentError(f"Agent không trả kết luận sau {MAX_ROUNDS} vòng")

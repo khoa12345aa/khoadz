@@ -116,6 +116,30 @@ class TestNoLeak(unittest.TestCase):
         self.assertNotIn("redteam", U.alert_prompt(ALERT, {}, BASE) + U.SYSTEM + json.dumps(U.TOOLS))
 
 
+class TestAudit(unittest.TestCase):
+    def es(self):
+        return U.AuditedES(FakeES(), "logs", 1000, "alerts", "2026-10-13T10:00:09Z")
+
+    @staticmethod
+    def q(field, value):
+        return {"bool": {"filter": [{"range": {field: {"lt": value}}}]}}
+
+    def test_allows_and_logs_query_within_limit(self):
+        e = self.es()
+        e.search(index="logs", query=self.q("time", 1000))
+        e.search(index="alerts", query=self.q("timestamp", "2026-10-13T10:00:09Z"))
+        self.assertEqual(len(e.log), 2)
+
+    def test_blocks_future_data_missing_bound_and_redteam(self):
+        bad = [("logs", {"query": self.q("time", 1001)}), ("logs", {"query": {"term": {"user": "U"}}}),
+               ("alerts", {"query": self.q("timestamp", "2026-10-14T00:00:00Z")}),
+               ("logs", {"query": {"bool": {"filter": [{"range": {"time": {"lt": 5}}}, {"term": {"redteam": True}}]}}}),
+               ("logs", {"query": self.q("time", 5), "aggs": {"x": {"terms": {"field": "redteam"}}}})]
+        for index, kw in bad:
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                self.es().search(index=index, **kw)
+
+
 class TestValidate(unittest.TestCase):
     def test_rejects_bad_fields(self):
         self.assertIsNone(U.validate_analysis(GOOD))

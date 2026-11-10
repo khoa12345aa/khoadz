@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import evidence as Ev
 import logic as L
 
 HERE = Path(__file__).resolve().parent
@@ -272,6 +273,7 @@ def alert_detail(alert_id: str):
         "events": _sources(ev), "events_total": ev["hits"]["total"]["value"],
         "rule": {"id": a["rule_id"], "title": rule["title"], "description": rule["description"],
                  "falsepositives": rule.get("falsepositives", [])} if rule else None,
+        "evidence": Ev.fetch_evidence(es, LOGS, a, BASE),
         "agent_analysis": a.get("agent_analysis"), "agent_run": a.get("agent_run"),
         "reviewed_by": a.get("reviewed_by"), "reviewed_at": a.get("reviewed_at"),
         "audit": a.get("audit") or [],
