@@ -23,6 +23,8 @@
       }
     },
     "features": {"type": "object"},
+    "priority": {"enum": ["high", "medium", "low"], "description": "Mức ưu tiên từ bước Bằng chứng"},
+    "new_ntlm_edges": {"type": "integer", "description": "Số cặp máy mới dùng NTLM thành công trong giờ alert"},
     "status": {"enum": ["new", "in_progress", "approved", "rejected"], "description": "Không có trường này nghĩa là new"},
     "reviewed_by": {"type": ["string", "null"]},
     "reviewed_at": {"type": ["string", "null"], "description": "ISO 8601, UTC, thời gian thực khi analyst quyết định"},

@@ -34,6 +34,8 @@
             "requires_approval":  {"type": "boolean"}
           }
         },
+        "priority":       {"type": "keyword"},
+        "new_ntlm_edges": {"type": "integer"},
         "status":      {"type": "keyword"},
         "reviewed_by": {"type": "keyword"},
         "reviewed_at": {"type": "date"}

@@ -141,10 +141,11 @@ function ago(t, now) {
   return h < 24 ? `${h} giờ trước` : `${Math.round(h / 24)} ngày trước`;
 }
 function queueRow(a, now) {
+  const many = a.n > 1 ? `<span class="pill st-in_progress">${a.n} alert trong ngày</span>` : '';
   const start = a.day * 86400 + a.hour * 3600;
   return `<a class="todo" href="#/response/${a.id}">
     ${sevBadge(a.severity)}
-    <div class="todo-b"><div class="todo-t"><b class="mono">${esc(a.user)}</b><span>${esc(a.title)}</span></div>
+    <div class="todo-b"><div class="todo-t"><b class="mono">${esc(a.user)}</b><span>${esc(a.title)}</span>${many}</div>
       <div class="todo-why">${esc(a.reason)}</div>
       ${a.agent_summary ? `<div class="todo-ai">AI: ${esc(a.agent_summary)}</div>` : ''}</div>
     <div class="todo-m"><span>${ago(start + 3600, now)}</span>${pill(a.status)}</div></a>`;
@@ -156,23 +157,25 @@ function trendHtml(rows) {
     <div class="scale" style="gap:12px"><span><i style="display:inline-block;background:#f0524f"></i> Critical</span><span><i style="display:inline-block;background:#3f5f8a"></i> Mức khác</span></div>`;
 }
 const CARDS = d => [
+  ['CẦN XEM NGAY', num(d.high_groups), '#ff8f8b', 'Nhóm user-ngày có cặp máy mới dùng NTLM thành công'],
   ['ALERT MỚI 24 GIỜ QUA', num(d.last24), '#4cc9ec', 'Hành vi lệch khỏi thói quen vừa được phát hiện'],
-  ['CRITICAL CHƯA XỬ LÝ', num(d.open_critical), '#ff8f8b', 'Nên xem những alert này đầu tiên'],
   ['ĐANG CHỜ XỬ LÝ', num(d.open), '#e6ecf5', `Trên tổng ${num(d.total)} alert tới thời điểm này`],
   ['AGENT ĐÃ PHÂN TÍCH', num(d.analyzed), '#6fd3a5', 'Mở một alert ở màn Xử lý rồi bấm “Chạy Agent”'],
 ];
-async function renderOverview(tok) {
+async function renderOverview(tok, tab) {
   const d = await api('overview?' + params({ asof: clock.t }));
   if (tok !== routeToken) return;
-  document.getElementById('bellN').textContent = d.open_critical;
-  document.getElementById('bellN').hidden = !d.open_critical;
+  document.getElementById('bellN').textContent = d.high_groups;
+  document.getElementById('bellN').hidden = !d.high_groups;
   const maxU = Math.max(1, ...d.users.map(u => u.n));
   const maxT = Math.max(1, ...Object.values(d.tactics));
+  if (tab === 1) return `<section class="panel"><div class="panel-h"><h2>Theo dõi</h2><span class="sub">${num(d.watch_total)} alert chưa có cặp máy mới dùng NTLM thành công, hiển thị tối đa 30</span><a class="ml" style="font-size:12px" href="#/alerts?status=new">Xem tất cả →</a></div>
+      ${d.watch.map(a => queueRow(a, d.asof)).join('') || '<div class="state">Không có alert nào.</div>'}</section>`;
   return `
     <div class="kpis">${CARDS(d).map(k => `<div class="panel kpi"><span class="k">${k[0]}</span><div class="v"><b style="color:${k[2]}">${k[1]}</b></div><span class="d">${esc(k[3])}</span></div>`).join('')}</div>
     <div class="row">
-      <section class="panel" style="flex:2 1 560px"><div class="panel-h"><h2>Cần xem trước</h2><span class="sub">Critical mới nhất ở trên, kèm lý do phát hiện</span><a class="ml" style="font-size:12px" href="#/alerts?status=new">Xem tất cả →</a></div>
-        ${d.queue.map(a => queueRow(a, d.asof)).join('') || '<div class="state">Chưa có alert nào tới thời điểm này. Bấm ▶ Phát để chạy tiếp.</div>'}</section>
+      <section class="panel" style="flex:2 1 560px"><div class="panel-h"><h2>Cần xem ngay</h2><span class="sub">Gộp theo user và ngày, nhóm nặng và mới nhất ở trên</span><a class="ml" style="font-size:12px" href="#/alerts?priority=high&status=new">Xem tất cả →</a></div>
+        ${d.queue.map(a => queueRow(a, d.asof)).join('') || '<div class="state">Chưa có alert cần xem ngay tới thời điểm này. Bấm ▶ Phát để chạy tiếp, hoặc xem tab Theo dõi.</div>'}</section>
       <div class="col" style="flex:1 1 320px">
         <section class="panel"><div class="panel-h"><h2>Alert theo giờ</h2></div><div class="panel-b">${trendHtml(d.trend)}</div></section>
         <section class="panel"><div class="panel-h"><h2>User có nhiều alert chưa xử lý</h2></div><div style="padding:4px 14px 10px">${d.users.map(u => `<div class="urow" style="grid-template-columns:minmax(0,1fr) 28px 70px"><a class="mono" href="#/alerts?user=${enc(u.name)}">${esc(u.name)}</a><span class="mono num">${u.n}</span><span class="meter"><span><i style="width:${u.n / maxU * 100}%;background:#ff9f43"></i></span></span></div>`).join('') || '<div class="state" style="padding:16px">Chưa có.</div>'}</div></section>
@@ -197,9 +200,9 @@ async function renderStats(tok) {
     </div>`, d };
 }
 async function renderDashboard(tok) {
-  const tabs = `<div class="tabs">${['Cần xử lý', 'Thống kê xác thực'].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
+  const tabs = `<div class="tabs">${['Cần xem ngay', 'Theo dõi', 'Thống kê xác thực'].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
   let body, stats = null;
-  if (dash.tab === 0) body = await renderOverview(tok);
+  if (dash.tab < 2) body = await renderOverview(tok, dash.tab);
   else { stats = await renderStats(tok); body = stats && stats.html; }
   if (tok !== routeToken || body === undefined) return;
   view.innerHTML = tabs + body;
@@ -210,16 +213,17 @@ async function renderDashboard(tok) {
 }
 
 /* ---------- Danh sách alert ---------- */
-const FACETS = [['severity', 'SEVERITY'], ['status', 'TRẠNG THÁI'], ['tactic', 'MITRE TACTIC'], ['rule', 'RULE KHỚP']];
-const emptySel = () => ({ severity: [], status: [], tactic: [], rule: [], user: [] });
+const PRIORITY = { high: 'Cần xem ngay', medium: 'Theo dõi', low: 'Ít dấu hiệu' };
+const FACETS = [['severity', 'SEVERITY'], ['priority', 'MỨC ƯU TIÊN'], ['status', 'TRẠNG THÁI'], ['tactic', 'MITRE TACTIC'], ['rule', 'RULE KHỚP']];
+const emptySel = () => ({ severity: [], priority: [], status: [], tactic: [], rule: [], user: [] });
 const al = { sel: { ...emptySel(), status: ['new', 'in_progress'] }, q: '', page: 0, sort: 'time', picked: new Set(), open: { severity: true, status: true } };
 const SAVE_KEY = 'soc-ueba-alert-filter';
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { al.sel = { ...emptySel(), ...s.sel }; al.q = s.q || ''; } } catch (_) { /* không có bộ lọc đã lưu */ }
 
 const alertFilters = () => Object.entries(al.sel).flatMap(([k, vals]) => vals.map(v => `${k}:${v}`));
-const facetLabel = (k, v) => k === 'severity' ? (SEV[v] ? SEV[v][0] : v) : k === 'status' ? (STATUS[v] || v) : k === 'rule' ? (v === '(none)' ? 'Không khớp rule' : v.replace('sigma_', '')) : v;
+const facetLabel = (k, v) => k === 'priority' ? (PRIORITY[v] || v) : k === 'severity' ? (SEV[v] ? SEV[v][0] : v) : k === 'status' ? (STATUS[v] || v) : k === 'rule' ? (v === '(none)' ? 'Không khớp rule' : v.replace('sigma_', '')) : v;
 function facetValues(k, counts) {
-  const fixed = k === 'severity' ? SEV_ORDER : k === 'status' ? Object.keys(STATUS) : Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  const fixed = k === 'priority' ? Object.keys(PRIORITY) : k === 'severity' ? SEV_ORDER : k === 'status' ? Object.keys(STATUS) : Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
   return [...new Set([...fixed, ...al.sel[k]])];
 }
 function alertRow(a) {
@@ -337,16 +341,16 @@ const AUDIT_NOTE = a => a.action === 'agent' ? `Phân tích xong: ${a.note}` : `
 const stepsHtml = run => !run ? '' : `<ol style="margin:0;padding:0;list-style:none">${run.steps.map(s => `<li class="hop" style="grid-template-columns:minmax(0,1fr) 70px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-weight:500">${esc(s.title)}</span><span class="mono sub" style="overflow-wrap:anywhere">${esc(s.detail)}</span></div><span class="mono sub num">${num(s.ms)} ms</span></li>`).join('')}</ol>
   <span class="sub">${esc(run.model)} · ${run.rounds} vòng · ${num(run.tokens.input + run.tokens.output)} token · ${realTime(run.ts)}</span>`;
 async function renderResponse(tok, id) {
-  const q = await api('alerts?' + params({ f: ['status:new', 'status:in_progress'], sort: 'score', size: 50, asof: clock.t }));
+  const q = await api('alerts?' + params({ f: ['status:new', 'status:in_progress', 'priority:high'], sort: 'score', size: 50, asof: clock.t }));
   if (tok !== routeToken) return;
   const current = id || (q.rows[0] && q.rows[0].id);
-  if (!current) { view.innerHTML = '<div class="panel state">Không còn alert chờ xử lý.</div>'; return; }
+  if (!current) { view.innerHTML = '<div class="panel state">Không còn alert “Cần xem ngay” chờ xử lý tới thời điểm này. Các alert khác nằm ở tab Theo dõi trên Dashboard.</div>'; return; }
   const d = await api('alerts/' + enc(current));
   if (tok !== routeToken) return;
   const a = d.alert, decided = a.status === 'approved' || a.status === 'rejected';
   const decide = async (status, note) => { try { await setStatus([a.id], status, note); toast(`Đã ghi: ${STATUS[status]}`); route(); } catch (e) { toast(e.message, true); } };
   view.innerHTML = `<div class="row">
-    <section class="panel queue" aria-label="Hàng đợi"><div class="panel-h"><h2>Chờ xử lý</h2><span class="sub ml">${num(q.total)} alert</span></div>
+    <section class="panel queue" aria-label="Hàng đợi"><div class="panel-h"><h2>Cần xem ngay</h2><span class="sub ml">${num(q.total)} alert</span></div>
       <div class="queue-list">${q.rows.map(x => `<a class="q-item ${x.id === current ? 'on' : ''}" href="#/response/${x.id}"><div style="display:flex;align-items:center;gap:8px"><code style="color:var(--accent-2);font-size:12px">${esc(x.short)}</code><span class="badge-sev badge-${x.severity}" style="padding:1px 6px;font-size:11px">${SEV[x.severity][0]}</span><span class="sub ml">${x.has_agent ? 'Agent xong' : 'Chưa chạy'}</span></div><span>${esc(x.title)}</span><span class="mono sub" style="font-size:12px">${esc(x.user)} · D${x.day} ${pad(x.hour)}:00</span></a>`).join('')}</div>
       ${q.total > q.rows.length ? `<div class="pager">Hiển thị ${q.rows.length} alert điểm cao nhất</div>` : ''}</section>
     <div class="col" style="flex:3 1 560px">

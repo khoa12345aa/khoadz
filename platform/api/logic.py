@@ -9,7 +9,7 @@ STATUSES = ("new", "in_progress", "approved", "rejected")
 DECIDED = ("approved", "rejected")
 
 ALERT_FIELDS = {"severity": "severity", "status": "status", "tactic": "mitre.tactic",
-                "rule": "rule_id", "user": "user"}
+                "rule": "rule_id", "user": "user", "priority": "priority"}
 LOG_FIELDS = {"user": "user", "dst_user": "dst_user", "src_comp": "src_comp", "dst_comp": "dst_comp",
               "auth_type": "auth_type", "logon_type": "logon_type", "auth_orient": "auth_orient",
               "success": "success", "redteam": "redteam"}
@@ -108,7 +108,7 @@ def to_row(a: dict, rules: dict, base: datetime) -> dict:
         "severity": a["severity"], "user": a["user"], "src": a.get("src_host"), "dst": a.get("dst_host"),
         "title": title, "desc": desc, "mitre": a.get("mitre") or {}, "rule_id": a.get("rule_id"),
         "score": a["anomaly_score"], "status": a.get("status") or "new",
-        "has_agent": bool(a.get("agent_analysis")),
+        "has_agent": bool(a.get("agent_analysis")), "priority": a.get("priority"),
     }
 
 
@@ -163,6 +163,24 @@ def reason(a: dict, baseline: dict | None, limit: int = 2) -> str:
         who = "thường" if source == "user" else "nhóm tương đồng thường"
         parts.append(f"{name} {value}, {who} {usual}" if ratio else f"{value} {name}, {who} {usual}")
     return "; ".join(parts) if parts else "Nhiều hành vi cùng lệch nhẹ so với thói quen"
+
+
+SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+
+def group_queue(rows: list[dict]) -> list[dict]:
+    """Gộp hàng đợi theo user-ngày. Mỗi nhóm đại diện bằng alert nặng nhất; nhóm nặng và mới hơn lên trước."""
+    groups = {}
+    for r in rows:
+        key = (r["user"], r["day"])
+        g = groups.get(key)
+        if g is None:
+            groups[key] = {**r, "n": 1}
+            continue
+        n = g["n"] + 1
+        worse = (SEV_RANK[r["severity"]], -r["hour"]) < (SEV_RANK[g["severity"]], -g["hour"])
+        groups[key] = {**(r if worse else g), "n": n}
+    return sorted(groups.values(), key=lambda x: (SEV_RANK[x["severity"]], -x["day"], -x["hour"]))
 
 
 def _clock(t: int) -> str:

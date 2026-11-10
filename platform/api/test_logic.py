@@ -77,6 +77,21 @@ class TestBaseline(unittest.TestCase):
         self.assertAlmostEqual(rows[0]["z"], round((math.log1p(99) - 1.0) / 0.5, 1))
 
 
+class TestQueueGroups(unittest.TestCase):
+    @staticmethod
+    def row(user, day, hour, sev):
+        return {"user": user, "day": day, "hour": hour, "severity": sev, "id": f"{user}{day}{hour}"}
+
+    def test_groups_by_user_day_and_counts(self):
+        g = L.group_queue([self.row("A", 21, 9, "low"), self.row("A", 21, 3, "critical"), self.row("A", 22, 1, "low")])
+        self.assertEqual([(x["user"], x["day"], x["n"]) for x in g], [("A", 21, 2), ("A", 22, 1)])
+        self.assertEqual(g[0]["id"], "A213")
+
+    def test_most_severe_group_first_then_newest(self):
+        g = L.group_queue([self.row("A", 25, 1, "low"), self.row("B", 21, 1, "critical"), self.row("C", 22, 1, "critical")])
+        self.assertEqual([x["user"] for x in g], ["C", "B", "A"])
+
+
 class TestEvidence(unittest.TestCase):
     def build(self, rows, hist=None, **kw):
         return E.build_evidence([ev(t, s, d, **a) for t, s, d, a in rows], hist or {}, "U1@D", **kw)

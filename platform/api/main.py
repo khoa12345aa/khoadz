@@ -135,7 +135,6 @@ def _before(asof: int | None) -> list[dict]:
     return [] if asof is None else [{"range": {"timestamp": {"lt": L.iso(BASE + timedelta(seconds=asof))}}}]
 
 
-SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 OPEN_ONLY = {"bool": {"must_not": {"terms": {"status": list(L.DECIDED)}}}}
 
 
@@ -146,7 +145,9 @@ def overview(asof: int | None = Query(default=None, ge=0)):
     critical = {"term": {"severity": "critical"}}
     since = lambda h: {"range": {"timestamp": {"gte": L.iso(BASE + timedelta(seconds=now - h * 3600))}}}
     t0 = int(BASE.timestamp() * 1000) + (now - 48 * 3600) * 1000
-    open_q = {"bool": {"filter": _before(now) + [OPEN_ONLY]}}
+    high = {"term": {"priority": "high"}}
+    high_q = {"bool": {"filter": _before(now) + [OPEN_ONLY, high]}}
+    watch_q = {"bool": {"filter": _before(now) + [OPEN_ONLY], "must_not": [high]}}
     a = es.search(index=ALERTS, size=0, query={"bool": {"filter": _before(now)}}, track_total_hits=True, aggs={
         "open": {"filter": OPEN_ONLY, "aggs": {
             "critical": {"filter": critical},
@@ -159,9 +160,14 @@ def overview(asof: int | None = Query(default=None, ge=0)):
                                "extended_bounds": {"min": t0, "max": t0 + 47 * 3600000}},
             "aggs": {"critical": {"filter": critical}}}}},
     })
-    q = es.search(index=ALERTS, query=open_q, size=12, sort=[
+    def row(a):
+        return {**L.to_row(a, RULES, BASE), "reason": L.reason(a, BASELINE), "agent_summary": (a.get("agent_analysis") or {}).get("summary")}
+
+    q = es.search(index=ALERTS, query=high_q, size=1000, sort=[{"timestamp": "desc"}])
+    grouped = L.group_queue([row(h["_source"]) for h in q["hits"]["hits"]])
+    w = es.search(index=ALERTS, query=watch_q, size=30, track_total_hits=True, sort=[
         {"_script": {"type": "number", "order": "asc", "script": {
-            "lang": "painless", "params": {"m": SEV_RANK},
+            "lang": "painless", "params": {"m": L.SEV_RANK},
             "source": "((Number) params.m[doc['severity'].value]).doubleValue()"}}},
         {"timestamp": "desc"}, {"anomaly_score": "desc"}])
     x, base_ms = a["aggregations"], BASE.timestamp() * 1000
@@ -169,8 +175,8 @@ def overview(asof: int | None = Query(default=None, ge=0)):
         "asof": now, "total": a["hits"]["total"]["value"], "open": x["open"]["doc_count"],
         "open_critical": x["open"]["critical"]["doc_count"], "last24": x["last24"]["doc_count"],
         "analyzed": x["analyzed"]["doc_count"],
-        "queue": [{**L.to_row(h["_source"], RULES, BASE), "reason": L.reason(h["_source"], BASELINE),
-                   "agent_summary": (h["_source"].get("agent_analysis") or {}).get("summary")} for h in q["hits"]["hits"]],
+        "high_groups": len(grouped), "queue": grouped[:15],
+        "watch": [row(h["_source"]) for h in w["hits"]["hits"]], "watch_total": w["hits"]["total"]["value"],
         "users": [{"name": b["key"], "n": b["doc_count"], "score": b["score"]["value"]} for b in x["open"]["users"]["buckets"]],
         "tactics": _terms(x["open"]["tactic"]),
         "trend": [{"t": int((b["key"] - base_ms) / 1000), "n": b["doc_count"], "critical": b["critical"]["doc_count"]}
@@ -203,7 +209,7 @@ def auth_stats(asof: int | None = Query(default=None, ge=0)):
         "heat": [{"t": b["key"], "n": b["doc_count"]} for b in x["heat"]["h"]["buckets"]]}}
 
 
-FACETS = {"severity": None, "status": "new", "tactic": None, "rule": "(none)"}
+FACETS = {"severity": None, "priority": None, "status": "new", "tactic": None, "rule": "(none)"}
 SORTS = {"time": [{"timestamp": "desc"}, {"anomaly_score": "desc"}],
          "score": [{"anomaly_score": "desc"}, {"timestamp": "desc"}]}
 
