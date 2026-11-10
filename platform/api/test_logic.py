@@ -76,6 +76,25 @@ class TestBaseline(unittest.TestCase):
         self.assertAlmostEqual(rows[0]["z"], round((math.log1p(99) - 1.0) / 0.5, 1))
 
 
+class TestReason(unittest.TestCase):
+    B = {"features": ["new_dst", "fail_ratio"], "log1p_features": ["new_dst"], "min_windows": 10,
+         "user_windows": {"A": 20}, "user_mean": {"A": [0.0, 0.1]}, "user_std": {"A": [0.25, 0.25]},
+         "peer_mean": {"0": [0.5, 0.2]}, "peer_std": {"0": [0.5, 0.25]}}
+
+    def test_names_the_most_deviating_features_in_words(self):
+        r = L.reason({"user": "A", "features": {"new_dst": 7, "fail_ratio": 0.9, "peer_group": 0}}, self.B)
+        self.assertTrue(r.startswith("7 máy đích mới, thường 0"), r)
+        self.assertIn("tỉ lệ thất bại 90%, thường 10%", r)
+
+    def test_peer_baseline_is_named(self):
+        r = L.reason({"user": "NEW", "features": {"new_dst": 7, "peer_group": 0}}, self.B)
+        self.assertIn("nhóm tương đồng thường", r)
+
+    def test_mild_deviation_falls_back(self):
+        r = L.reason({"user": "A", "features": {"new_dst": 0, "fail_ratio": 0.1, "peer_group": 0}}, self.B)
+        self.assertEqual(r, "Nhiều hành vi cùng lệch nhẹ so với thói quen")
+
+
 class TestTrace(unittest.TestCase):
     def test_chain_needs_increasing_time(self):
         t = L.build_trace([ev(10, "A", "B"), ev(20, "B", "C"), ev(30, "C", "D")], set(), "U1@D")

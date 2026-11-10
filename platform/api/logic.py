@@ -139,6 +139,32 @@ def feature_table(a: dict, baseline: dict | None) -> tuple[list[dict], str]:
     return rows, "user" if um else "peer"
 
 
+REASON_LABELS = {"new_dst": "máy đích mới", "new_src": "máy nguồn mới", "distinct_dst": "máy đích", "distinct_src": "máy nguồn",
+                 "n_fail": "lần thất bại", "n_events": "sự kiện", "peak_per_min": "sự kiện/phút lúc cao điểm",
+                 "fail_ratio": "tỉ lệ thất bại", "ntlm_ratio": "tỉ lệ NTLM", "offhours_ratio": "tỉ lệ ngoài giờ"}
+RATIO_FEATURES = ("fail_ratio", "ntlm_ratio", "offhours_ratio")
+
+
+def _plain(v: float) -> str:
+    """Số gọn kiểu Việt: 7.912 hoặc 0,5."""
+    return number(v) if abs(v - round(v)) < 0.05 else f"{v:.1f}".replace(".", ",")
+
+
+def reason(a: dict, baseline: dict | None, limit: int = 2) -> str:
+    """Giải thích bằng lời vì sao alert bị phát hiện, từ các feature lệch baseline nhiều nhất."""
+    rows, source = feature_table(a, baseline)
+    parts = []
+    for r in [x for x in rows if x["z"] >= 2][:limit]:
+        base = r["user"] if source == "user" else r["peer"]
+        ratio = r["name"] in RATIO_FEATURES
+        value = f"{_plain(r['value'] * 100)}%" if ratio else _plain(r["value"])
+        usual = f"{_plain(base * 100)}%" if ratio else _plain(base)
+        name = REASON_LABELS.get(r["name"], r["name"])
+        who = "thường" if source == "user" else "nhóm tương đồng thường"
+        parts.append(f"{name} {value}, {who} {usual}" if ratio else f"{value} {name}, {who} {usual}")
+    return "; ".join(parts) if parts else "Nhiều hành vi cùng lệch nhẹ so với thói quen"
+
+
 def _clock(t: int) -> str:
     return f"{t % 86400 // 3600:02d}:{t % 3600 // 60:02d}"
 

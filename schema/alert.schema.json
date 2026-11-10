@@ -37,9 +37,14 @@
           "actor": {"type": "string"},
           "from": {"type": "string"},
           "to": {"type": "string"},
-          "note": {"type": "string"}
+          "note": {"type": "string"},
+          "action": {"type": "string", "description": "\"agent\" nếu là lần Agent phân tích"}
         }
       }
+    },
+    "agent_run": {
+      "type": ["object", "null"],
+      "description": "Thông tin lần chạy Agent gần nhất: model, số vòng, token, các bước điều tra"
     },
     "agent_analysis": {
       "type": ["object", "null"],

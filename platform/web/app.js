@@ -12,6 +12,8 @@ const TACTICS = ['Lateral Movement', 'Credential Access', 'Initial Access', 'Def
 
 let health = { agent_ready: false, alert_days: [0, 0], analyst: 'analyst' };
 let routeToken = 0;
+const clock = { t: 0, start: 0, end: 0, playing: false, timer: null, speed: 1500 };
+const CLOCK_KEY = 'soc-ueba-replay';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const enc = encodeURIComponent;
@@ -63,11 +65,6 @@ const sevBadge = s => `<span class="sev" style="color:${SEV[s][2]}"><i style="ba
 const pill = s => `<span class="pill st-${esc(s)}">${esc(STATUS[s] || s)}</span>`;
 const logLink = (user, day, h) => `#/logs?${params({ user, day, h1: h, h2: h === undefined ? undefined : h + 1 })}`;
 const chipHtml = (text, neg, i, act) => `<span class="chip${neg ? ' neg' : ''}">${esc(text)}<button data-${act}="${i}" aria-label="Bỏ filter">×</button></span>`;
-function spark(arr) {
-  if (arr.length < 2) return '';
-  const mx = Math.max(...arr), mn = Math.min(...arr), r = (mx - mn) || 1;
-  return arr.map((v, i) => `${i ? 'L' : 'M'}${(i / (arr.length - 1) * 100).toFixed(1)} ${(28 - (v - mn) / r * 26).toFixed(1)}`).join(' ');
-}
 function niceMax(v) {
   if (v <= 0) return 1;
   const m = 10 ** Math.floor(Math.log10(v));
@@ -75,8 +72,7 @@ function niceMax(v) {
 }
 
 /* ---------- Dashboard ---------- */
-const dash = { tab: 0, day: null, chips: [], adding: false };
-const DASH_FIELDS = { severity: SEV_ORDER, tactic: TACTICS, user: null };
+const dash = { tab: 0 };
 
 function linePlot(rows, key, h, color, area, cls) {
   const max = niceMax(Math.max(...rows.map(r => r[key]), 1));
@@ -91,20 +87,12 @@ function linePlot(rows, key, h, color, area, cls) {
       </svg></div></div>` };
 }
 function timelineHtml(d) {
-  const rows = d.logs.timeline, H = 130;
-  const main = linePlot(rows, 'n', H, '#22b8e0', true, 'tl-main');
+  const rows = d.logs.timeline;
+  const main = linePlot(rows, 'n', 130, '#22b8e0', true, 'tl-main');
   const fail = linePlot(rows, 'fail', 56, '#ff9f43', false, 'tl-fail');
-  const peakI = rows.reduce((b, r, i) => r.n > rows[b].n ? i : b, 0);
-  const peak = rows[peakI];
-  const x = rows.length > 1 ? peakI / (rows.length - 1) * 100 : 50;
-  const lx = Math.min(Math.max(x, 7), 93);
-  const y = H - peak.n / main.max * (H - 2);
-  const day = Math.floor(peak.t / 86400), hour = Math.floor(peak.t % 86400 / 3600);
-  const marker = peak.n ? `<a class="spike" style="left:${lx}%;top:${y < 34 ? y + 10 : y - 30}px" href="#/logs?${params({ day, h1: hour, h2: Math.min(hour + (d.interval > 3600 ? 6 : 1), 24) })}">Đỉnh · ${compact(peak.n)}</a><div class="spike-dot" style="left:${x}%;top:${y}px"></div>` : '';
   const n = rows.length;
   const xt = n ? [0, .25, .5, .75, 1].map(f => `<span>${when(rows[Math.min(Math.round(f * (n - 1)), n - 1)].t)}</span>`).join('') : '';
-  return `<div class="plot-title"><span class="swatch" style="background:#22b8e0"></span>Tất cả sự kiện</div>
-    ${main.html.replace('data-plot>', 'data-plot>' + marker)}
+  return `<div class="plot-title"><span class="swatch" style="background:#22b8e0"></span>Tất cả sự kiện</div>${main.html}
     <div class="plot-title" style="margin-top:8px"><span class="swatch" style="background:#ff9f43"></span>Đăng nhập thất bại</div>
     ${fail.html}<div class="xaxis" style="margin:6px 0 0 44px">${xt}</div>`;
 }
@@ -112,28 +100,15 @@ function bindTimeline(d) {
   const rows = d.logs.timeline;
   on('[data-plot]', 'mousemove', e => {
     const box = e.currentTarget.getBoundingClientRect();
-    const i = Math.round((e.clientX - box.left) / box.width * (rows.length - 1));
-    const r = rows[Math.max(0, Math.min(i, rows.length - 1))];
+    const i = Math.max(0, Math.min(Math.round((e.clientX - box.left) / box.width * (rows.length - 1)), rows.length - 1));
     view.querySelectorAll('[data-plot]').forEach(p => {
       let c = p.querySelector('.cross');
       if (!c) { c = document.createElement('div'); c.className = 'cross'; p.append(c); }
-      c.style.left = (Math.max(0, Math.min(i, rows.length - 1)) / Math.max(rows.length - 1, 1) * 100) + '%';
+      c.style.left = (i / Math.max(rows.length - 1, 1) * 100) + '%';
     });
-    showTip(e, `<b>${when(r.t)}</b><br>Sự kiện: ${num(r.n)}<br>Thất bại: ${num(r.fail)}`);
+    showTip(e, `<b>${when(rows[i].t)}</b><br>Sự kiện: ${num(rows[i].n)}<br>Thất bại: ${num(rows[i].fail)}`);
   });
   on('[data-plot]', 'mouseleave', () => { hideTip(); view.querySelectorAll('.cross').forEach(c => c.remove()); });
-}
-function donutHtml(sev, total) {
-  const C = 2 * Math.PI * 52; let acc = 0;
-  const arcs = SEV_ORDER.map(s => {
-    const n = sev[s] || 0, len = total ? n / total * C : 0, gap = n ? 2 : 0;
-    const o = n ? `<circle cx="70" cy="70" r="52" fill="none" stroke="${SEV[s][1]}" stroke-width="18" stroke-dasharray="${Math.max(0, len - gap).toFixed(2)} ${(C - len + gap).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 70 70)"><title>${SEV[s][0]}: ${n}</title></circle>` : '';
-    acc += len; return o;
-  }).join('');
-  const label = SEV_ORDER.map(s => `${sev[s] || 0} ${s}`).join(', ');
-  return `<div class="donut"><div class="ring"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${total} alert: ${label}"><circle cx="70" cy="70" r="52" fill="none" stroke="#1c2840" stroke-width="18"/>${arcs}</svg>
-    <div class="c"><b>${num(total)}</b><span class="sub">alert</span></div></div>
-    <div class="legend">${SEV_ORDER.map(s => `<div><i style="background:${SEV[s][1]}"></i><a href="#/alerts?severity=${s}" style="color:inherit">${SEV[s][0]}</a><span class="n">${num(sev[s] || 0)}</span><span class="p">${total ? Math.round((sev[s] || 0) / total * 100) : 0}%</span></div>`).join('')}</div></div>`;
 }
 function heatHtml(d) {
   const by = new Map(d.logs.heat.map(b => [b.t, b.n]));
@@ -161,82 +136,77 @@ function mixHtml(title, data) {
     <div class="bar">${list.map(p => `<div style="width:${p.pct}%;background:${p.color}" data-heat="${esc(p.name)} · ${num(p.n)} (${dec(p.pct, 1)}%)"></div>`).join('')}</div>
     <div class="names">${list.map(p => `<div><i style="background:${p.color}"></i>${esc(p.name)}<span>${p.pct < 1 ? dec(p.pct, 1) : Math.round(p.pct)}%</span></div>`).join('')}</div></div>`;
 }
-function tacticsHtml(list) {
-  const by = new Map(list.map(t => [t.name, t]));
-  const names = [...TACTICS.filter(n => by.has(n)), ...list.map(t => t.name).filter(n => !TACTICS.includes(n)), ...TACTICS.filter(n => !by.has(n))];
-  const max = Math.max(1, ...list.map(t => t.n));
-  return `<div class="tactics">${names.map(n => {
-    const t = by.get(n), v = t ? t.n : 0, a = v / max;
-    return `<a class="tactic ${a > .7 ? 'hot' : a > .25 ? 'mid' : ''}" href="#/alerts?tactic=${enc(n)}"><span style="font-size:12px">${esc(n)}</span><b>${num(v)}</b><span class="sub">${t ? esc(t.tech.join(' · ')) : 'chưa ghi nhận'}</span></a>`;
-  }).join('')}</div>`;
+function ago(t, now) {
+  const h = Math.round((now - t) / 3600);
+  return h < 24 ? `${h} giờ trước` : `${Math.round(h / 24)} ngày trước`;
 }
-function recentHtml(rows) {
-  if (!rows.length) return '<div class="state">Không có alert trong khoảng này.</div>';
-  return `<div class="tbl recent">${rows.map(a => `<div class="tr">
-    <span class="mono" style="color:var(--muted)">D${a.day} ${pad(a.hour)}:00</span>
-    <span><a class="mono" href="#/alert/${a.id}">${esc(a.short)}</a></span>${sevBadge(a.severity)}
-    <span class="mono"><a href="${logLink(a.user, a.day, a.hour)}">${esc(a.user)}</a></span>
-    <span title="${esc(a.desc)}">${esc(a.desc)}</span>
-    <code style="color:var(--accent-2);font-size:11px">${esc(a.mitre.technique_id)}</code>${pill(a.status)}</div>`).join('')}</div>`;
+function queueRow(a, now) {
+  const start = a.day * 86400 + a.hour * 3600;
+  return `<a class="todo" href="#/response/${a.id}">
+    ${sevBadge(a.severity)}
+    <div class="todo-b"><div class="todo-t"><b class="mono">${esc(a.user)}</b><span>${esc(a.title)}</span></div>
+      <div class="todo-why">${esc(a.reason)}</div>
+      ${a.agent_summary ? `<div class="todo-ai">AI: ${esc(a.agent_summary)}</div>` : ''}</div>
+    <div class="todo-m"><span>${ago(start + 3600, now)}</span>${pill(a.status)}</div></a>`;
 }
-function dashQuery() {
-  return params({ day: dash.day, f: dash.chips.filter(c => !c.neg).map(c => `${c.f}:${c.v}`), nf: dash.chips.filter(c => c.neg).map(c => `${c.f}:${c.v}`) });
+function trendHtml(rows) {
+  const max = Math.max(1, ...rows.map(r => r.n));
+  return `<div class="trend">${rows.map(r => `<div data-heat="${when(r.t)} · ${r.n} alert, ${r.critical} critical"><i style="height:${(r.n - r.critical) / max * 100}%;background:#3f5f8a"></i><i style="height:${r.critical / max * 100}%;background:#f0524f"></i></div>`).join('')}</div>
+    <div class="xaxis"><span>48 giờ trước</span><span>cao nhất ${max} alert/giờ</span><span>hiện tại</span></div>
+    <div class="scale" style="gap:12px"><span><i style="display:inline-block;background:#f0524f"></i> Critical</span><span><i style="display:inline-block;background:#3f5f8a"></i> Mức khác</span></div>`;
+}
+const CARDS = d => [
+  ['ALERT MỚI 24 GIỜ QUA', num(d.last24), '#4cc9ec', 'Hành vi lệch khỏi thói quen vừa được phát hiện'],
+  ['CRITICAL CHƯA XỬ LÝ', num(d.open_critical), '#ff8f8b', 'Nên xem những alert này đầu tiên'],
+  ['ĐANG CHỜ XỬ LÝ', num(d.open), '#e6ecf5', `Trên tổng ${num(d.total)} alert tới thời điểm này`],
+  ['AGENT ĐÃ PHÂN TÍCH', num(d.analyzed), '#6fd3a5', 'Mở một alert ở màn Xử lý rồi bấm “Chạy Agent”'],
+];
+async function renderOverview(tok) {
+  const d = await api('overview?' + params({ asof: clock.t }));
+  if (tok !== routeToken) return;
+  document.getElementById('bellN').textContent = d.open_critical;
+  document.getElementById('bellN').hidden = !d.open_critical;
+  const maxU = Math.max(1, ...d.users.map(u => u.n));
+  const maxT = Math.max(1, ...Object.values(d.tactics));
+  return `
+    <div class="kpis">${CARDS(d).map(k => `<div class="panel kpi"><span class="k">${k[0]}</span><div class="v"><b style="color:${k[2]}">${k[1]}</b></div><span class="d">${esc(k[3])}</span></div>`).join('')}</div>
+    <div class="row">
+      <section class="panel" style="flex:2 1 560px"><div class="panel-h"><h2>Cần xem trước</h2><span class="sub">Critical mới nhất ở trên, kèm lý do phát hiện</span><a class="ml" style="font-size:12px" href="#/alerts?status=new">Xem tất cả →</a></div>
+        ${d.queue.map(a => queueRow(a, d.asof)).join('') || '<div class="state">Chưa có alert nào tới thời điểm này. Bấm ▶ Phát để chạy tiếp.</div>'}</section>
+      <div class="col" style="flex:1 1 320px">
+        <section class="panel"><div class="panel-h"><h2>Alert theo giờ</h2></div><div class="panel-b">${trendHtml(d.trend)}</div></section>
+        <section class="panel"><div class="panel-h"><h2>User có nhiều alert chưa xử lý</h2></div><div style="padding:4px 14px 10px">${d.users.map(u => `<div class="urow" style="grid-template-columns:minmax(0,1fr) 28px 70px"><a class="mono" href="#/alerts?user=${enc(u.name)}">${esc(u.name)}</a><span class="mono num">${u.n}</span><span class="meter"><span><i style="width:${u.n / maxU * 100}%;background:#ff9f43"></i></span></span></div>`).join('') || '<div class="state" style="padding:16px">Chưa có.</div>'}</div></section>
+        <section class="panel"><div class="panel-h"><h2>Kiểu hành vi (MITRE)</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:9px">${Object.entries(d.tactics).map(([k, v]) => `<a class="tline" href="#/alerts?tactic=${enc(k)}"><span>${esc(k)}</span><i><u style="width:${v / maxT * 100}%"></u></i><b class="mono">${v}</b></a>`).join('') || '<span class="sub">Chưa có.</span>'}</div></section>
+      </div>
+    </div>`;
+}
+async function renderStats(tok) {
+  const d = await api('auth-stats?' + params({ asof: clock.t }));
+  if (tok !== routeToken) return;
+  const l = d.logs, maxH = Math.max(1, ...Object.values(l.hosts));
+  const facts = [['Sự kiện xác thực', compact(l.total)], ['Đăng nhập thất bại', compact(l.fail)], ['User hoạt động', num(l.users)]];
+  return {
+    html: `<div class="facts">${facts.map(f => `<div><span>${f[0]}</span><b>${f[1]}</b></div>`).join('')}<div><span>Khoảng dữ liệu</span><b>D${d.period[0]}–D${d.period[1]}</b></div></div>
+    <section class="panel"><div class="panel-h"><h2>Sự kiện xác thực theo thời gian</h2><span class="sub">mỗi ${d.interval / 3600} giờ, 7 ngày gần nhất</span></div><div class="panel-b">${timelineHtml(d)}</div></section>
+    <div class="row fill">
+      <section class="panel grow2"><div class="panel-h"><h2>Đăng nhập thất bại · ngày × giờ</h2></div><div class="panel-b">${heatHtml(d)}</div></section>
+      <div class="col grow1">
+        <section class="panel"><div class="panel-h"><h2>Kiểu xác thực</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:14px">${mixHtml('AUTH TYPE', l.auth)}${mixHtml('LOGON TYPE', l.logon)}</div></section>
+        <section class="panel"><div class="panel-h"><h2>Máy đích nhận nhiều xác thực</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:9px">${Object.entries(l.hosts).map(([k, v]) => `<div class="hrow"><a class="mono" href="#/logs?${params({ dst_comp: k })}">${esc(k)}</a><div class="t"><i style="width:${v / maxH * 100}%"></i></div><span class="mono num" style="color:var(--text-2)">${compact(v)}</span></div>`).join('')}</div></section>
+      </div>
+    </div>`, d };
 }
 async function renderDashboard(tok) {
-  const d = await api('dashboard?' + dashQuery());
-  if (tok !== routeToken) return;
-  const a = d.alerts, l = d.logs;
-  document.getElementById('bellN').textContent = a.open_critical;
-  document.getElementById('bellN').hidden = !a.open_critical;
-  const idx = l.daily.findIndex(x => x.day === dash.day);
-  const delta = key => { if (idx < 1) return 'toàn kỳ đang chọn'; const p = l.daily[idx - 1][key], c = l.daily[idx][key]; if (!p) return 'không có hôm trước'; const v = Math.round((c - p) / p * 100); return `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% so với D${dash.day - 1}`; };
-  const kpis = [
-    ['SỰ KIỆN XÁC THỰC', compact(l.total), '#4cc9ec', l.daily.map(x => x.n), delta('n')],
-    ['ĐĂNG NHẬP THẤT BẠI', compact(l.fail), '#ff9f43', l.daily.map(x => x.fail), delta('fail')],
-    ['ALERT ĐANG MỞ', num(a.open), '#e6ecf5', a.daily.map(x => x.n), `trên tổng ${num(a.total)} alert`],
-    ['CRITICAL ĐANG MỞ', num(a.open_critical), '#ff8f8b', a.daily.map(x => x.critical), `${num(a.severity.critical || 0)} critical trong kỳ`],
-    ['USER HOẠT ĐỘNG', num(l.users), '#e6ecf5', [], 'chỉ tính user đã nạp log'],
-    ['MÁY ĐÍCH MỚI', compact(a.new_dst), '#f5d046', a.daily.map(x => x.new_dst), 'cộng từ các alert trong kỳ'],
-  ];
-  const adder = dash.adding ? (() => {
-    const vals = DASH_FIELDS[dash.addField || 'severity'];
-    return `<span class="editor"><select id="dfF">${Object.keys(DASH_FIELDS).map(k => `<option ${k === (dash.addField || 'severity') ? 'selected' : ''}>${k}</option>`).join('')}</select>
-      <select id="dfOp"><option value="is">là</option><option value="not">không là</option></select>
-      ${vals ? `<select id="dfV">${vals.map(v => `<option>${esc(v)}</option>`).join('')}</select>` : '<input id="dfV" placeholder="U66@DOM1">'}
-      <button class="btn sm cta" id="dfOk">Áp dụng</button><button class="btn sm" id="dfNo">Hủy</button></span>`;
-  })() : '<button class="btn outline" id="dfAdd">+ Thêm filter</button>';
-  const tab = dash.tab;
-  const sect = (tabs, html) => tabs.includes(tab) ? html : '';
-  const time = `<section class="panel grow2"><div class="panel-h"><h2>Sự kiện xác thực theo thời gian</h2><span class="sub">mỗi ${d.interval === 1800 ? '30 phút' : '6 giờ'} · log của ${num(l.users)} user trong kỳ</span></div><div class="panel-b">${timelineHtml(d)}</div></section>`;
-  const donut = `<section class="panel grow1"><div class="panel-h"><h2>Alert theo severity</h2></div>${donutHtml(a.severity, a.total)}</section>`;
-  const heat = `<section class="panel grow2"><div class="panel-h"><h2>Đăng nhập thất bại · ngày × giờ</h2><span class="sub">D${d.heat_days[0]}–D${d.heat_days[1]}</span></div><div class="panel-b">${heatHtml(d)}</div></section>`;
-  const mix = `<section class="panel grow1"><div class="panel-h"><h2>Kiểu xác thực</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:14px">${mixHtml('AUTH TYPE', l.auth)}${mixHtml('LOGON TYPE', l.logon)}</div></section>`;
-  const tac = `<section class="panel grow-t"><div class="panel-h"><h2>MITRE ATT&amp;CK · tactic</h2></div><div class="panel-b">${tacticsHtml(a.tactics)}</div></section>`;
-  const maxU = Math.max(1, ...a.users.map(u => u.n));
-  const users = `<section class="panel grow-t"><div class="panel-h"><h2>Top user nhiều alert</h2><span class="sub ml">số alert · điểm cao nhất</span></div><div style="padding:4px 14px 10px">${a.users.map((u, i) => `<div class="urow"><span class="mono sub">${i + 1}</span><a class="mono" href="#/alerts?user=${enc(u.name)}">${esc(u.name)}</a><span class="mono num">${u.n}</span><span class="meter"><span><i style="width:${u.n / maxU * 100}%;background:${u.score >= .999 ? '#f0524f' : u.score >= .998 ? '#ff9f43' : '#f5d046'}"></i></span><span class="mono" style="font-size:11px">${dec(u.score, 3)}</span></span></div>`).join('') || '<div class="state">Không có dữ liệu.</div>'}</div></section>`;
-  const maxH = Math.max(1, ...Object.values(l.hosts));
-  const hosts = `<section class="panel grow-t"><div class="panel-h"><h2>Máy đích nhận nhiều xác thực</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:9px">${Object.entries(l.hosts).map(([k, v]) => `<div class="hrow"><a class="mono" href="#/logs?${params({ dst_comp: k, day: dash.day })}">${esc(k)}</a><div class="t"><i style="width:${v / maxH * 100}%"></i></div><span class="mono num" style="color:var(--text-2)">${compact(v)}</span></div>`).join('')}</div></section>`;
-  view.innerHTML = `
-    <div class="tabs">${['Tổng quan bảo mật', 'Xác thực', 'Lateral movement'].map((t, i) => `<button data-tab="${i}" class="${i === tab ? 'on' : ''}" aria-pressed="${i === tab}">${t}</button>`).join('')}</div>
-    <div class="chips"><span class="lbl">Filter</span>${dash.chips.map((c, i) => chipHtml(`${c.neg ? 'NOT ' : ''}${c.f}: ${c.v}`, c.neg, i, 'rm')).join('')}${adder}</div>
-    <div class="kpis">${kpis.map(k => `<div class="panel kpi"><span class="k">${k[0]}</span><div class="v"><b style="color:${k[2]}">${k[1]}</b>${k[3].length > 1 ? `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${spark(k[3])}" fill="none" stroke="${k[2]}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>` : ''}</div><span class="d">${esc(k[4])}</span></div>`).join('')}</div>
-    <div class="row fill">${sect([0, 1], time)}${sect([0], donut)}</div>
-    <div class="row fill">${sect([0, 1], heat)}${sect([0, 1], mix)}</div>
-    <div class="row fill">${sect([0, 2], tac)}${sect([0, 2], users)}${sect([0, 2], hosts)}</div>
-    ${sect([0, 2], `<section class="panel"><div class="panel-h"><h2>Alert mới nhất</h2><a class="ml" style="font-size:12px" href="#/alerts">Mở danh sách →</a></div>${recentHtml(a.recent)}</section>`)}`;
+  const tabs = `<div class="tabs">${['Cần xử lý', 'Thống kê xác thực'].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
+  let body, stats = null;
+  if (dash.tab === 0) body = await renderOverview(tok);
+  else { stats = await renderStats(tok); body = stats && stats.html; }
+  if (tok !== routeToken || body === undefined) return;
+  view.innerHTML = tabs + body;
   on('[data-tab]', 'click', e => { dash.tab = +e.currentTarget.dataset.tab; route(); });
-  on('[data-rm]', 'click', e => { dash.chips.splice(+e.currentTarget.dataset.rm, 1); route(); });
-  on('#dfAdd', 'click', () => { dash.adding = true; route(); });
-  on('#dfNo', 'click', () => { dash.adding = false; route(); });
-  on('#dfF', 'change', e => { dash.addField = e.target.value; route(); });
-  on('#dfOk', 'click', () => {
-    const v = document.getElementById('dfV').value.trim();
-    if (v) dash.chips.push({ f: dash.addField || 'severity', v, neg: document.getElementById('dfOp').value === 'not' });
-    dash.adding = false; route();
-  });
   on('[data-heat]', 'mousemove', e => showTip(e, esc(e.currentTarget.dataset.heat)));
   on('[data-heat]', 'mouseleave', hideTip);
-  bindTimeline(d);
+  if (stats) bindTimeline(stats.d);
 }
 
 /* ---------- Danh sách alert ---------- */
@@ -265,14 +235,14 @@ function alertRow(a) {
     <span class="mono num" style="font-size:12px">${dec(a.score, 3)}</span>${pill(a.status)}</div>`;
 }
 async function renderAlerts(tok) {
-  const qs = params({ q: al.q, f: alertFilters(), page: al.page, sort: al.sort });
+  const qs = params({ q: al.q, f: alertFilters(), page: al.page, sort: al.sort, asof: clock.t });
   const d = await api('alerts?' + qs);
   if (tok !== routeToken) return;
   const chips = Object.entries(al.sel).flatMap(([k, vals]) => vals.map(v => ({ k, v })));
   const pages = Math.max(1, Math.ceil(d.total / d.size));
   view.innerHTML = `
     <div class="chips" style="gap:10px"><h1>Alert</h1><span class="mono sub" style="font-size:12px">${num(d.total)} khớp</span>
-      <div class="ml" style="display:flex;gap:8px"><button class="btn" id="saveF">Lưu bộ lọc</button><a class="btn" href="/api/alerts.csv?${params({ q: al.q, f: alertFilters() })}">Xuất CSV</a></div></div>
+      <div class="ml" style="display:flex;gap:8px"><button class="btn" id="saveF">Lưu bộ lọc</button><a class="btn" href="/api/alerts.csv?${params({ q: al.q, f: alertFilters(), asof: clock.t })}">Xuất CSV</a></div></div>
     <div class="bar-filters"><label class="q"><span>QUERY</span><input id="aq" value="${esc(al.q)}" placeholder="user, máy, alert ID, rule… rồi Enter" aria-label="Truy vấn alert"></label>
       ${chips.map((c, i) => chipHtml(`${c.k}: ${facetLabel(c.k, c.v)}`, false, i, 'rmc')).join('')}
       ${chips.length || al.q ? '<button class="btn link" id="clearF">Xóa tất cả</button>' : ''}</div>
@@ -349,9 +319,11 @@ async function renderDetail(tok, id) {
 }
 
 /* ---------- Xử lý ---------- */
-const AUDIT_NOTE = a => `${STATUS[a.from] || a.from} → ${STATUS[a.to] || a.to}${a.note ? ` · "${a.note}"` : ''}`;
+const AUDIT_NOTE = a => a.action === 'agent' ? `Phân tích xong: ${a.note}` : `${STATUS[a.from] || a.from} → ${STATUS[a.to] || a.to}${a.note ? ` · "${a.note}"` : ''}`;
+const stepsHtml = run => !run ? '' : `<ol style="margin:0;padding:0;list-style:none">${run.steps.map(s => `<li class="hop" style="grid-template-columns:minmax(0,1fr) 70px"><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-weight:500">${esc(s.title)}</span><span class="mono sub" style="overflow-wrap:anywhere">${esc(s.detail)}</span></div><span class="mono sub num">${num(s.ms)} ms</span></li>`).join('')}</ol>
+  <span class="sub">${esc(run.model)} · ${run.rounds} vòng · ${num(run.tokens.input + run.tokens.output)} token · ${realTime(run.ts)}</span>`;
 async function renderResponse(tok, id) {
-  const q = await api('alerts?' + params({ f: ['status:new', 'status:in_progress'], sort: 'score', size: 50 }));
+  const q = await api('alerts?' + params({ f: ['status:new', 'status:in_progress'], sort: 'score', size: 50, asof: clock.t }));
   if (tok !== routeToken) return;
   const current = id || (q.rows[0] && q.rows[0].id);
   if (!current) { view.innerHTML = '<div class="panel state">Không còn alert chờ xử lý.</div>'; return; }
@@ -365,7 +337,7 @@ async function renderResponse(tok, id) {
       ${q.total > q.rows.length ? `<div class="pager">Hiển thị ${q.rows.length} alert điểm cao nhất</div>` : ''}</section>
     <div class="col" style="flex:3 1 560px">
       <div class="chips" style="gap:12px"><h1 style="font-size:20px">${esc(a.short)} · ${esc(a.user)}</h1><span class="badge-sev badge-${a.severity}">${a.severity.toUpperCase()}</span>${pill(a.status)}<a class="ml" href="#/alert/${a.id}">Xem chi tiết alert →</a></div>
-      <section class="panel"><div class="panel-h"><h2>Agent điều tra</h2><button class="btn primary ml" disabled title="AI Agent chưa được tích hợp">Chạy Agent</button></div><div class="panel-b" style="display:flex;flex-direction:column;gap:12px">${agentPanel(d.agent_analysis)}</div></section>
+      <section class="panel"><div class="panel-h"><h2>Agent điều tra</h2><button class="btn primary ml" id="runAgent" ${health.agent_ready ? '' : 'disabled title="AI Agent chưa được cấu hình"'}>${d.agent_analysis ? 'Chạy lại' : 'Chạy Agent'}</button></div><div class="panel-b" style="display:flex;flex-direction:column;gap:12px">${stepsHtml(d.agent_run)}${agentPanel(d.agent_analysis)}${d.agent_analysis?.requires_approval ? '<span class="sub">Đề xuất này cần analyst duyệt trước khi thực hiện.</span>' : ''}</div></section>
       <section class="panel"><div class="panel-h"><h2>Quyết định của analyst</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
         ${decided ? `<div class="box" style="flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px"><b>${STATUS[a.status]}</b><span>bởi <code>${esc(d.reviewed_by)}</code> lúc ${realTime(d.reviewed_at)}</span><button class="btn ml" id="undo">Hoàn tác</button></div>` : `
         ${d.agent_analysis ? '' : '<span class="sub">Chưa có kết luận của Agent, quyết định này hoàn toàn của analyst.</span>'}
@@ -375,6 +347,16 @@ async function renderResponse(tok, id) {
         <div class="tr"><span class="mono" style="color:var(--muted)">D${a.day} ${pad(a.hour)}:00</span><code>system</code><span>Tạo alert, điểm gộp ${dec(a.score, 4)} (${a.severity})</span></div>
         ${d.audit.map(x => `<div class="tr"><span class="mono" style="color:var(--muted)">${realTime(x.ts)}</span><code>${esc(x.actor)}</code><span>${esc(AUDIT_NOTE(x))}</span></div>`).join('')}</div></div></section>
     </div></div>`;
+  on('#runAgent', 'click', async e => {
+    const force = !!d.agent_analysis;
+    if (force && !confirm('Chạy lại Agent sẽ tính phí API lần nữa. Tiếp tục?')) return;
+    const b = e.currentTarget;
+    b.disabled = true; b.textContent = 'Đang phân tích…';
+    try {
+      await api(`alerts/${enc(a.id)}/agent`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ force }) });
+      toast('Agent đã phân tích xong'); route();
+    } catch (err) { toast(err.message, true); b.disabled = false; b.textContent = force ? 'Chạy lại' : 'Chạy Agent'; }
+  });
   on('[data-st]', 'click', e => decide(e.currentTarget.dataset.st, document.getElementById('note').value));
   on('#undo', 'click', () => decide('new', 'Hoàn tác quyết định'));
 }
@@ -382,7 +364,7 @@ async function renderResponse(tok, id) {
 /* ---------- Tra log + Trace ---------- */
 const lg = { q: '', filters: [], day: null, h1: 0, h2: 24, page: 0, tab: 0, open: -1, editing: null, edVals: [], edOp: 'is', traceAlert: null };
 const LOG_FIELD_NAMES = ['user', 'dst_user', 'src_comp', 'dst_comp', 'auth_type', 'logon_type', 'auth_orient', 'success', 'redteam'];
-const logQuery = () => ({ q: lg.q, f: lg.filters.filter(x => !x.neg).map(x => `${x.f}:${x.v}`), nf: lg.filters.filter(x => x.neg).map(x => `${x.f}:${x.v}`), day: lg.day, h1: lg.day === null ? undefined : lg.h1, h2: lg.day === null ? undefined : lg.h2 });
+const logQuery = () => ({ q: lg.q, f: lg.filters.filter(x => !x.neg).map(x => `${x.f}:${x.v}`), nf: lg.filters.filter(x => x.neg).map(x => `${x.f}:${x.v}`), day: lg.day, h1: lg.day === null ? undefined : lg.h1, h2: lg.day === null ? undefined : lg.h2, asof: clock.t });
 function timeControls() {
   const hours = (sel, from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i).map(h => `<option value="${h}" ${h === sel ? 'selected' : ''}>${pad(h)}:00</option>`).join('');
   return `<select id="lDay" aria-label="Ngày"><option value="">Mọi ngày</option>${Array.from({ length: 30 }, (_, d) => `<option value="${d}" ${d === lg.day ? 'selected' : ''}>D${d}</option>`).join('')}</select>
@@ -415,7 +397,7 @@ async function renderLogs(tok) {
   if (lg.tab === 0) {
     docs = await api('logs?' + params({ ...logQuery(), page: lg.page }));
   } else {
-    const r = await api('alerts?' + params({ f: ['tactic:Lateral Movement'], sort: 'score', size: 50 }));
+    const r = await api('alerts?' + params({ f: ['tactic:Lateral Movement'], sort: 'score', size: 50, asof: clock.t }));
     opts = r.rows;
     lg.traceAlert = lg.traceAlert || (opts[0] && opts[0].id);
     if (lg.traceAlert) {
@@ -476,6 +458,43 @@ function applyAlertParams(p) {
   for (const k of Object.keys(al.sel)) if (p.get(k)) al.sel[k] = [p.get(k)];
   al.q = p.get('q') || ''; al.page = 0;
 }
+/* ---------- Đồng hồ phát lại: toàn bộ web chỉ thấy dữ liệu trước thời điểm này ---------- */
+const currentPage = () => (location.hash.slice(1).split('?')[0].split('/').filter(Boolean)[0]) || 'dashboard';
+function drawClock() {
+  document.getElementById('clockText').textContent = `D${Math.floor(clock.t / 86400)} ${hhmm(clock.t)}`;
+  document.getElementById('clkPlay').textContent = clock.playing ? '⏸ Tạm dừng' : '▶ Phát';
+  document.getElementById('clkStep').disabled = clock.t >= clock.end;
+  try { localStorage.setItem(CLOCK_KEY, String(clock.t)); } catch (_) { /* chỉ là tiện ích, bỏ qua */ }
+}
+function stopClock() { clock.playing = false; clearInterval(clock.timer); clock.timer = null; }
+function setClock(t) {
+  clock.t = Math.max(clock.start, Math.min(t, clock.end));
+  if (clock.t >= clock.end) stopClock();
+  drawClock();
+  // Khi đang chạy chỉ vẽ lại Dashboard, để không xoá ghi chú hay ô lọc đang nhập ở màn khác
+  const page = currentPage();
+  if (page === 'dashboard' || (!clock.playing && (page === 'alerts' || page === 'logs'))) route();
+}
+function startClock() {
+  stopClock();
+  clock.playing = true;
+  clock.timer = setInterval(() => setClock(clock.t + 3600), clock.speed);
+  drawClock();
+}
+function initClock() {
+  const [a, b] = health.alert_days;
+  clock.start = a * 86400; clock.end = (b + 1) * 86400;
+  let saved = NaN;
+  try { saved = parseInt(localStorage.getItem(CLOCK_KEY), 10); } catch (_) { /* dùng mặc định */ }
+  clock.t = saved >= clock.start && saved <= clock.end ? saved : clock.start + 86400;
+  const byId = i => document.getElementById(i);
+  byId('clkPlay').addEventListener('click', () => { clock.playing ? stopClock() : startClock(); drawClock(); });
+  byId('clkStep').addEventListener('click', () => { stopClock(); setClock(clock.t + 3600); });
+  byId('clkReset').addEventListener('click', () => { stopClock(); setClock(clock.start); });
+  byId('clkEnd').addEventListener('click', () => { stopClock(); setClock(clock.end); });
+  byId('clkSpeed').addEventListener('change', e => { clock.speed = +e.target.value; if (clock.playing) startClock(); });
+  drawClock();
+}
 async function route() {
   const tok = ++routeToken;
   hideTip();
@@ -485,7 +504,6 @@ async function route() {
   const name = parts[0] || 'dashboard';
   const search = new URLSearchParams(qs || '');
   document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.nav === (name === 'alert' ? 'alerts' : name)));
-  document.getElementById('dayPick').hidden = name !== 'dashboard';
   // Chỉ áp tham số URL một lần, sau đó bỏ để thao tác trên trang không bị ghi đè khi vẽ lại
   if (qs) history.replaceState(null, '', '#' + path);
   if (!view.firstChild || view.dataset.route !== name + (parts[1] || '')) loading();
@@ -511,12 +529,7 @@ async function boot() {
   }
   document.getElementById('avatar').textContent = health.analyst.slice(0, 2).toUpperCase();
   document.getElementById('avatar').title = health.analyst;
-  const [a, b] = health.alert_days;
-  const pick = document.getElementById('dayPick');
-  let html = `<option value="">Toàn kỳ test · D${a}–D${b}</option>`;
-  for (let d = b; d >= a; d--) html += `<option value="${d}">D${d}</option>`;
-  pick.innerHTML = html;
-  pick.addEventListener('change', e => { dash.day = e.target.value === '' ? null : +e.target.value; route(); });
+  initClock();
   document.getElementById('globalSearch').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const q = e.target.value.trim();

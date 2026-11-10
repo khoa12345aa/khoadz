@@ -14,7 +14,9 @@ import io
 import json
 import os
 import re
-from datetime import datetime, timezone
+import sys
+import threading
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -61,6 +63,17 @@ for p in sorted((HERE.parent / "rules").glob("sigma_*.yml")):
     RULES[r["name"]] = r
 _bl = ROOT / "ml" / "reports" / "baseline.json"
 BASELINE = json.loads(_bl.read_text(encoding="utf-8")) if _bl.exists() else None
+
+AGENT = None
+if env("LLM_API_KEY"):  # chưa có key thì web vẫn chạy, chỉ khoá nút Agent
+    sys.path.insert(0, str(HERE.parent / "agent"))
+    import ueba_agent
+
+    AGENT = ueba_agent.UebaAgent(
+        es, LOGS, ALERTS, BASE, BASELINE, RULES,
+        json.loads((ROOT / "ml" / "src" / "mitre_mapping.json").read_text(encoding="utf-8")),
+        model=env("LLM_MODEL", "claude-opus-5-5"), api_key=env("LLM_API_KEY"), base_url=env("LLM_BASE_URL"))
+_running, _running_lock = set(), threading.Lock()
 
 app = FastAPI(title="SOC UEBA API")
 
@@ -112,82 +125,81 @@ def _user_filters(pos, neg) -> tuple[list, list]:
 @app.get("/api/health")
 def health():
     days = _alert_days()
-    return {"es": es.cluster.health()["status"], "agent_ready": False, "analyst": ANALYST,
+    return {"es": es.cluster.health()["status"], "agent_ready": AGENT is not None, "analyst": ANALYST,
             "alert_days": days, "baseline": BASELINE is not None}
 
 
-@app.get("/api/dashboard")
-def dashboard(day: int | None = None, f: list[str] = Query(default=[]), nf: list[str] = Query(default=[])):
-    pos, neg = L.split_pairs(f), L.split_pairs(nf)
-    amin, amax = _alert_days()
-    d1, d2 = (day, day) if day is not None else (amin, amax)
-    h1, h2 = (max(0, day - 6), day) if day is not None else (d1, d2)
-    gte, lt = L.day_bounds(d1, d2, BASE)
-    a_must, a_not = L.filter_clauses(pos, neg, L.ALERT_FIELDS)
-    period = {"range": {"timestamp": {"gte": gte, "lt": lt}}}
-    open_only = {"bool": {"must_not": {"terms": {"status": list(L.DECIDED)}}}}
+def _before(asof: int | None) -> list[dict]:
+    """Phát lại: alert chỉ hiện sau khi giờ của nó đã kết thúc."""
+    return [] if asof is None else [{"range": {"timestamp": {"lt": L.iso(BASE + timedelta(seconds=asof))}}}]
+
+
+SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+OPEN_ONLY = {"bool": {"must_not": {"terms": {"status": list(L.DECIDED)}}}}
+
+
+@app.get("/api/overview")
+def overview(asof: int | None = Query(default=None, ge=0)):
+    """Trang chính: cần xem ai trước và vì sao, tính tới thời điểm phát lại."""
+    now = asof if asof is not None else (_alert_days()[1] + 1) * 86400
     critical = {"term": {"severity": "critical"}}
-
-    alerts = es.search(index=ALERTS, size=0, query={"bool": {"must": a_must, "must_not": a_not}}, aggs={
-        "period": {"filter": period, "aggs": {
-            "severity": {"terms": {"field": "severity"}},
-            "open": {"filter": open_only},
-            "open_critical": {"filter": {"bool": {"filter": [critical, open_only]}}},
-            "new_dst": {"sum": {"field": "features.new_dst"}},
-            "tactic": {"terms": {"field": "mitre.tactic", "size": 20},
-                       "aggs": {"tech": {"terms": {"field": "mitre.technique_id", "size": 5}}}},
+    since = lambda h: {"range": {"timestamp": {"gte": L.iso(BASE + timedelta(seconds=now - h * 3600))}}}
+    t0 = int(BASE.timestamp() * 1000) + (now - 48 * 3600) * 1000
+    open_q = {"bool": {"filter": _before(now) + [OPEN_ONLY]}}
+    a = es.search(index=ALERTS, size=0, query={"bool": {"filter": _before(now)}}, track_total_hits=True, aggs={
+        "open": {"filter": OPEN_ONLY, "aggs": {
+            "critical": {"filter": critical},
             "users": {"terms": {"field": "user", "size": 6}, "aggs": {"score": {"max": {"field": "anomaly_score"}}}},
-            "recent": {"top_hits": {"size": 5, "sort": [{"timestamp": "desc"}, {"anomaly_score": "desc"}]}},
-        }},
-        "daily": {"date_histogram": {"field": "timestamp", "calendar_interval": "day", "min_doc_count": 0}, "aggs": {
-            "critical": {"filter": critical}, "new_dst": {"sum": {"field": "features.new_dst"}}}},
-    })["aggregations"]
-
-    l_must, l_not = _user_filters(pos, neg)
-    fail = {"term": {"success": False}}
-    interval = 1800 if day is not None else 21600
-    logs = es.search(index=LOGS, size=0, query={"bool": {"must": l_must, "must_not": l_not}}, aggs={
-        "period": {"filter": {"range": {"day": {"gte": d1, "lte": d2}}}, "aggs": {
-            "fail": {"filter": fail},
-            "users": {"cardinality": {"field": "user"}},
-            "timeline": {"histogram": {
-                "field": "time", "interval": interval, "min_doc_count": 0,
-                "extended_bounds": {"min": d1 * 86400, "max": (d2 + 1) * 86400 - interval}},
-                "aggs": {"fail": {"filter": fail}}},
-            "auth": {"terms": {"field": "auth_type", "size": 12}},
-            "logon": {"terms": {"field": "logon_type", "size": 12}},
-            "hosts": {"terms": {"field": "dst_comp", "size": 6}},
-        }},
-        "heat": {"filter": {"bool": {"filter": [fail, {"range": {"day": {"gte": h1, "lte": h2}}}]}},
-                 "aggs": {"h": {"histogram": {"field": "time", "interval": 3600, "min_doc_count": 1}}}},
-        "daily": {"terms": {"field": "day", "size": 60, "order": {"_key": "asc"}},
-                  "aggs": {"fail": {"filter": fail}}},
-    })["aggregations"]
-
-    p, lp = alerts["period"], logs["period"]
+            "tactic": {"terms": {"field": "mitre.tactic", "size": 10}}}},
+        "last24": {"filter": since(24)},
+        "analyzed": {"filter": {"exists": {"field": "agent_analysis.summary"}}},
+        "trend": {"filter": since(48), "aggs": {"h": {
+            "date_histogram": {"field": "timestamp", "fixed_interval": "1h", "min_doc_count": 0,
+                               "extended_bounds": {"min": t0, "max": t0 + 47 * 3600000}},
+            "aggs": {"critical": {"filter": critical}}}}},
+    })
+    q = es.search(index=ALERTS, query=open_q, size=12, sort=[
+        {"_script": {"type": "number", "order": "asc", "script": {
+            "lang": "painless", "params": {"m": SEV_RANK},
+            "source": "((Number) params.m[doc['severity'].value]).doubleValue()"}}},
+        {"timestamp": "desc"}, {"anomaly_score": "desc"}])
+    x, base_ms = a["aggregations"], BASE.timestamp() * 1000
     return {
-        "period": [d1, d2], "heat_days": [h1, h2], "interval": interval,
-        "alerts": {
-            "total": p["doc_count"], "severity": _terms(p["severity"]), "open": p["open"]["doc_count"],
-            "open_critical": p["open_critical"]["doc_count"], "new_dst": int(p["new_dst"]["value"]),
-            "tactics": [{"name": b["key"], "n": b["doc_count"], "tech": [t["key"] for t in b["tech"]["buckets"]]}
-                        for b in p["tactic"]["buckets"]],
-            "users": [{"name": b["key"], "n": b["doc_count"], "score": b["score"]["value"]}
-                      for b in p["users"]["buckets"]],
-            "recent": [L.to_row(h["_source"], RULES, BASE) for h in p["recent"]["hits"]["hits"]],
-            "daily": [{"n": b["doc_count"], "critical": b["critical"]["doc_count"], "new_dst": b["new_dst"]["value"]}
-                      for b in alerts["daily"]["buckets"]],
-        },
-        "logs": {
-            "total": lp["doc_count"], "fail": lp["fail"]["doc_count"], "users": lp["users"]["value"],
-            "timeline": [{"t": b["key"], "n": b["doc_count"], "fail": b["fail"]["doc_count"]}
-                         for b in lp["timeline"]["buckets"]],
-            "auth": _terms(lp["auth"]), "logon": _terms(lp["logon"]), "hosts": _terms(lp["hosts"]),
-            "heat": [{"t": b["key"], "n": b["doc_count"]} for b in logs["heat"]["h"]["buckets"]],
-            "daily": [{"day": b["key"], "n": b["doc_count"], "fail": b["fail"]["doc_count"]}
-                      for b in logs["daily"]["buckets"]],
-        },
+        "asof": now, "total": a["hits"]["total"]["value"], "open": x["open"]["doc_count"],
+        "open_critical": x["open"]["critical"]["doc_count"], "last24": x["last24"]["doc_count"],
+        "analyzed": x["analyzed"]["doc_count"],
+        "queue": [{**L.to_row(h["_source"], RULES, BASE), "reason": L.reason(h["_source"], BASELINE),
+                   "agent_summary": (h["_source"].get("agent_analysis") or {}).get("summary")} for h in q["hits"]["hits"]],
+        "users": [{"name": b["key"], "n": b["doc_count"], "score": b["score"]["value"]} for b in x["open"]["users"]["buckets"]],
+        "tactics": _terms(x["open"]["tactic"]),
+        "trend": [{"t": int((b["key"] - base_ms) / 1000), "n": b["doc_count"], "critical": b["critical"]["doc_count"]}
+                  for b in x["trend"]["h"]["buckets"]],
     }
+
+
+@app.get("/api/auth-stats")
+def auth_stats(asof: int | None = Query(default=None, ge=0)):
+    """Thống kê log xác thực trong 7 ngày gần nhất tính tới thời điểm phát lại."""
+    now = asof if asof is not None else (_alert_days()[1] + 1) * 86400
+    d2 = max(0, (now - 1) // 86400)
+    d1 = max(0, d2 - 6)
+    interval = 10800
+    fail = {"term": {"success": False}}
+    a = es.search(index=LOGS, size=0, query={"range": {"time": {"gte": d1 * 86400, "lt": now}}}, aggs={
+        "fail": {"filter": fail}, "users": {"cardinality": {"field": "user"}},
+        "timeline": {"histogram": {"field": "time", "interval": interval, "min_doc_count": 0,
+                                   "extended_bounds": {"min": d1 * 86400, "max": max(d1 * 86400, now - interval)}},
+                     "aggs": {"fail": {"filter": fail}}},
+        "auth": {"terms": {"field": "auth_type", "size": 12}}, "logon": {"terms": {"field": "logon_type", "size": 12}},
+        "hosts": {"terms": {"field": "dst_comp", "size": 6}},
+        "heat": {"filter": fail, "aggs": {"h": {"histogram": {"field": "time", "interval": 3600, "min_doc_count": 1}}}},
+    }, track_total_hits=True)
+    x = a["aggregations"]
+    return {"period": [d1, d2], "heat_days": [d1, d2], "interval": interval, "logs": {
+        "total": a["hits"]["total"]["value"], "fail": x["fail"]["doc_count"], "users": x["users"]["value"],
+        "timeline": [{"t": b["key"], "n": b["doc_count"], "fail": b["fail"]["doc_count"]} for b in x["timeline"]["buckets"]],
+        "auth": _terms(x["auth"]), "logon": _terms(x["logon"]), "hosts": _terms(x["hosts"]),
+        "heat": [{"t": b["key"], "n": b["doc_count"]} for b in x["heat"]["h"]["buckets"]]}}
 
 
 FACETS = {"severity": None, "status": "new", "tactic": None, "rule": "(none)"}
@@ -195,15 +207,15 @@ SORTS = {"time": [{"timestamp": "desc"}, {"anomaly_score": "desc"}],
          "score": [{"anomaly_score": "desc"}, {"timestamp": "desc"}]}
 
 
-def _alert_query(q, pos, neg, skip=None) -> dict:
+def _alert_query(q, pos, neg, skip=None, asof=None) -> dict:
     must, must_not = L.filter_clauses(pos, neg, L.ALERT_FIELDS, skip)
-    return {"bool": {"must": must + L.text_clauses(q, L.ALERT_TEXT_FIELDS), "must_not": must_not}}
+    return {"bool": {"must": must + L.text_clauses(q, L.ALERT_TEXT_FIELDS) + _before(asof), "must_not": must_not}}
 
 
 @app.get("/api/alerts")
 def alerts(q: str | None = None, f: list[str] = Query(default=[]), nf: list[str] = Query(default=[]),
            sort: str = "time", page: int = Query(default=0, ge=0, le=199),
-           size: int = Query(default=PAGE, ge=1, le=PAGE)):
+           size: int = Query(default=PAGE, ge=1, le=PAGE), asof: int | None = Query(default=None, ge=0)):
     pos, neg = L.split_pairs(f), L.split_pairs(nf)
     if sort not in SORTS:
         raise ValueError("sort chỉ nhận time hoặc score")
@@ -212,8 +224,8 @@ def alerts(q: str | None = None, f: list[str] = Query(default=[]), nf: list[str]
         terms = {"field": L.ALERT_FIELDS[name], "size": 30}
         if missing:
             terms["missing"] = missing
-        aggs[name] = {"filter": _alert_query(q, pos, neg, skip=name), "aggs": {"v": {"terms": terms}}}
-    r = es.search(index=ALERTS, query=_alert_query(q, pos, neg), sort=SORTS[sort], from_=page * size, size=size,
+        aggs[name] = {"filter": _alert_query(q, pos, neg, skip=name, asof=asof), "aggs": {"v": {"terms": terms}}}
+    r = es.search(index=ALERTS, query=_alert_query(q, pos, neg, asof=asof), sort=SORTS[sort], from_=page * size, size=size,
                   track_total_hits=True, aggs=aggs)
     return {"total": r["hits"]["total"]["value"], "page": page, "size": size,
             "rows": [L.to_row(a, RULES, BASE) for a in _sources(r)],
@@ -221,8 +233,9 @@ def alerts(q: str | None = None, f: list[str] = Query(default=[]), nf: list[str]
 
 
 @app.get("/api/alerts.csv")
-def alerts_csv(q: str | None = None, f: list[str] = Query(default=[]), nf: list[str] = Query(default=[])):
-    r = es.search(index=ALERTS, query=_alert_query(q, L.split_pairs(f), L.split_pairs(nf)),
+def alerts_csv(q: str | None = None, f: list[str] = Query(default=[]), nf: list[str] = Query(default=[]),
+               asof: int | None = Query(default=None, ge=0)):
+    r = es.search(index=ALERTS, query=_alert_query(q, L.split_pairs(f), L.split_pairs(nf), asof=asof),
                   sort=SORTS["time"], size=10000)
     buf = io.StringIO()
     w = csv.writer(buf)
@@ -259,7 +272,7 @@ def alert_detail(alert_id: str):
         "events": _sources(ev), "events_total": ev["hits"]["total"]["value"],
         "rule": {"id": a["rule_id"], "title": rule["title"], "description": rule["description"],
                  "falsepositives": rule.get("falsepositives", [])} if rule else None,
-        "agent_analysis": a.get("agent_analysis"),
+        "agent_analysis": a.get("agent_analysis"), "agent_run": a.get("agent_run"),
         "reviewed_by": a.get("reviewed_by"), "reviewed_at": a.get("reviewed_at"),
         "audit": a.get("audit") or [],
     }
@@ -302,9 +315,50 @@ def change_status(body: StatusChange):
     return {"changed": changed}
 
 
-def _log_query(q, pos, neg, day, h1, h2, skip=None) -> dict:
+class AgentRequest(BaseModel):
+    force: bool = False  # chạy lại dù alert đã có kết quả (tính phí API)
+
+
+AGENT_SCRIPT = """
+String prev = ctx._source.status == null ? 'new' : ctx._source.status;
+if (ctx._source.audit == null) { ctx._source.audit = []; }
+ctx._source.audit.add(['ts': params.run.ts, 'actor': 'agent', 'action': 'agent', 'from': prev, 'to': prev, 'note': params.note]);
+ctx._source.agent_analysis = params.analysis;
+ctx._source.agent_run = params.run;
+"""
+
+
+@app.post("/api/alerts/{alert_id}/agent")
+def run_agent(alert_id: str, body: AgentRequest):
+    if AGENT is None:
+        raise HTTPException(503, "AI Agent chưa được cấu hình (thiếu LLM_API_KEY)")
+    a = _get_alert(alert_id)
+    if a.get("agent_analysis") and not body.force:  # bộ nhớ theo alert: không gọi model lần nữa
+        return {"cached": True, "agent_analysis": a["agent_analysis"]}
+    with _running_lock:
+        if alert_id in _running:
+            raise HTTPException(409, "Agent đang phân tích alert này")
+        _running.add(alert_id)
+    try:
+        result = AGENT.run(a)
+    except ueba_agent.AgentError as e:
+        raise HTTPException(502, str(e)) from None
+    finally:
+        with _running_lock:
+            _running.discard(alert_id)
+    run = {**result["run"], "ts": L.iso(datetime.now(timezone.utc))}
+    x = result["analysis"]
+    note = f"{x['summary']} (độ tin cậy {x['confidence']})"
+    es.update(index=ALERTS, id=alert_id, refresh=True,
+              script={"lang": "painless", "source": AGENT_SCRIPT, "params": {"analysis": x, "run": run, "note": note}})
+    return {"cached": False, "agent_analysis": x, "agent_run": run}
+
+
+def _log_query(q, pos, neg, day, h1, h2, skip=None, asof=None) -> dict:
     must, must_not = L.filter_clauses(pos, neg, L.LOG_FIELDS, skip)
     must += L.text_clauses(q, L.LOG_TEXT_FIELDS)
+    if asof is not None:
+        must.append({"range": {"time": {"lt": asof}}})
     if day is not None:
         if not 0 <= h1 < h2 <= 24:
             raise ValueError("Khoảng giờ không hợp lệ")
@@ -324,9 +378,9 @@ def _hist_spec(day, h1, h2) -> tuple[int, int, int]:
 @app.get("/api/logs")
 def logs_search(q: str | None = None, f: list[str] = Query(default=[]), nf: list[str] = Query(default=[]),
                 day: int | None = Query(default=None, ge=0, le=60), h1: int = 0, h2: int = 24,
-                page: int = Query(default=0, ge=0, le=199)):
+                page: int = Query(default=0, ge=0, le=199), asof: int | None = Query(default=None, ge=0)):
     pos, neg = L.split_pairs(f), L.split_pairs(nf)
-    query = _log_query(q, pos, neg, day, h1, h2)
+    query = _log_query(q, pos, neg, day, h1, h2, asof=asof)
     step, lo, hi = _hist_spec(day, h1, h2)
     aggs = {"h": {"histogram": {"field": "time", "interval": step, "min_doc_count": 0,
                                 "extended_bounds": {"min": lo, "max": hi}}}}
@@ -343,10 +397,11 @@ def logs_search(q: str | None = None, f: list[str] = Query(default=[]), nf: list
 
 @app.get("/api/logs/values")
 def log_values(field: str, q: str | None = None, f: list[str] = Query(default=[]), nf: list[str] = Query(default=[]),
-               day: int | None = Query(default=None, ge=0, le=60), h1: int = 0, h2: int = 24):
+               day: int | None = Query(default=None, ge=0, le=60), h1: int = 0, h2: int = 24,
+               asof: int | None = Query(default=None, ge=0)):
     if field not in L.LOG_FIELDS:
         raise ValueError(f"trường không hỗ trợ: {field}")
-    r = es.search(index=LOGS, size=0, query=_log_query(q, L.split_pairs(f), L.split_pairs(nf), day, h1, h2, skip=field),
+    r = es.search(index=LOGS, size=0, query=_log_query(q, L.split_pairs(f), L.split_pairs(nf), day, h1, h2, skip=field, asof=asof),
                   aggs={"v": {"terms": {"field": L.LOG_FIELDS[field], "size": 50}}})
     return [{"v": k, "n": n} for k, n in _terms(r["aggregations"]["v"]).items()]
 

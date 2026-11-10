@@ -22,18 +22,18 @@ lưu dữ liệu LANL + alert. Log Win/Linux trong ELK là của project endpoin
 - [x] 6 rule Sigma-style + test case, kiểm tra khớp `ml/src/rules.py` (`test_rules.py`)
 
 ## 4. AI Agent (`platform/agent/`)
-- [ ] LangChain + Claude API; input alert JSON
-- [ ] Tool: lịch sử user (`lanl-auth`), baseline user/peer, tra MITRE
-- [ ] Output `agent_analysis` đúng schema, ghi ngược vào `alerts-ueba`
+- [x] LangChain + Claude API qua Stali (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` trong `.env`); input alert JSON
+- [x] Tool: log trong cửa sổ, lịch sử user, baseline user/peer, alert cũ của user (bộ nhớ), tra MITRE
+- [x] Output `agent_analysis` đúng schema, ghi ngược vào `alerts-ueba`
 
 ## 5. API + Web (thay cho Kibana dashboard, theo thiết kế `SIEM LANL.html`)
 - [x] FastAPI `platform/api`: dashboard, list/chi tiết alert, đổi trạng thái (có nhật ký), tra log, trace phiên
 - [x] Web `platform/web`: Dashboard, Alert, Chi tiết, Xử lý, Tra log + Trace
 - [x] Bảng baseline user/peer `ml/reports/baseline.json` (`ml/src/export_baseline.py`)
-- [ ] Nối nút "Chạy Agent" sau khi có AI Agent (mục 4)
+- [x] Nối nút "Chạy Agent" vào web, kết quả lưu lại để không gọi model lần nữa
 
 ## 6. Đóng gói & báo cáo
-- [ ] Script demo end-to-end
+- [x] Script demo (`platform/demo.ps1`)
 - [ ] Báo cáo 7 chương (`report/`), slide, tập bảo vệ
 
 ## Mở rộng (tuỳ chọn)

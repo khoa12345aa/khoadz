@@ -20,7 +20,6 @@
   </label>
   <div class="top-right">
     <span class="conn" id="conn"><span class="dot"></span><span id="connText">Đang kết nối…</span></span>
-    <select id="dayPick" class="ctl" aria-label="Khoảng thời gian"></select>
     <a id="bell" class="bell" href="#/alerts?severity=critical&status=new" aria-label="Alert critical đang mở">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
       <span id="bellN" hidden></span>
@@ -28,6 +27,16 @@
     <span class="avatar" id="avatar"></span>
   </div>
 </header>
+<div class="clockbar" role="group" aria-label="Đồng hồ phát lại">
+  <span class="clock-tag">PHÁT LẠI LOG</span>
+  <b id="clockText" class="mono"></b>
+  <button id="clkPlay" class="btn sm cta">▶ Phát</button>
+  <button id="clkStep" class="btn sm">+1 giờ</button>
+  <select id="clkSpeed" class="btn sm" aria-label="Tốc độ phát"><option value="3000">Chậm</option><option value="1500" selected>Vừa</option><option value="500">Nhanh</option></select>
+  <button id="clkReset" class="btn sm">Về đầu D12</button>
+  <button id="clkEnd" class="btn sm">Đến cuối</button>
+  <span class="sub clock-note">Dữ liệu LANL lịch sử được phát lại theo giờ. Web chỉ thấy log và alert trước mốc này.</span>
+</div>
 <div class="shell">
   <nav class="side" aria-label="Điều hướng">
     <a href="#/" data-nav="dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</a>
