@@ -1,0 +1,112 @@
+"""Kiểm thử logic API: ml/.venv/Scripts/python.exe platform/api/test_logic.py"""
+import math
+import unittest
+from datetime import datetime, timezone
+
+import logic as L
+
+BASE = datetime(2026, 10, 1, tzinfo=timezone.utc)
+
+
+def ev(t, s, d, user="U1@D", dst_user=None, auth="Kerberos", ok=True):
+    return {"time": t, "src_comp": s, "dst_comp": d, "user": user, "dst_user": dst_user or user,
+            "auth_type": auth, "logon_type": "Network", "auth_orient": "LogOn", "success": ok}
+
+
+class TestFilters(unittest.TestCase):
+    def test_same_field_or_other_field_and(self):
+        must, _ = L.filter_clauses([("severity", "low"), ("severity", "high"), ("user", "U1")], [], L.ALERT_FIELDS)
+        self.assertIn({"terms": {"severity": ["low", "high"]}}, must)
+        self.assertIn({"terms": {"user": ["U1"]}}, must)
+
+    def test_new_status_includes_missing_field(self):
+        must, _ = L.filter_clauses([("status", "new")], [], L.ALERT_FIELDS)
+        self.assertEqual(must[0]["bool"]["should"][1], {"bool": {"must_not": {"exists": {"field": "status"}}}})
+
+    def test_skip_own_facet(self):
+        must, _ = L.filter_clauses([("severity", "low"), ("user", "U1")], [], L.ALERT_FIELDS, skip="severity")
+        self.assertEqual(must, [{"terms": {"user": ["U1"]}}])
+
+    def test_unknown_field_rejected(self):
+        with self.assertRaises(ValueError):
+            L.filter_clauses([("password", "x")], [], L.ALERT_FIELDS)
+
+    def test_bad_pair_rejected(self):
+        with self.assertRaises(ValueError):
+            L.split_pairs(["severity"])
+
+    def test_pair_keeps_colons_in_value(self):
+        self.assertEqual(L.split_pairs(["user:a:b"]), [("user", "a:b")])
+
+    def test_short_alert_id_is_searchable(self):
+        c = L.text_clauses("A-55AA4799", L.ALERT_TEXT_FIELDS)
+        self.assertEqual(c[0]["bool"]["should"][0]["prefix"]["alert_id"]["value"], "55AA4799")
+
+
+class TestRow(unittest.TestCase):
+    def test_day_hour_and_default_status(self):
+        a = {"alert_id": "55aa4799-1306-5307-9425-2562adbf539f", "timestamp": "2026-10-13T10:00:00Z",
+             "severity": "low", "user": "U", "anomaly_score": 0.9, "features": {"n_fail": 10, "n_events": 7912}}
+        r = L.to_row(a, {}, BASE)
+        self.assertEqual((r["day"], r["hour"], r["status"], r["short"]), (12, 10, "new", "A-55AA4799"))
+        self.assertIn("7.912", r["desc"])
+
+
+    def test_window_starts_on_the_hour(self):
+        self.assertEqual(L.window_start("2026-10-30T23:00:09Z", BASE), 29 * 86400 + 23 * 3600)
+
+
+class TestBaseline(unittest.TestCase):
+    B = {"features": ["n_events", "fail_ratio"], "log1p_features": ["n_events"], "min_windows": 10,
+         "user_windows": {"A": 20, "B": 3}, "user_mean": {"A": [2.0, 0.1], "B": [9.0, 0.9]},
+         "user_std": {"A": [1.0, 0.5], "B": [1.0, 1.0]}, "peer_mean": {"0": [1.0, 0.0]}, "peer_std": {"0": [0.5, 0.25]}}
+
+    def test_user_with_history_uses_own_baseline(self):
+        rows, src = L.feature_table({"user": "A", "features": {"n_events": 99, "fail_ratio": 0.6, "peer_group": 0}}, self.B)
+        self.assertEqual(src, "user")
+        by = {r["name"]: r for r in rows}
+        self.assertAlmostEqual(by["n_events"]["z"], round(math.log1p(99) - 2.0, 1))
+        self.assertEqual(by["n_events"]["user"], round(math.expm1(2.0), 3))
+        self.assertEqual(by["fail_ratio"]["z"], 1.0)
+
+    def test_short_history_falls_back_to_peer_like_model(self):
+        rows, src = L.feature_table({"user": "B", "features": {"n_events": 99, "peer_group": 0}}, self.B)
+        self.assertEqual(src, "peer")
+        self.assertIsNone(rows[0]["user"])
+        self.assertAlmostEqual(rows[0]["z"], round((math.log1p(99) - 1.0) / 0.5, 1))
+
+
+class TestTrace(unittest.TestCase):
+    def test_chain_needs_increasing_time(self):
+        t = L.build_trace([ev(10, "A", "B"), ev(20, "B", "C"), ev(30, "C", "D")], set(), "U1@D")
+        self.assertEqual(t["kind"], "chain")
+        self.assertEqual([n["name"] for n in t["nodes"]], ["A", "B", "C", "D"])
+        self.assertEqual(t["nodes"][1]["role"], "pivot 1")
+
+    def test_out_of_order_edges_are_not_a_chain(self):
+        t = L.build_trace([ev(10, "B", "C"), ev(20, "A", "B")], set(), "U1@D")
+        self.assertEqual(t["kind"], "fanout")
+
+    def test_chain_does_not_revisit_a_host(self):
+        chain = L.longest_chain([ev(1, "A", "B"), ev(2, "B", "A"), ev(3, "A", "C")])
+        names = [chain[0]["src_comp"]] + [e["dst_comp"] for e in chain]
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_failures_and_local_logons_ignored(self):
+        t = L.build_trace([ev(1, "A", "A"), ev(2, "A", "B", ok=False)], set(), "U1@D")
+        self.assertEqual(t["kind"], "empty")
+
+    def test_flags(self):
+        t = L.build_trace([ev(1, "A", "B", dst_user="U2@D"), ev(2, "B", "C", auth="NTLM")], {("A", "B")}, "U1@D")
+        self.assertEqual([h["level"] for h in t["hops"]], ["bad", "bad"])
+        self.assertIn("U2@D", t["hops"][0]["flag"])
+        self.assertNotIn("Cạnh mới", t["hops"][0]["flag"])
+
+    def test_fanout_picks_busiest_source(self):
+        t = L.build_trace([ev(1, "A", "B"), ev(1, "S", "X"), ev(1, "S", "Y")], set(), "U1@D")
+        self.assertEqual(t["nodes"][0]["name"], "S")
+        self.assertEqual(len(t["hops"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

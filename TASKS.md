@@ -26,9 +26,11 @@ lưu dữ liệu LANL + alert. Log Win/Linux trong ELK là của project endpoin
 - [ ] Tool: lịch sử user (`lanl-auth`), baseline user/peer, tra MITRE
 - [ ] Output `agent_analysis` đúng schema, ghi ngược vào `alerts-ueba`
 
-## 5. API + Dashboard
-- [ ] FastAPI: list/chi tiết alert, gọi agent, duyệt/từ chối hành động (có log)
-- [ ] Kibana dashboard: severity, MITRE, top user, timeline
+## 5. API + Web (thay cho Kibana dashboard, theo thiết kế `SIEM LANL.html`)
+- [x] FastAPI `platform/api`: dashboard, list/chi tiết alert, đổi trạng thái (có nhật ký), tra log, trace phiên
+- [x] Web `platform/web`: Dashboard, Alert, Chi tiết, Xử lý, Tra log + Trace
+- [x] Bảng baseline user/peer `ml/reports/baseline.json` (`ml/src/export_baseline.py`)
+- [ ] Nối nút "Chạy Agent" sau khi có AI Agent (mục 4)
 
 ## 6. Đóng gói & báo cáo
 - [ ] Script demo end-to-end

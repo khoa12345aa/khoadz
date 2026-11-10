@@ -23,6 +23,24 @@
       }
     },
     "features": {"type": "object"},
+    "status": {"enum": ["new", "in_progress", "approved", "rejected"], "description": "Không có trường này nghĩa là new"},
+    "reviewed_by": {"type": ["string", "null"]},
+    "reviewed_at": {"type": ["string", "null"], "description": "ISO 8601, UTC, thời gian thực khi analyst quyết định"},
+    "audit": {
+      "type": "array",
+      "description": "Nhật ký đổi trạng thái",
+      "items": {
+        "type": "object",
+        "required": ["ts", "actor", "from", "to"],
+        "properties": {
+          "ts": {"type": "string"},
+          "actor": {"type": "string"},
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "note": {"type": "string"}
+        }
+      }
+    },
     "agent_analysis": {
       "type": ["object", "null"],
       "properties": {

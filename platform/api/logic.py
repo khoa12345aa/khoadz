@@ -1,0 +1,232 @@
+"""Logic thuần của API (không gọi Elasticsearch) để kiểm thử độc lập."""
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+
+STATUSES = ("new", "in_progress", "approved", "rejected")
+DECIDED = ("approved", "rejected")
+
+ALERT_FIELDS = {"severity": "severity", "status": "status", "tactic": "mitre.tactic",
+                "rule": "rule_id", "user": "user"}
+LOG_FIELDS = {"user": "user", "dst_user": "dst_user", "src_comp": "src_comp", "dst_comp": "dst_comp",
+              "auth_type": "auth_type", "logon_type": "logon_type", "auth_orient": "auth_orient",
+              "success": "success", "redteam": "redteam"}
+# Giá trị đại diện cho "trường chưa có" trong alert
+MISSING = {"status": "new", "rule": "(none)"}
+ALERT_TEXT_FIELDS = ("alert_id", "user", "src_host", "dst_host", "rule_id", "mitre.technique_id")
+LOG_TEXT_FIELDS = ("user", "dst_user", "src_comp", "dst_comp", "auth_type", "logon_type", "auth_orient")
+
+
+def parse_ts(ts: str) -> datetime:
+    return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def lanl_seconds(ts: str, base: datetime) -> int:
+    return int((parse_ts(ts) - base).total_seconds())
+
+
+def window_start(ts: str, base: datetime) -> int:
+    """Đầu giờ của cửa sổ alert (timestamp alert có thể là sự kiện đầu tiên trong giờ, không tròn giờ)."""
+    sec = lanl_seconds(ts, base)
+    return sec - sec % 3600
+
+
+def day_bounds(d1: int, d2: int, base: datetime) -> tuple[str, str]:
+    """Khoảng [gte, lt) theo timestamp mô phỏng của alert, từ ngày LANL d1 đến hết d2."""
+    return iso(base + timedelta(days=d1)), iso(base + timedelta(days=d2 + 1))
+
+
+def split_pairs(values: list[str] | None) -> list[tuple[str, str]]:
+    out = []
+    for v in values or []:
+        field, sep, value = v.partition(":")
+        if not sep or not value:
+            raise ValueError(f"filter phải có dạng trường:giá trị, nhận được: {v}")
+        out.append((field, value))
+    return out
+
+
+def _clause(field: str, values: list[str], allowed: dict) -> dict:
+    es_field = allowed[field]
+    terms = {"terms": {es_field: values}}
+    if MISSING.get(field) in values:
+        return {"bool": {"should": [terms, {"bool": {"must_not": {"exists": {"field": es_field}}}}],
+                         "minimum_should_match": 1}}
+    return terms
+
+
+def filter_clauses(pos, neg, allowed: dict, skip: str | None = None) -> tuple[list, list]:
+    """Cùng trường là OR, khác trường là AND. `skip` bỏ một trường khi đếm facet của chính nó."""
+    groups = {True: defaultdict(list), False: defaultdict(list)}
+    for flag, pairs in ((True, pos), (False, neg)):
+        for field, value in pairs:
+            if field not in allowed:
+                raise ValueError(f"trường không hỗ trợ: {field}")
+            if field != skip:
+                groups[flag][field].append(value)
+    return ([_clause(f, v, allowed) for f, v in groups[True].items()],
+            [_clause(f, v, allowed) for f, v in groups[False].items()])
+
+
+def text_clauses(q: str | None, fields) -> list[dict]:
+    """Mỗi từ phải khớp đầu giá trị ở ít nhất một trường (prefix, không phân biệt hoa thường)."""
+    out = []
+    for token in (q or "").split():
+        if token.upper().startswith("A-") and len(token) > 2:
+            token = token[2:]
+        out.append({"bool": {"minimum_should_match": 1, "should": [
+            {"prefix": {f: {"value": token, "case_insensitive": True}}} for f in fields]}})
+    return out
+
+
+def number(n) -> str:
+    return f"{int(n):,}".replace(",", ".")
+
+
+def describe(a: dict, rules: dict) -> tuple[str, str]:
+    """Tiêu đề và mô tả của alert, chỉ dùng số đo thật trong alert."""
+    f = a.get("features") or {}
+    rule = rules.get(a.get("rule_id") or "")
+    title = rule["title"] if rule else f"Hành vi bất thường theo model ({f.get('top_feature', '?')})"
+    desc = (f"{title} · {number(f.get('n_fail') or 0)} thất bại / {number(f.get('n_events') or 0)} sự kiện"
+            f" · {number(f.get('distinct_dst') or 0)} máy đích")
+    return title, desc
+
+
+def to_row(a: dict, rules: dict, base: datetime) -> dict:
+    sec = lanl_seconds(a["timestamp"], base)
+    title, desc = describe(a, rules)
+    return {
+        "id": a["alert_id"], "short": "A-" + a["alert_id"][:8].upper(),
+        "day": sec // 86400, "hour": sec % 86400 // 3600, "timestamp": a["timestamp"],
+        "severity": a["severity"], "user": a["user"], "src": a.get("src_host"), "dst": a.get("dst_host"),
+        "title": title, "desc": desc, "mitre": a.get("mitre") or {}, "rule_id": a.get("rule_id"),
+        "score": a["anomaly_score"], "status": a.get("status") or "new",
+        "has_agent": bool(a.get("agent_analysis")),
+    }
+
+
+def feature_table(a: dict, baseline: dict | None) -> tuple[list[dict], str]:
+    """So sánh feature của alert với baseline. Công thức z giống StatBaseline (thang log1p).
+
+    User không đủ cửa sổ train thì model dùng peer thay cho baseline cá nhân, bảng cũng vậy.
+    """
+    if not baseline:
+        return [], "none"
+    f = a["features"]
+    log = set(baseline["log1p_features"])
+    enough = baseline["user_windows"].get(a["user"], 0) >= baseline["min_windows"]
+    peer = str(f.get("peer_group"))
+    pm, ps = baseline["peer_mean"].get(peer), baseline["peer_std"].get(peer)
+    um, us = (baseline["user_mean"].get(a["user"]), baseline["user_std"].get(a["user"])) if enough else (None, None)
+    rows = []
+    for i, name in enumerate(baseline["features"]):
+        v = f.get(name)
+        if v is None or pm is None:
+            continue
+        tv = math.log1p(v) if name in log else v
+        back = math.expm1 if name in log else (lambda x: x)
+        z = (tv - um[i]) / us[i] if um else (tv - pm[i]) / ps[i]
+        rows.append({"name": name, "value": v, "user": round(back(um[i]), 3) if um else None,
+                     "peer": round(back(pm[i]), 3), "z": round(z, 1)})
+    rows.sort(key=lambda r: -r["z"])
+    return rows, "user" if um else "peer"
+
+
+def _clock(t: int) -> str:
+    return f"{t % 86400 // 3600:02d}:{t % 3600 // 60:02d}"
+
+
+def _edges(events: list[dict]) -> list[dict]:
+    """Cạnh src→dst thành công, giữ lần đầu trong cửa sổ, xếp theo thời gian."""
+    first = {}
+    for e in sorted(events, key=lambda x: x["time"]):
+        s, d = e["src_comp"], e["dst_comp"]
+        if e["success"] and s != d and "?" not in (s, d):
+            first.setdefault((s, d), e)
+    return list(first.values())
+
+
+def longest_chain(edges: list[dict]) -> list[dict]:
+    """Chuỗi dài nhất a→b→c có thời gian tăng dần và không quay lại máy đã đi qua."""
+    best, parent, length = {}, {}, {}
+    top = None
+
+    def nodes_of(i):
+        out = set()
+        while i is not None:
+            out.update((edges[i]["src_comp"], edges[i]["dst_comp"]))
+            i = parent[i]
+        return out
+
+    for i, e in enumerate(edges):
+        prev = best.get(e["src_comp"])
+        usable = (prev is not None and edges[prev]["time"] < e["time"]
+                  and e["dst_comp"] not in nodes_of(prev))
+        parent[i] = prev if usable else None
+        length[i] = length[prev] + 1 if usable else 1
+        if e["dst_comp"] not in best or length[i] > length[best[e["dst_comp"]]]:
+            best[e["dst_comp"]] = i
+        if top is None or length[i] > length[top]:
+            top = i
+    chain = []
+    while top is not None:
+        chain.append(edges[top])
+        top = parent[top]
+    return chain[::-1]
+
+
+def _hop(e: dict, user: str, seen: set) -> dict:
+    is_new = (e["src_comp"], e["dst_comp"]) not in seen
+    other = e["dst_user"] != user
+    ntlm = e["auth_type"] == "NTLM"
+    flags = []
+    if is_new:
+        flags.append("Cạnh mới với user này")
+    if other:
+        flags.append(f"Đổi danh tính sang {e['dst_user']}")
+    if ntlm:
+        flags.append("Dùng NTLM")
+    return {"t": _clock(e["time"]), "time": e["time"], "src": e["src_comp"], "dst": e["dst_comp"],
+            "what": f"{e['logon_type']} {e['auth_orient']} bằng {e['auth_type']}",
+            "flag": " · ".join(flags) or "Cạnh đã từng xuất hiện",
+            "level": "bad" if other or (ntlm and is_new) else "warn" if is_new or ntlm else "ok"}
+
+
+def build_trace(events: list[dict], seen: set, user: str, max_hops: int = 8) -> dict:
+    """Dựng đường đi trong cửa sổ: ưu tiên chuỗi pivot, nếu không có thì một máy toả ra nhiều máy."""
+    edges = _edges(events)
+    if not edges:
+        return {"kind": "empty", "summary": "Không có xác thực thành công giữa hai máy khác nhau trong cửa sổ này.",
+                "nodes": [], "hops": []}
+    chain = longest_chain(edges)
+    if len(chain) >= 2:
+        kind, picked = "chain", chain[:max_hops]
+        mins = (picked[-1]["time"] - picked[0]["time"]) // 60
+        summary = f"{len(chain)} bước nhảy trong {mins} phút"
+        if len(chain) > max_hops:
+            summary += f", hiển thị {max_hops} bước đầu"
+    else:
+        by_src = defaultdict(list)
+        for e in edges:
+            by_src[e["src_comp"]].append(e)
+        src, out = max(by_src.items(), key=lambda kv: len(kv[1]))
+        kind, picked = "fanout", out[:max_hops]
+        summary = f"Không có chuỗi pivot. Máy {src} toả ra {len(out)} máy đích"
+    hops = [_hop(e, user, seen) for e in picked]
+    if kind == "chain":
+        names = [picked[0]["src_comp"]] + [e["dst_comp"] for e in picked]
+        roles = ["nguồn"] + [f"pivot {i + 1}" for i in range(len(picked) - 1)] + ["đích"]
+    else:
+        names = [picked[0]["src_comp"]] + [e["dst_comp"] for e in picked]
+        roles = ["nguồn"] + ["đích"] * len(picked)
+    nodes = [{"name": n, "role": r} for n, r in zip(names, roles)]
+    for node, hop in zip(nodes[1:], hops):
+        node.update(edge=hop["what"], time=hop["t"], level=hop["level"])
+    return {"kind": kind, "summary": summary, "nodes": nodes, "hops": hops}
