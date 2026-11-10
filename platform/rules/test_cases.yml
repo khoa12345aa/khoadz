@@ -1,0 +1,36 @@
+# Mỗi rule: cửa sổ phải kích hoạt (match) và không được kích hoạt (no_match), gồm cả sát ngưỡng.
+sigma_bruteforce_then_success:
+  match:
+    - {n_fail: 5, n_success: 1}
+    - {n_fail: 20, n_success: 3}
+  no_match:
+    - {n_fail: 4, n_success: 10}   # dưới ngưỡng thất bại
+    - {n_fail: 50, n_success: 0}   # chưa thành công
+sigma_many_fails:
+  match:
+    - {n_fail: 10}
+  no_match:
+    - {n_fail: 9}
+sigma_many_hosts_short_time:
+  match:
+    - {distinct_dst: 10}
+  no_match:
+    - {distinct_dst: 9}
+sigma_new_dst_burst:
+  match:
+    - {new_dst: 3}
+  no_match:
+    - {new_dst: 2}
+sigma_ntlm_network_logon:
+  match:
+    - {ntlm_ratio: 0.6, network_ratio: 0.6, n_events: 3}
+  no_match:
+    - {ntlm_ratio: 0.5, network_ratio: 0.9, n_events: 10}   # đúng 0.5 không vượt ngưỡng
+    - {ntlm_ratio: 0.9, network_ratio: 0.5, n_events: 10}
+    - {ntlm_ratio: 0.9, network_ratio: 0.9, n_events: 2}
+sigma_login_offhours_new_src:
+  match:
+    - {offhours_ratio: 0.51, new_src: 1}
+  no_match:
+    - {offhours_ratio: 0.5, new_src: 1}
+    - {offhours_ratio: 0.9, new_src: 0}

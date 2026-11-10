@@ -1,0 +1,26 @@
+title: NTLM qua network logon
+id: 02c92781-8ff0-5c8a-a7ab-1beaa186cbbf
+name: sigma_ntlm_network_logon
+status: experimental
+description: Trên 50% sự kiện là NTLM và trên 50% là network logon, có ít nhất 3 sự kiện.
+author: SOC-UEBA
+date: 2026-11-10
+tags:
+    - attack.lateral_movement
+    - attack.t1550.002
+logsource:
+    product: lanl
+    service: auth
+    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+detection:
+    selection:
+        ntlm_ratio|gt: 0.5
+        network_ratio|gt: 0.5
+        n_events|gte: 3
+    condition: selection
+falsepositives:
+    - Hệ thống cũ chỉ hỗ trợ NTLM
+level: medium
+ueba:
+    weight: 0.5
+    behavior: alt_auth

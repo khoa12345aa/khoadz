@@ -6,3 +6,5 @@ matplotlib
 jupyter
 torch
 elasticsearch
+
+pyyaml

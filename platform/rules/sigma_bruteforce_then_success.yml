@@ -1,0 +1,25 @@
+title: Nhiều lần thất bại rồi thành công
+id: d1241103-f304-5e6d-b1f1-494085b95cca
+name: sigma_bruteforce_then_success
+status: experimental
+description: Trong một giờ user thất bại ít nhất 5 lần và có xác thực thành công.
+author: SOC-UEBA
+date: 2026-11-10
+tags:
+    - attack.credential_access
+    - attack.t1110
+logsource:
+    product: lanl
+    service: auth
+    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+detection:
+    selection:
+        n_fail|gte: 5
+        n_success|gt: 0
+    condition: selection
+falsepositives:
+    - User hoạt động rất nhiều - ngưỡng tuyệt đối, chưa xét tỉ lệ thất bại (fail_ratio)
+level: high
+ueba:
+    weight: 0.8
+    behavior: brute_force

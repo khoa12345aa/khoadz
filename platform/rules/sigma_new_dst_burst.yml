@@ -1,0 +1,24 @@
+title: Nhiều máy đích mới
+id: fd590061-3744-5e34-8088-40a0c2c965e8
+name: sigma_new_dst_burst
+status: experimental
+description: Trong một giờ user xác thực tới ít nhất 3 máy lần đầu xuất hiện với user đó.
+author: SOC-UEBA
+date: 2026-11-10
+tags:
+    - attack.lateral_movement
+    - attack.t1021
+logsource:
+    product: lanl
+    service: auth
+    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+detection:
+    selection:
+        new_dst|gte: 3
+    condition: selection
+falsepositives:
+    - User mới, đổi vai trò, giai đoạn đầu của dữ liệu
+level: medium
+ueba:
+    weight: 0.6
+    behavior: lateral_movement

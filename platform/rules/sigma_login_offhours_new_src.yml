@@ -1,0 +1,25 @@
+title: Ngoài giờ từ máy nguồn mới
+id: 72eb7a42-d3de-53af-a7c3-64f914bf3b8e
+name: sigma_login_offhours_new_src
+status: experimental
+description: Trên 50% sự kiện ngoài giờ và có máy nguồn lần đầu xuất hiện với user.
+author: SOC-UEBA
+date: 2026-11-10
+tags:
+    - attack.initial_access
+    - attack.t1078
+logsource:
+    product: lanl
+    service: auth
+    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+detection:
+    selection:
+        offhours_ratio|gt: 0.5
+        new_src|gt: 0
+    condition: selection
+falsepositives:
+    - Làm việc ngoài giờ trên thiết bị mới
+level: medium
+ueba:
+    weight: 0.5
+    behavior: valid_accounts

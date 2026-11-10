@@ -1,0 +1,24 @@
+title: Chạm nhiều máy trong thời gian ngắn
+id: ed90bd5b-af5c-541f-86b4-f632f82bbd8b
+name: sigma_many_hosts_short_time
+status: experimental
+description: Trong một giờ user xác thực tới ít nhất 10 máy đích khác nhau.
+author: SOC-UEBA
+date: 2026-11-10
+tags:
+    - attack.lateral_movement
+    - attack.t1021
+logsource:
+    product: lanl
+    service: auth
+    definition: Cửa sổ user × giờ do ml/src/features.py tính, không phải log thô
+detection:
+    selection:
+        distinct_dst|gte: 10
+    condition: selection
+falsepositives:
+    - Quản trị viên, công cụ quản lý và user vốn làm việc với nhiều máy
+level: high
+ueba:
+    weight: 0.7
+    behavior: lateral_movement
