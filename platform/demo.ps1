@@ -1,4 +1,4 @@
-# Khởi động web SOC/UEBA để demo. Chạy từ PowerShell: .\platform\demo.ps1
+﻿# Khởi động web SOC/UEBA để demo. Chạy từ PowerShell: .\platform\demo.ps1
 # Mật khẩu chỉ giữ trong phiên PowerShell này, không ghi ra file.
 $ErrorActionPreference = "Stop"
 $env:PYTHONIOENCODING = "utf-8"
@@ -19,8 +19,14 @@ foreach ($index in "alerts-ueba", "lanl-auth") {
 }
 
 Write-Host "[2/3] Kiểm thử logic (không tốn phí API)" -ForegroundColor Cyan
-& $python (Join-Path $api "test_logic.py") 2>&1 | Select-Object -Last 1
-& $python (Join-Path $PSScriptRoot "agent\test_agent.py") 2>&1 | Select-Object -Last 1
+# unittest in kết quả ra stderr, PowerShell 5.1 coi đó là lỗi nếu đang ở chế độ Stop
+$ErrorActionPreference = "Continue"
+foreach ($test in (Join-Path $api "test_logic.py"), (Join-Path $PSScriptRoot "agent\test_agent.py")) {
+    & $python $test *> $null
+    if ($LASTEXITCODE -ne 0) { Write-Host "      Không đạt: $test" -ForegroundColor Red; exit 1 }
+    Write-Host "      Đạt: $(Split-Path $test -Leaf)"
+}
+$ErrorActionPreference = "Stop"
 
 Write-Host "[3/3] Mở http://127.0.0.1:8000 (Ctrl+C để dừng)" -ForegroundColor Green
 Set-Location $api
