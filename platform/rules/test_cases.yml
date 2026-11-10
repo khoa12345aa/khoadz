@@ -1,11 +1,12 @@
 # Mỗi rule: cửa sổ phải kích hoạt (match) và không được kích hoạt (no_match), gồm cả sát ngưỡng.
 sigma_bruteforce_then_success:
   match:
-    - {n_fail: 5, n_success: 1}
-    - {n_fail: 20, n_success: 3}
+    - {n_fail: 5, n_success: 1, fail_ratio: 0.8}
+    - {n_fail: 20, n_success: 3, fail_ratio: 0.2}
   no_match:
-    - {n_fail: 4, n_success: 10}   # dưới ngưỡng thất bại
-    - {n_fail: 50, n_success: 0}   # chưa thành công
+    - {n_fail: 4, n_success: 10, fail_ratio: 0.3}   # dưới ngưỡng thất bại
+    - {n_fail: 50, n_success: 0, fail_ratio: 1.0}   # chưa thành công
+    - {n_fail: 10, n_success: 7902, fail_ratio: 0.0013}   # user hoạt động rất nhiều, tỉ lệ thất bại thấp
 sigma_many_fails:
   match:
     - {n_fail: 10}
@@ -13,9 +14,10 @@ sigma_many_fails:
     - {n_fail: 9}
 sigma_many_hosts_short_time:
   match:
-    - {distinct_dst: 10}
+    - {distinct_dst: 10, dev_distinct_dst: 3}
   no_match:
-    - {distinct_dst: 9}
+    - {distinct_dst: 9, dev_distinct_dst: 8}
+    - {distinct_dst: 140, dev_distinct_dst: 1.2}   # user vốn làm việc với nhiều máy
 sigma_new_dst_burst:
   match:
     - {new_dst: 3}

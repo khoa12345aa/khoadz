@@ -22,8 +22,11 @@ from sklearn.metrics import (average_precision_score, confusion_matrix,  # noqa:
                              precision_recall_curve, precision_recall_fscore_support,
                              roc_auc_score, roc_curve)
 
-from common import ALL_FEATURES, FEATURE_GROUPS, MODELS, REPORTS, load_df, load_json  # noqa: E402
+from common import FEATURE_GROUPS, MODELS, REPORTS, load_df, load_json  # noqa: E402
 from models import IFModel, Prep  # noqa: E402
+from statistical import DEV_FEATURES, MODEL_FEATURES  # noqa: E402
+
+ABLATION_GROUPS = {**FEATURE_GROUPS, "deviation": DEV_FEATURES}
 
 METHODS = {"zscore": "Z-score (user)", "iqr": "IQR (user)", "peer_z": "Peer group z",
            "stat": "Thống kê tổng hợp", "rule": "Rule-only", "if": "Isolation Forest",
@@ -75,9 +78,8 @@ def main():
     if tr.label.sum() > 0:
         rf = RandomForestClassifier(400, min_samples_leaf=2, class_weight="balanced_subsample",
                                     n_jobs=-1, random_state=42)
-        rf.fit(tr[ALL_FEATURES], tr.label)
-        s_tr = rf.predict_proba(tr[ALL_FEATURES])[:, 1]
-        s_te = rf.predict_proba(te[ALL_FEATURES])[:, 1]
+        rf.fit(tr[MODEL_FEATURES], tr.label)
+        s_te = rf.predict_proba(te[MODEL_FEATURES])[:, 1]
         name = "Random Forest (có giám sát)"
         rows.append({"method": name, **metrics(y, s_te, 0.5)})
         curves[name] = s_te
@@ -132,8 +134,8 @@ def main():
         trc = tr[tr.label == 0] if cfg.get("clean_train") else tr
         p_if = cfg["params"].get("if", {})
         abl = []
-        for g in ["(đầy đủ)"] + list(FEATURE_GROUPS):
-            feats = ALL_FEATURES if g == "(đầy đủ)" else [f for f in ALL_FEATURES if f not in FEATURE_GROUPS[g]]
+        for g in ["(đầy đủ)"] + list(ABLATION_GROUPS):
+            feats = MODEL_FEATURES if g == "(đầy đủ)" else [f for f in MODEL_FEATURES if f not in ABLATION_GROUPS[g]]
             prep = Prep(feats).fit(trc)
             s = IFModel(**p_if).fit(prep.transform(trc)).score(prep.transform(te))
             abl.append({"bỏ nhóm": g, "roc_auc": roc_auc_score(y, s), "pr_auc": average_precision_score(y, s)})

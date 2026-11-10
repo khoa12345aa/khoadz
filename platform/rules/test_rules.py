@@ -14,7 +14,7 @@ sys.path[:0] = [str(HERE), str(ML_SRC)]
 from rules import RULES  # noqa: E402  (ml/src/rules.py)
 from sigma_eval import evaluate, load_rules  # noqa: E402
 
-FEATURES = ML_SRC.parent / "data" / "processed" / "features.parquet"
+SCORES = ML_SRC.parent / "data" / "processed" / "scores.parquet"  # có cột dev_* mà rule cần
 YAML_RULES = load_rules(HERE)
 CASES = yaml.safe_load((HERE / "test_cases.yml").read_text(encoding="utf-8"))
 
@@ -39,9 +39,9 @@ class TestRules(unittest.TestCase):
                 self.assertEqual(YAML_RULES[name]["ueba"], {"weight": weight, "behavior": behavior})
                 self.assertIn(behavior, behaviors)
 
-    @unittest.skipUnless(FEATURES.exists(), "chưa có features.parquet")
+    @unittest.skipUnless(SCORES.exists(), "chưa có scores.parquet")
     def test_same_hits_as_ml_on_real_features(self):
-        df = pd.read_parquet(FEATURES)
+        df = pd.read_parquet(SCORES)
         for name, (cond, _, _) in RULES.items():
             with self.subTest(rule=name):
                 self.assertTrue((evaluate(YAML_RULES[name], df).astype(bool) == cond(df).astype(bool)).all())

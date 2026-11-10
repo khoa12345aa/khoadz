@@ -41,5 +41,5 @@ lưu dữ liệu LANL + alert. Log Win/Linux trong ELK là của project endpoin
 - [ ] `linux.v2.conf` (grok sshd/login/sudo) cho Logstash
 
 ## Nâng cấp sau (nếu còn thời gian)
-- [ ] Thêm feature lệch so với baseline từng user/peer vào Isolation Forest + Autoencoder
-- [ ] Sửa rule ngưỡng tuyệt đối (`sigma_bruteforce_then_success`, `sigma_many_hosts_short_time`)
+- [x] Thêm feature lệch so với baseline từng user/peer vào Isolation Forest + Autoencoder
+- [x] Sửa rule ngưỡng tuyệt đối (`sigma_bruteforce_then_success`, `sigma_many_hosts_short_time`)

@@ -72,11 +72,16 @@ def fit_local(base: pd.DataFrame, all_feat: pd.DataFrame, min_windows: int = 20)
     return m
 
 
+def rules_of(m, hum):
+    """Rule cần cột dev_* tính từ baseline của môi trường đang chấm."""
+    return apply_rules(pd.concat([hum, m["stat"].deviations(hum)], axis=1))
+
+
 def raw_scores(m, hum):
     st = m["stat"].score(hum)
     X = m["prep"].transform(hum)
     raw = {"stat": st.stat.to_numpy(), "zscore": st.zscore.to_numpy(),
-           "rule": apply_rules(hum).rule.to_numpy(), "if": m["if"].score(X)}
+           "rule": rules_of(m, hum).rule.to_numpy(), "if": m["if"].score(X)}
     if "ae" in m:
         raw["ae"] = m["ae"].score(X)
     return raw
@@ -91,7 +96,7 @@ def combine(m, raw):
 def score(m, feat):
     hum = feat[~feat.is_machine].copy()
     st = m["stat"].score(hum)
-    rl = apply_rules(hum)
+    rl = rules_of(m, hum)
     raw = raw_scores(m, hum)
     out = hum
     for k in ("if", "ae", "stat", "rule"):

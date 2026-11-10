@@ -13,13 +13,14 @@ import json
 
 import joblib
 import numpy as np
+import pandas as pd
 from sklearn.metrics import average_precision_score
 
-from common import ALL_FEATURES, MODELS, load_df, save_df, save_json
+from common import MODELS, load_df, save_df, save_json
 from human_bot import HumanBotClassifier
 from models import AEModel, ECDF, IFModel, LOFModel, Prep
 from rules import apply_rules
-from statistical import StatBaseline
+from statistical import MODEL_FEATURES, StatBaseline
 
 DEFAULT_WEIGHTS = {"if": 0.35, "ae": 0.25, "stat": 0.25, "rule": 0.15}
 
@@ -93,10 +94,12 @@ def main():
     print("[1/5] Baseline thống kê")
     stat = StatBaseline().fit(tr)
     st = stat.score(hum)
+    hum = pd.concat([hum, stat.deviations(hum, fitted=hum.index.isin(tr.index))], axis=1)
+    tr = hum.loc[tr.index]
     rl = apply_rules(hum)
 
     print("[2/5] Chuẩn hoá feature + tinh chỉnh")
-    prep = Prep(ALL_FEATURES).fit(tr)
+    prep = Prep(MODEL_FEATURES).fit(tr)
     Xtr, Xall = prep.transform(tr), prep.transform(hum)
     va = hum.split == "val"
     params, tune_log = ({"if": {}, "ae": {}}, []) if a.no_tune else \
@@ -141,7 +144,7 @@ def main():
                  "human_bot": hb, "ecdf": ecdf, "weights": w}, MODELS / "ueba_models.joblib")
     save_json({"train_end_day": tr_end, "val_end_day": va_end, "clean_train": a.clean_train,
                "params": params, "weights": w, "tune_log": tune_log, "human_bot": hb.report,
-               "features": ALL_FEATURES}, MODELS / "train_config.json")
+               "features": MODEL_FEATURES}, MODELS / "train_config.json")
     print(f"  điểm -> {p}\n  model -> {MODELS / 'ueba_models.joblib'}")
 
 

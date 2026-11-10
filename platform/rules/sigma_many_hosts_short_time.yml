@@ -2,7 +2,7 @@ title: Chạm nhiều máy trong thời gian ngắn
 id: ed90bd5b-af5c-541f-86b4-f632f82bbd8b
 name: sigma_many_hosts_short_time
 status: experimental
-description: Trong một giờ user xác thực tới ít nhất 10 máy đích khác nhau.
+description: Trong một giờ user xác thực tới ít nhất 10 máy đích khác nhau và số máy lệch từ 3 độ lệch chuẩn trở lên so với baseline của chính user.
 author: SOC-UEBA
 date: 2026-11-10
 tags:
@@ -15,9 +15,10 @@ logsource:
 detection:
     selection:
         distinct_dst|gte: 10
+        dev_distinct_dst|gte: 3
     condition: selection
 falsepositives:
-    - Quản trị viên, công cụ quản lý và user vốn làm việc với nhiều máy
+    - Quản trị viên hoặc công cụ quản lý chạy đợt triển khai lớn bất thường
 level: high
 ueba:
     weight: 0.7

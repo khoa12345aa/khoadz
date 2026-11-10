@@ -13,11 +13,13 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
-from common import COUNT_FEATURES
+from common import ALL_FEATURES, COUNT_FEATURES
 
 STAT_FEATURES = ["n_events", "n_fail", "fail_ratio", "distinct_dst", "distinct_src",
                  "distinct_dst_user", "new_src", "new_dst", "ntlm_ratio",
                  "offhours_ratio", "peak_per_min", "remote_interactive_ratio"]
+DEV_FEATURES = [f"dev_{f}" for f in STAT_FEATURES]  # độ lệch so với baseline của chính user
+MODEL_FEATURES = ALL_FEATURES + DEV_FEATURES
 
 
 def _transform(df: pd.DataFrame, cols) -> pd.DataFrame:
@@ -38,7 +40,8 @@ class StatBaseline:
         x = _transform(train, self.features)
         x["user"] = train["user"].values
         g = x.groupby("user")
-        self.u_mean, self.u_std = g.mean(), g.std().fillna(0).clip(lower=self.std_floor)
+        self.u_std_raw = g.std().fillna(0)
+        self.u_mean, self.u_std = g.mean(), self.u_std_raw.clip(lower=self.std_floor)
         self.u_q1, self.u_q3 = g.quantile(0.25), g.quantile(0.75)
         self.u_iqr = (self.u_q3 - self.u_q1).clip(lower=self.iqr_floor)
         self.u_n = g.size()
@@ -63,6 +66,31 @@ class StatBaseline:
             xm = _transform(df.loc[miss], self.features).fillna(0)
             peer.loc[miss] = self.km.predict(self.scaler.transform(xm))
         return peer.astype(int)
+
+    def deviations(self, df: pd.DataFrame, fitted=None) -> pd.DataFrame:
+        """Độ lệch có dấu của từng feature so với baseline user (cột dev_*).
+
+        User không đủ lịch sử dùng lệch so với peer, giống score(). `fitted` đánh dấu các dòng
+        đã dùng để fit: các dòng này tính kiểu leave-one-out để cửa sổ không tự so với chính nó,
+        nếu không độ lệch trên train sẽ thấp giả tạo so với val/test.
+        """
+        x = _transform(df, self.features).to_numpy()
+        users = df["user"]
+        peer = self._peer(df)
+        z_peer = (x - self.p_mean.reindex(peer).to_numpy()) / self.p_std.reindex(peer).to_numpy()
+        mean = self.u_mean.reindex(users).to_numpy()
+        with np.errstate(divide="ignore", invalid="ignore"):
+            z = (x - mean) / self.u_std.reindex(users).to_numpy()
+            n = users.map(self.u_n).astype(float).fillna(0).to_numpy()[:, None]
+            enough = n >= self.min_windows
+            if fitted is not None:
+                raw2 = self.u_std_raw.reindex(users).to_numpy() ** 2
+                m_loo = (n * mean - x) / (n - 1)
+                var_loo = ((n - 1) * raw2 - (x - mean) ** 2 * n / (n - 1)) / (n - 2)
+                s_loo = np.clip(np.sqrt(np.clip(var_loo, 0, None)), self.std_floor, None)
+                z = np.where(np.asarray(fitted)[:, None] & enough, (x - m_loo) / s_loo, z)
+        z = np.nan_to_num(np.where(enough, z, z_peer))
+        return pd.DataFrame(z, index=df.index, columns=[f"dev_{f}" for f in self.features])
 
     def score(self, df: pd.DataFrame) -> pd.DataFrame:
         x = _transform(df, self.features)

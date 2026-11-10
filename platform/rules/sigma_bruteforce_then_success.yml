@@ -2,7 +2,7 @@ title: Nhiều lần thất bại rồi thành công
 id: d1241103-f304-5e6d-b1f1-494085b95cca
 name: sigma_bruteforce_then_success
 status: experimental
-description: Trong một giờ user thất bại ít nhất 5 lần và có xác thực thành công.
+description: Trong một giờ user thất bại ít nhất 5 lần, chiếm từ 20% số sự kiện trở lên, và có xác thực thành công.
 author: SOC-UEBA
 date: 2026-11-10
 tags:
@@ -16,9 +16,10 @@ detection:
     selection:
         n_fail|gte: 5
         n_success|gt: 0
+        fail_ratio|gte: 0.2
     condition: selection
 falsepositives:
-    - User hoạt động rất nhiều - ngưỡng tuyệt đối, chưa xét tỉ lệ thất bại (fail_ratio)
+    - User nhập sai mật khẩu nhiều lần hoặc dịch vụ dùng mật khẩu cũ, trong giờ ít hoạt động
 level: high
 ueba:
     weight: 0.8
