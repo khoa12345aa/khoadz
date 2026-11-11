@@ -1,6 +1,6 @@
 # Báo cáo hiện trạng dự án SOC/UEBA
 
-Cập nhật: 11/11/2026, 20:30 · Nhánh `feat/ml-pipeline` (chỉ trên máy local) · Mô hình đóng băng ở commit `cfc32a0`
+Cập nhật: 11/11/2026, 20:30 · Nhánh `feat/ml-pipeline` (chỉ trên máy local) · Mô hình đóng băng ở commit `bed7bf5`
 
 ## Tóm tắt
 
@@ -188,7 +188,7 @@ Dữ liệu CERT chỉ nằm trên máy local, ngoài repo. Repo chỉ chứa ch
 
 ## 8. Đang làm: test sạch
 
-Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`cfc32a0`) trước khi có dữ liệu test.
+Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`bed7bf5`) trước khi có dữ liệu test.
 
 | Test sạch | Dữ liệu | Trạng thái |
 |---|---|---|
