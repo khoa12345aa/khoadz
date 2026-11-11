@@ -40,6 +40,7 @@ COOKIE = "ueba_session"
 SESSION_TTL = 8 * 3600
 MAX_FAIL, FAIL_WINDOW, LOCK_SECONDS = 5, 300, 300
 PUBLIC = {"/api/login", "/api/session"}
+MIN_PASSWORD = 10
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
        "base-uri 'none'; form-action 'self'")
@@ -185,9 +186,9 @@ def _cli():
     if not name or len(name) > 64 or any(c.isspace() for c in name):
         sys.exit("Tên đăng nhập không được trống, không có dấu cách, tối đa 64 ký tự")
     for _ in range(3):  # sai thì hỏi lại, tối đa 3 lần
-        pw = getpass.getpass(f"Mật khẩu cho {name} (ít nhất 10 ký tự, không hiện khi gõ): ")
-        if len(pw) < 10:
-            print(f"Mật khẩu mới có {len(pw)} ký tự, cần ít nhất 10. Nhập lại.")
+        pw = getpass.getpass(f"Mật khẩu cho {name} (ít nhất {MIN_PASSWORD} ký tự, không hiện khi gõ): ")
+        if len(pw) < MIN_PASSWORD:
+            print(f"Mật khẩu mới có {len(pw)} ký tự, cần ít nhất {MIN_PASSWORD}. Nhập lại.")
             continue
         if pw != getpass.getpass("Nhập lại mật khẩu: "):
             print("Hai lần nhập không khớp. Nhập lại.")
