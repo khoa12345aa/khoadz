@@ -105,6 +105,8 @@ def main():
     ap.add_argument("--split", default="test", choices=["train", "val", "test", "all"])
     ap.add_argument("--min-score", type=float, default=0.995)
     ap.add_argument("--top", type=int, default=None, help="chỉ lấy N alert điểm cao nhất")
+    ap.add_argument("--pair-score", type=float, default=None,
+                    help="thêm cửa sổ có điểm >= ngưỡng này và có cặp máy mới dùng NTLM thành công (pair_eval.py)")
     ap.add_argument("--base-date", default="2026-10-01T00:00:00Z",
                     help="LANL dùng giây tương đối -> cộng vào mốc này để ra ISO 8601")
     ap.add_argument("--out", default=str(ML_DIR / "reports" / "alerts.json"))
@@ -115,7 +117,15 @@ def main():
     df = load_df("scores")
     if a.split != "all":
         df = df[df.split == a.split]
-    df = df[df.anomaly_score >= a.min_score].sort_values("anomaly_score", ascending=False)
+    keep = df.anomaly_score >= a.min_score
+    if a.pair_score is not None:
+        sig = load_df("pair_signal")
+        sig = sig[sig.src == "main"].assign(user=lambda x: x.user.astype(str))
+        pairs = df[["user", "win"]].assign(user=lambda x: x.user.astype(str)).merge(sig, on=["user", "win"], how="left").new_ntlm_pairs.fillna(0).to_numpy()
+        added = (df.anomaly_score >= a.pair_score).to_numpy() & (pairs > 0) & ~keep.to_numpy()
+        print(f"  thêm {int(added.sum())} cửa sổ có cặp máy mới dùng NTLM và điểm >= {a.pair_score}")
+        keep = keep | added
+    df = df[keep].sort_values("anomaly_score", ascending=False)
     if a.top:
         df = df.head(a.top)
     base = datetime.fromisoformat(a.base_date.replace("Z", "+00:00")).astimezone(timezone.utc)
