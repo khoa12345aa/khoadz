@@ -73,7 +73,7 @@ const pill = s => `<span class="pill st-${esc(s)}">${esc(STATUS[s] || s)}</span>
 const chipHtml = (text, neg, i, act) => `<span class="chip${neg ? ' neg' : ''}">${esc(text)}<button data-${act}="${i}" aria-label="Remove filter">×</button></span>`;
 
 /* ---------- Hàng đợi ---------- */
-const dash = { tab: 0 };
+const dash = { tab: 2 }; // Incidents là hàng đợi chính
 
 function ago(t, now) {
   const h = Math.round((now - t) / 3600);
@@ -123,12 +123,14 @@ function metricsHtml(m) {
 async function renderDashboard(tok) {
   const [d, m, pv] = await Promise.all([api('overview?' + params({ asof: clock.t })), api('metrics').catch(() => null), api('incidents?' + params({ asof: clock.t })).catch(() => null)]);
   if (tok !== routeToken) return;
-  const tabs = `<div class="tabs">${[`Priority (${num(d.high_groups)})`, `Watchlist (${num(d.watch_total)})`, `Incidents (${num(pv && pv.day !== null ? pv.users.length + pv.hosts.length : 0)})`].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
+  const nInc = pv && pv.day !== null ? pv.users.length + pv.hosts.length : 0;
+  const tabDefs = [[2, `Incidents (${num(nInc)})`], [0, `Hourly priority (${num(d.high_groups)})`], [1, `Hourly watchlist (${num(d.watch_total)})`]];
+  const tabs = `<div class="tabs">${tabDefs.map(([i, t]) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
   const maxU = Math.max(1, ...d.users.map(u => u.n));
   const maxT = Math.max(1, ...Object.values(d.tactics));
   const cards = [
-    ['PRIORITY', num(d.high_groups), '#ff8f8b', 'User-days with a new host pair and successful NTLM'],
-    ['NEW ALERTS (24 H)', num(d.last24), '#4cc9ec', 'Behavior that recently deviated from the usual pattern'],
+    ['INCIDENTS', num(nInc), '#ff8f8b', pv && pv.day !== null ? `D${pv.day}: ${pv.users.length} users by risk + ${pv.hosts.length} pivot hosts` : 'Shown after the first day ends'],
+    ['HOURLY PRIORITY', num(d.high_groups), '#ffbb7a', 'User-days with a new host pair and successful NTLM'],
     ['OPEN', num(d.open), '#e6ecf5', `Out of ${num(d.total)} alerts so far`],
     ['ANALYZED BY AGENT', num(d.analyzed), '#6fd3a5', 'Open an alert and click “Run Agent”'],
   ];
