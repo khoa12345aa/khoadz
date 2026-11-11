@@ -1,0 +1,20 @@
+# Mã băm SHA-256 của mô hình và code đã đóng băng (ml/FROZEN.md). Tạo 2026-11-11T21:14:58+07:00.
+# Đóng băng ở commit bed7bf5 (2026-11-11 19:33:40 +0700), trước khi có dữ liệu test sạch CERT r5.2.
+# Code: băm nội dung lưu trong git ở commit 4f582e6 (xuống dòng LF), kiểm tra: git show 4f582e6:ml/<file> | sha256sum
+# Mô hình nhị phân: băm trực tiếp file trên đĩa, kiểm tra: sha256sum ml/<file>
+95dd70a4944a992cddc91bbb5c655165e1c32fff5ed5061e93d990f8b72305ed  FROZEN.md
+39d9d0fb79fc0d899a17b5f807b69ea57b9d03df561a82cdf3d79326819953db  src/cert_load.py
+f1fe1185e28c80ed48c7d83fec27a817202bc0ccf1590f02da1ad6217958421d  src/cert_eval.py
+3700f6f19cd24cdc49eae76da9006d773c37d9163bfca6b0290700395c2020b9  src/cert_eval2.py
+3afc14119071df4d7eff1f260c99a8bd76723ce2ec1bcd84dcd6c03f270c4f06  src/lanl_full_hosts.py
+31b928257e8c58a467106e5aeaf638eb559a3a653b9a6a27ad4cbc493c1e188f  src/lanl_full_userday.py
+d02458f0714756eb8d6391a5a7cdab0b68eb167ca7f39b526ccda6d08a6f8c19  src/lanl_userday_model.py
+b4b20d2d0a8cd848a50d83a81660a3b2c3707402e7329f4be498d7cee2c42373  src/lanl_userday_v2.py
+845d8f581393bdf12d1e66db5422f3c759d2806b8b985b0b14aea1949acc8fe8  src/lanl_pivot.py
+514f85cb12c63fefe27e8b3e8a6ec4db7f1c6c132e7744542d7fc9cf3c971947  src/risk_incidents.py
+176c48f0f9edf53610dda8441fe102bdbc228850400b2005c7087b80c0f60412  src/models.py
+4ca1576ceef3f2411d920cb76636f5a2cfbcb25aea452268f2d3d134de94ce81  src/common.py
+4dfe5ea308acaa898d2fef5b68a7671bc12e01328fbdc847d68d9015ffb5a887  src/features.py
+c8507647c4af8070f69cf819b4da3fe30edb3f438e87c785ccce08921b676b2c  src/rarity.py
+92447b4ff6e2045aa53778b00acbd478e76d46fc12f06b14ff6c0230184fd397  src/statistical.py
+aaa34921de35402f9ea777a211e7f1b213b7a5c936595e07094636ba8f3976dd  models/ueba_models.joblib
