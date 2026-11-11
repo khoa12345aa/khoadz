@@ -1,11 +1,13 @@
 """Mô hình và đánh giá trên CERT r4.2, cùng cách làm với LANL. Không học từ nhãn.
 
 Feature: log1p của số đếm + độ lệch so với chính user (30 ngày trước, không tính ngày hiện tại, sàn độ lệch chuẩn 0.25).
-Ứng viên: ECOD, Isolation Forest, trung bình hai mô hình (sau ECDF theo train), baseline thống kê (độ lệch lớn nhất).
+Ứng viên: ECOD, Isolation Forest, trung bình hai mô hình (sau ECDF theo train), baseline thống kê (độ lệch lớn nhất),
+trên ba bộ feature: V0 (ngày + độ lệch), V1 (+ trung bình 7 và 30 ngày), V2 (+ xu hướng 30 ngày so với 60 ngày trước).
 
 Tiêu chí chốt trước khi chạy:
   - Chia theo thời gian: 30 ngày đầu chỉ làm lịch sử; train đến 2010-06-30; validation 2010-07 và 2010-08;
-    test từ 2010-09-01. Chọn mô hình theo PR-AUC validation; test chỉ đo một lần.
+    test từ 2010-09-01. Chọn theo PR-AUC validation. Chỉ thay bản V0 khi bootstrap theo user trên validation
+    cho CI 95% của chênh lệch > 0. Test đã được xem một lần (bản V0), nên số test ghi là "đã xem".
   - Báo cáo: PR-AUC user-ngày, insider bắt được khi xem K user-ngày điểm cao nhất mỗi ngày (K = 2, 5), theo kịch bản,
     alert ở ngưỡng phân vị 99,5% của train, và bootstrap theo user so với baseline đếm hoạt động.
 
@@ -27,6 +29,7 @@ from models import ECODModel
 TRAIN_END, VAL_END = pd.Timestamp("2010-07-01"), pd.Timestamp("2010-09-01")
 HISTORY_DAYS, WINDOW, STD_FLOOR = 30, 30, 0.25
 KS = (2, 5)
+WINDOWS = (7, 30)
 ALERT_Q = 0.995
 
 
@@ -46,6 +49,20 @@ def self_deviation(f: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
     std = g.transform(lambda s: s.shift(1).rolling(WINDOW, min_periods=5).std())
     z = (f[cols] - mean) / np.maximum(std.fillna(STD_FLOOR), STD_FLOOR)
     return pd.concat([f, z.fillna(0).add_prefix("z_")], axis=1)
+
+
+def window_features(f: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """Trung bình 7 và 30 ngày lịch gần nhất (gồm hôm nay) và xu hướng = TB 30 ngày gần nhất - TB 60 ngày trước đó.
+    Ngày không có hoạt động không có dòng, nên tính theo cửa sổ thời gian thay vì số dòng. Chỉ dùng quá khứ."""
+    f = f.sort_values(["user", "day"]).reset_index(drop=True)
+    out = {}
+    for w in WINDOWS:
+        r = f.groupby("user").rolling(f"{w}D", on="day")[cols].sum().reset_index(level=0, drop=True)
+        out.update({f"w{w}_{c}": r[c].to_numpy() / w for c in cols})
+    s90 = f.groupby("user").rolling("90D", on="day")[cols].sum().reset_index(level=0, drop=True)
+    for c in cols:
+        out[f"trend_{c}"] = out[f"w30_{c}"] - (s90[c].to_numpy() - out[f"w30_{c}"] * 30) / 60
+    return pd.concat([f, pd.DataFrame(out, index=f.index)], axis=1)
 
 
 def caught(d, col, k):
@@ -85,29 +102,36 @@ def main():
     f[counts] = np.log1p(f[counts])
     base = counts + ["first_logon_hour", "last_logoff_hour"]
     f = self_deviation(f, counts)
-    feats = base + ["z_" + c for c in counts]
+    f = window_features(f, counts)
+    v0 = base + ["z_" + c for c in counts]
+    v1 = v0 + [f"w{w}_{c}" for w in WINDOWS for c in counts]
+    variants = {"V0": v0, "V1": v1, "V2": v1 + ["trend_" + c for c in counts]}
     f["activity"] = f[counts].sum(axis=1)  # baseline đơn giản: tổng hoạt động (log)
     start = f.day.min() + pd.Timedelta(days=HISTORY_DAYS)
     f = f[f.day >= start].copy()
     f["split"] = np.where(f.day < TRAIN_END, "train", np.where(f.day < VAL_END, "val", "test"))
-    tr = f[f.split == "train"]
-    X, Xtr = f[feats].to_numpy(float), tr[feats].to_numpy(float)
-    mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-9
-    Xs, Xtrs = (X - mu) / sd, (Xtr - mu) / sd
-
-    ecod = ECODModel().fit(Xtrs)
-    iforest = IsolationForest(n_estimators=200, max_samples=256, random_state=42, n_jobs=-1).fit(Xtrs)
-    raw = {"ecod": ecod.score(Xs), "if": -iforest.score_samples(Xs)}
     is_tr = (f.split == "train").to_numpy()
-    e = {k: ECDF(v[is_tr]) for k, v in raw.items()}
-    f["ECOD"], f["Isolation Forest"] = e["ecod"](raw["ecod"]), e["if"](raw["if"])
-    f["ECOD + IF"] = (f["ECOD"] + f["Isolation Forest"]) / 2
+    cands = []
+    for vn, feats in variants.items():
+        X = f[feats].to_numpy(float)
+        mu, sd = X[is_tr].mean(0), X[is_tr].std(0) + 1e-9
+        Xs = (X - mu) / sd
+        ecod = ECODModel().fit(Xs[is_tr])
+        iforest = IsolationForest(n_estimators=200, max_samples=256, random_state=42, n_jobs=-1).fit(Xs[is_tr])
+        raw = {"ecod": ecod.score(Xs), "if": -iforest.score_samples(Xs)}
+        e = {k: ECDF(x[is_tr]) for k, x in raw.items()}
+        f[f"{vn} ECOD"], f[f"{vn} Isolation Forest"] = e["ecod"](raw["ecod"]), e["if"](raw["if"])
+        f[f"{vn} ECOD + IF"] = (f[f"{vn} ECOD"] + f[f"{vn} Isolation Forest"]) / 2
+        cands += [f"{vn} ECOD", f"{vn} Isolation Forest", f"{vn} ECOD + IF"]
     f["Thống kê (độ lệch lớn nhất)"] = f[["z_" + c for c in counts]].max(axis=1)
-    cands = ["ECOD", "Isolation Forest", "ECOD + IF", "Thống kê (độ lệch lớn nhất)"]
+    cands.append("Thống kê (độ lệch lớn nhất)")
 
     v, t = f[f.split == "val"], f[f.split == "test"]
     sel = pd.DataFrame([{"mô hình": c, "PR-AUC validation": round(ap(v.label, v[c]), 4), "ROC-AUC validation": round(auc(v.label, v[c]), 4)} for c in cands + ["activity"]])
-    best = max(cands, key=lambda c: ap(v.label, v[c]))
+    v0_best = max([c for c in cands if c.startswith("V0")], key=lambda c: ap(v.label, v[c]))
+    top = max(cands, key=lambda c: ap(v.label, v[c]))
+    gain = boot(v, top, v0_best) if top != v0_best else (0.0, 0.0, 0.0)
+    best = top if gain[1] > 0 else v0_best  # chỉ thay bản V0 khi CI 95% trên validation > 0
 
     thr = np.quantile(f.loc[is_tr, best], ALERT_Q)
     rows = []
@@ -132,7 +156,9 @@ def main():
             "Bộ thứ hai, khác hẳn LANL: 1.000 nhân viên giả lập, 5 nguồn log, 70 insider theo 3 kịch bản (KB1 lấy dữ liệu qua USB ngoài giờ và tải lên web,",
             "KB2 tìm việc rồi lấy dữ liệu trước khi nghỉ, KB3 quản trị viên bất mãn cài keylogger). Không học từ nhãn, không dùng danh sách domain.", "",
             f"Train đến {TRAIN_END.date()}, validation đến {VAL_END.date()}, test sau đó. Tiêu chí chốt trước: xem docstring.", "",
-            "## Chọn mô hình trên validation", md(sel), "", f"Chọn: **{best}**", "",
+            "## Chọn mô hình trên validation", md(sel), "",
+            f"Tốt nhất V0: {v0_best}. Tốt nhất mọi bộ: {top}. Chênh PR-AUC validation {gain[0]}, CI 95% [{gain[1]}, {gain[2]}].", "",
+            f"Chọn: **{best}**", "", "Test (từ 2010-09) đã được xem một lần ở bản V0.", "",
             "## Kết quả", md(res), "", "Insider bắt được = có ít nhất một user-ngày insider được đưa ra. Mỗi tập chỉ tính insider có hoạt động độc hại trong tập đó.", "",
             "## Bootstrap theo user trên test", md(tb), "", "## Mọi ứng viên trên test (chỉ tham khảo, không dùng để chọn)", md(test_all)]
     (REPORTS / "cert.md").write_text("\n".join(text), encoding="utf-8")

@@ -1,5 +1,5 @@
 {
-  "selected": "ECOD",
+  "selected": "V0 ECOD",
   "results": [
     {
       "tập": "validation",
@@ -30,19 +30,49 @@
   ],
   "selection": [
     {
-      "mô hình": "ECOD",
+      "mô hình": "V0 ECOD",
       "PR-AUC validation": 0.0419,
       "ROC-AUC validation": 0.8617
     },
     {
-      "mô hình": "Isolation Forest",
+      "mô hình": "V0 Isolation Forest",
       "PR-AUC validation": 0.0312,
       "ROC-AUC validation": 0.8424
     },
     {
-      "mô hình": "ECOD + IF",
+      "mô hình": "V0 ECOD + IF",
       "PR-AUC validation": 0.0355,
       "ROC-AUC validation": 0.8565
+    },
+    {
+      "mô hình": "V1 ECOD",
+      "PR-AUC validation": 0.0194,
+      "ROC-AUC validation": 0.7644
+    },
+    {
+      "mô hình": "V1 Isolation Forest",
+      "PR-AUC validation": 0.0237,
+      "ROC-AUC validation": 0.8324
+    },
+    {
+      "mô hình": "V1 ECOD + IF",
+      "PR-AUC validation": 0.0216,
+      "ROC-AUC validation": 0.8062
+    },
+    {
+      "mô hình": "V2 ECOD",
+      "PR-AUC validation": 0.0196,
+      "ROC-AUC validation": 0.768
+    },
+    {
+      "mô hình": "V2 Isolation Forest",
+      "PR-AUC validation": 0.028,
+      "ROC-AUC validation": 0.8522
+    },
+    {
+      "mô hình": "V2 ECOD + IF",
+      "PR-AUC validation": 0.0236,
+      "ROC-AUC validation": 0.821
     },
     {
       "mô hình": "Thống kê (độ lệch lớn nhất)",

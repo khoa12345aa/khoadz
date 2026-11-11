@@ -446,7 +446,9 @@ Cách làm giữ như LANL:
 
 - Trên test, mô hình hơn rõ baseline đếm hoạt động: bootstrap CI [+0,006; +0,016].
 - Tốt với kịch bản có đột biến (KB3 5/5, KB1 12/22). Yếu với kịch bản diễn ra từ từ qua nhiều tuần (KB2 3/25).
-- Bản trên GitHub đạt 38/52 nhờ thêm feature cửa sổ 7/30 ngày và xu hướng. Đây là hướng cải thiện tiếp theo, và phải chọn trên validation.
+- Đã thử thêm feature cửa sổ 7/30 ngày (V1) và xu hướng 30 ngày so với 60 ngày trước (V2), theo tiêu chí chốt trước: chỉ thay V0 khi CI bootstrap trên validation > 0. Kết quả là kém hơn: PR-AUC validation của ECOD giảm từ 0,042 xuống còn khoảng 0,02, IF giảm từ 0,031 xuống 0,024–0,028. Vì vậy giữ V0. Test cho kết quả cùng chiều.
+  - Cách giải thích có thể là thêm 26 feature cửa sổ, vốn tương quan mạnh với nhau, làm loãng điểm của ECOD và IF. Các feature này cao kéo dài ở những user bận rộn, chứ không riêng insider.
+  - Bản trên GitHub đạt 38/52 với Autoencoder kèm feature cửa sổ. Chưa thử Autoencoder ở đây.
 - Giấy phép CERT cấm phân phối dữ liệu và dữ liệu dẫn xuất, nên repo chỉ chứa chỉ số tổng hợp.
 
 ### 11.6 Bảo mật web và chỉ số vận hành SOC
