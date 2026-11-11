@@ -30,9 +30,18 @@ $ErrorActionPreference = "Stop"
 
 if (-not (Test-Path (Join-Path $api "users.json"))) {
     Write-Host "      Chưa có tài khoản web. Tạo tài khoản admin đầu tiên (mật khẩu >= 10 ký tự, chỉ lưu bản băm):" -ForegroundColor Yellow
-    $name = Read-Host "      Tên đăng nhập"
-    & $python (Join-Path $api "security.py") add $name admin
-    if ($LASTEXITCODE -ne 0) { exit 1 }
+    $ErrorActionPreference = "Continue"
+    for ($try = 1; $try -le 3 -and -not (Test-Path (Join-Path $api "users.json")); $try++) {
+        $name = (Read-Host "      Tên đăng nhập (chữ, số, không dấu cách)").Trim()
+        if ($name -notmatch '^[A-Za-z0-9._-]{1,64}$') { Write-Host "      Tên không hợp lệ, nhập lại." -ForegroundColor Red; continue }
+        & $python (Join-Path $api "security.py") add $name admin
+    }
+    $ErrorActionPreference = "Stop"
+    if (-not (Test-Path (Join-Path $api "users.json"))) {
+        Write-Host "      Chưa tạo được tài khoản. Chạy lại script, hoặc: $python $(Join-Path $api 'security.py') add <tên> admin" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "      Đã tạo tài khoản $name (admin)." -ForegroundColor Green
 }
 
 Write-Host "[3/3] Mở http://127.0.0.1:8000 và đăng nhập (Ctrl+C để dừng)" -ForegroundColor Green

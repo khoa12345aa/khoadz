@@ -181,12 +181,20 @@ def _cli():
         return
     if len(sys.argv) != 4 or sys.argv[1] != "add" or sys.argv[3] not in ROLES:
         sys.exit(__doc__)
-    name, role = sys.argv[2], sys.argv[3]
-    pw = getpass.getpass(f"Mật khẩu cho {name}: ")
-    if len(pw) < 10:
-        sys.exit("Mật khẩu cần ít nhất 10 ký tự")
-    if pw != getpass.getpass("Nhập lại: "):
-        sys.exit("Hai lần nhập không khớp")
+    name, role = sys.argv[2].strip(), sys.argv[3]
+    if not name or len(name) > 64 or any(c.isspace() for c in name):
+        sys.exit("Tên đăng nhập không được trống, không có dấu cách, tối đa 64 ký tự")
+    for _ in range(3):  # sai thì hỏi lại, tối đa 3 lần
+        pw = getpass.getpass(f"Mật khẩu cho {name} (ít nhất 10 ký tự, không hiện khi gõ): ")
+        if len(pw) < 10:
+            print(f"Mật khẩu mới có {len(pw)} ký tự, cần ít nhất 10. Nhập lại.")
+            continue
+        if pw != getpass.getpass("Nhập lại mật khẩu: "):
+            print("Hai lần nhập không khớp. Nhập lại.")
+            continue
+        break
+    else:
+        sys.exit("Chưa tạo được tài khoản sau 3 lần thử")
     users = Security().users()
     users[name] = {"role": role, **hash_password(pw)}
     USERS_FILE.write_text(json.dumps(users, indent=2), encoding="utf-8")
