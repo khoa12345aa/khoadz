@@ -100,7 +100,7 @@ function incidentsHtml(inc) {
   if (!inc || !inc.available) return `<section class="panel" style="flex:2 1 560px">${head()}<div class="state">Run ml/src/risk_incidents.py to build incidents.</div></section>`;
   if (inc.day === null) return `<section class="panel" style="flex:2 1 560px">${head()}<div class="state">No completed day yet. Press ▶ Play.</div></section>`;
   const users = inc.users.map(x => `<div class="urow" style="grid-template-columns:28px minmax(0,1fr) 70px 70px"><span class="mono sub">#${x.rank}</span>
-      <span><a class="mono" href="#/alerts?user=${enc(x.entity)}">${esc(x.entity)}</a>${x.rules.length ? ` <span class="sub">· ${esc(x.rules.join(', '))}</span>` : ''}</span>
+      <span>${x.alert_id ? `<a class="mono" href="#/alert/${enc(x.alert_id)}">${esc(x.entity)}</a>` : `<span class="mono">${esc(x.entity)}</span>`}${x.status && x.status !== 'new' ? ` <span class="pill">${esc(STATUS[x.status] || x.status)}</span>` : ''}${x.rules.length ? ` <span class="sub">· ${esc(x.rules.join(', '))}</span>` : ''}</span>
       <span class="mono num" title="Risk score">${dec(x.risk, 1)}</span><span class="mono num sub" title="ML score of the day">${x.ml_score === null ? '—' : dec(x.ml_score, 3)}</span></div>`).join('');
   const hosts = inc.hosts.map(x => `<div class="box" style="margin:8px 14px">
       <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b class="mono">${esc(x.entity)}</b>${x.watch ? '<span class="pill">Watched host</span>' : ''}<span class="sub">${x.watch ? `Flagged in the last ${inc.watch_days} days and active again · all ${num(x.n_users)} accounts listed` : `${num(x.rare_ntlm_users)} of ${num(x.n_users)} accounts find this host unusual and used NTLM`} · score ${dec(x.host_score, 4)}</span></div>
@@ -257,6 +257,11 @@ function technicalHtml(d, a) {
       ${d.events.map(e => `<div class="tr"><span style="color:var(--muted)">${hhmmss(e.time)}</span><span>${esc(e.src_comp)}</span><span>${esc(e.dst_comp)}</span><span>${esc(e.auth_type)}</span><span>${esc(e.logon_type)}</span><span>${esc(e.auth_orient)}</span><span style="color:${e.success ? 'var(--text-2)' : 'var(--critical-fg)'}">${e.success ? 'Success' : 'Fail'}</span></div>`).join('')}</div></div>
   </div></details>`;
 }
+function incidentBoxHtml(inc) {
+  if (!inc) return '';
+  return `<section class="panel"><div class="panel-h"><h2>Daily incident</h2><span class="sub">This user was ranked #${inc.rank} of the day by the decaying risk score. The window below is the user's highest-scoring hour of D${inc.day}.</span></div>
+    <div class="panel-b facts"><div><span>Rank (D${inc.day})</span><b>#${inc.rank}</b></div><div><span>Risk score</span><b>${dec(inc.risk, 1)}</b></div><div><span>Daily ML score</span><b>${inc.ml_userday_score === null ? '—' : dec(inc.ml_userday_score, 4)}</b></div><div><span>Daily rules</span><b>${esc((inc.rules || []).join(', ') || 'none')}</b></div></div></section>`;
+}
 async function renderInvestigate(tok, id) {
   const d = await api('alerts/' + enc(id));
   if (tok !== routeToken) return;
@@ -265,6 +270,7 @@ async function renderInvestigate(tok, id) {
     <div class="chips" style="gap:12px"><a href="#/">← Queue</a><h1 style="font-size:20px">${esc(a.title)}</h1><span class="badge-sev badge-${a.severity}">${a.severity.toUpperCase()}</span>${pill(a.status)}
       <div class="ml"><a class="btn" href="#/logs?${params({ user: a.user, day: a.day, h1: a.hour, h2: a.hour + 1 })}">Search logs for this hour</a></div></div>
     <div class="facts"><div><span>User</span><b>${esc(a.user)}</b></div><div><span>Window</span><b>D${a.day} ${pad(a.hour)}:00–${pad(a.hour + 1)}:00</b></div><div><span>Main source → dest</span><b>${esc(a.src)} → ${esc(a.dst)}</b></div><div><span>Anomaly score</span><b style="color:var(--critical-fg)">${dec(a.score, 4)}</b></div><div><span>Alert ID</span><b title="${esc(a.id)}">${esc(a.short)}</b></div></div>
+    ${incidentBoxHtml(d.incident)}
     <div class="row"><div class="col" style="flex:3 1 560px">${evidenceHtml(d.evidence, a)}${agentHtml(d)}${decisionHtml(d, a)}${technicalHtml(d, a)}</div>
       <div class="col" style="flex:1 1 300px">
         <section class="panel"><div class="panel-h"><h2>MITRE ATT&amp;CK</h2></div><div class="panel-b"><div class="box"><div><code style="color:var(--accent-2)">${esc(a.mitre.technique_id)}</code> <b>${esc(a.mitre.technique_name)}</b></div><span class="sub">${esc(a.mitre.tactic)}</span><span style="font-size:12px;color:var(--text-2)">Suggested from the rule and top feature: ${esc(f.top_feature)}</span></div></div></section>

@@ -134,8 +134,16 @@ def health(request: Request):
 
 
 def _before(asof: int | None) -> list[dict]:
-    """Phát lại: alert chỉ hiện sau khi giờ của nó đã kết thúc."""
-    return [] if asof is None else [{"range": {"timestamp": {"lt": L.iso(BASE + timedelta(seconds=asof))}}}]
+    """Phát lại: alert chỉ hiện sau khi giờ của nó đã kết thúc; alert incident (tính theo cả ngày) chỉ hiện khi ngày đã kết thúc."""
+    if asof is None:
+        return []
+    now = L.iso(BASE + timedelta(seconds=asof))
+    return [{"range": {"timestamp": {"lt": now}}},
+            {"bool": {"should": [{"bool": {"must_not": {"exists": {"field": "incident.visible_at"}}}},
+                                 {"range": {"incident.visible_at": {"lte": now}}}], "minimum_should_match": 1}}]
+
+
+NOT_INCIDENT = {"bool": {"must_not": {"term": {"source": "incident"}}}}  # incident có hàng đợi riêng (tab Incidents)
 
 
 OPEN_ONLY = {"bool": {"must_not": {"terms": {"status": list(L.DECIDED)}}}}
@@ -149,8 +157,8 @@ def overview(asof: int | None = Query(default=None, ge=0)):
     since = lambda h: {"range": {"timestamp": {"gte": L.iso(BASE + timedelta(seconds=now - h * 3600))}}}
     t0 = int(BASE.timestamp() * 1000) + (now - 48 * 3600) * 1000
     high = {"term": {"priority": "high"}}
-    high_q = {"bool": {"filter": _before(now) + [OPEN_ONLY, high]}}
-    watch_q = {"bool": {"filter": _before(now) + [OPEN_ONLY], "must_not": [high]}}
+    high_q = {"bool": {"filter": _before(now) + [OPEN_ONLY, high, NOT_INCIDENT]}}
+    watch_q = {"bool": {"filter": _before(now) + [OPEN_ONLY, NOT_INCIDENT], "must_not": [high]}}
     a = es.search(index=ALERTS, size=0, query={"bool": {"filter": _before(now)}}, track_total_hits=True, aggs={
         "open": {"filter": OPEN_ONLY, "aggs": {
             "critical": {"filter": critical},
@@ -260,7 +268,7 @@ def alert_detail(alert_id: str):
         "evidence": Ev.fetch_evidence(es, LOGS, a, BASE),
         "agent_analysis": a.get("agent_analysis"), "agent_run": a.get("agent_run"),
         "reviewed_by": a.get("reviewed_by"), "reviewed_at": a.get("reviewed_at"),
-        "audit": a.get("audit") or [],
+        "audit": a.get("audit") or [], "incident": a.get("incident"),
     }
 
 
@@ -441,6 +449,10 @@ def incidents(asof: int | None = Query(default=None, ge=0)):
         return {"available": True, "day": None, "users": [], "hosts": [], "params": d["params"]}
     day = max(x["day"] for x in done)
     users = sorted([x for x in done if x["day"] == day and x["kind"] == "user"], key=lambda x: x["rank"])
+    r = es.search(index=ALERTS, size=100, query={"bool": {"filter": [{"term": {"source": "incident"}}, {"term": {"incident.day": day}}]}},
+                  source=["alert_id", "user", "status"])
+    ids = {h["_source"]["user"]: (h["_source"]["alert_id"], h["_source"].get("status") or "new") for h in r["hits"]["hits"]}
+    users = [{**x, "alert_id": ids.get(x["entity"], (None, None))[0], "status": ids.get(x["entity"], (None, None))[1]} for x in users]
     hosts = sorted([x for x in done if x["day"] == day and x["kind"] == "host"], key=lambda x: (x["watch"], -x["host_score"]))
     return {"available": True, "day": day, "users": users, "hosts": hosts, "params": d["params"],
             "user_budget": d["user_budget"], "host_budget": d["host_budget"], "watch_days": d["watch_days"]}

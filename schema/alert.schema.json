@@ -2,61 +2,230 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Alert",
   "type": "object",
-  "required": ["alert_id", "timestamp", "user", "source", "anomaly_score", "severity"],
+  "required": [
+    "alert_id",
+    "timestamp",
+    "user",
+    "source",
+    "anomaly_score",
+    "severity"
+  ],
   "properties": {
-    "alert_id": {"type": "string"},
-    "timestamp": {"type": "string", "description": "ISO 8601, UTC"},
-    "user": {"type": "string"},
-    "src_host": {"type": ["string", "null"]},
-    "dst_host": {"type": ["string", "null"]},
-    "source": {"enum": ["ml", "rule", "statistical"]},
-    "rule_id": {"type": ["string", "null"]},
-    "anomaly_score": {"type": "number", "minimum": 0, "maximum": 1},
-    "is_human_prob": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
-    "severity": {"enum": ["low", "medium", "high", "critical"]},
+    "alert_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "ISO 8601, UTC"
+    },
+    "user": {
+      "type": "string"
+    },
+    "src_host": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dst_host": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "enum": [
+        "ml",
+        "rule",
+        "statistical",
+        "incident"
+      ]
+    },
+    "rule_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "anomaly_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "is_human_prob": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
     "mitre": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "properties": {
-        "tactic": {"type": "string"},
-        "technique_id": {"type": "string"},
-        "technique_name": {"type": "string"}
+        "tactic": {
+          "type": "string"
+        },
+        "technique_id": {
+          "type": "string"
+        },
+        "technique_name": {
+          "type": "string"
+        }
       }
     },
-    "features": {"type": "object"},
-    "priority": {"enum": ["high", "medium", "low"], "description": "Mức ưu tiên từ bước Bằng chứng"},
-    "new_ntlm_edges": {"type": "integer", "description": "Số cặp máy mới dùng NTLM thành công trong giờ alert"},
-    "status": {"enum": ["new", "in_progress", "approved", "rejected"], "description": "Không có trường này nghĩa là new"},
-    "reviewed_by": {"type": ["string", "null"]},
-    "reviewed_at": {"type": ["string", "null"], "description": "ISO 8601, UTC, thời gian thực khi analyst quyết định"},
+    "features": {
+      "type": "object"
+    },
+    "priority": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "description": "Mức ưu tiên từ bước Bằng chứng"
+    },
+    "new_ntlm_edges": {
+      "type": "integer",
+      "description": "Số cặp máy mới dùng NTLM thành công trong giờ alert"
+    },
+    "status": {
+      "enum": [
+        "new",
+        "in_progress",
+        "approved",
+        "rejected"
+      ],
+      "description": "Không có trường này nghĩa là new"
+    },
+    "reviewed_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ISO 8601, UTC, thời gian thực khi analyst quyết định"
+    },
     "audit": {
       "type": "array",
       "description": "Nhật ký đổi trạng thái",
       "items": {
         "type": "object",
-        "required": ["ts", "actor", "from", "to"],
+        "required": [
+          "ts",
+          "actor",
+          "from",
+          "to"
+        ],
         "properties": {
-          "ts": {"type": "string"},
-          "actor": {"type": "string"},
-          "from": {"type": "string"},
-          "to": {"type": "string"},
-          "note": {"type": "string"},
-          "action": {"type": "string", "description": "\"agent\" nếu là lần Agent phân tích"}
+          "ts": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "description": "\"agent\" nếu là lần Agent phân tích"
+          }
         }
       }
     },
     "agent_run": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "description": "Thông tin lần chạy Agent gần nhất: model, số vòng, token, các bước điều tra"
     },
     "agent_analysis": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "properties": {
-        "summary": {"type": "string"},
-        "explanation": {"type": "string"},
-        "confidence": {"type": "number"},
-        "recommended_action": {"type": "string"},
-        "requires_approval": {"type": "boolean"}
+        "summary": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "recommended_action": {
+          "type": "string"
+        },
+        "requires_approval": {
+          "type": "boolean"
+        }
       }
+    },
+    "incident": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Chỉ có khi source = incident: incident theo user-ngày (risk_incidents.py) được neo vào giờ có điểm cao nhất trong ngày",
+      "properties": {
+        "day": {
+          "type": "integer"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "risk": {
+          "type": "number"
+        },
+        "ml_userday_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "visible_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "day",
+        "rank",
+        "risk",
+        "visible_at"
+      ]
     }
   }
 }

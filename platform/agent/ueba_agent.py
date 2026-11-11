@@ -171,7 +171,12 @@ def alert_prompt(a: dict, rules: dict, base) -> str:
         "alert": row["short"], "user": a["user"], "window": f"day D{row['day']}, {row['hour']:02d}:00-{row['hour'] + 1:02d}:00",
         "src_host": a.get("src_host"), "dst_host": a.get("dst_host"), "severity": a["severity"], "anomaly_score": a["anomaly_score"],
         "is_human_prob": a.get("is_human_prob"), "mitre": a.get("mitre"), "rule": {"id": a.get("rule_id"), "description": rule["description"]} if rule else None,
-        "features": a["features"]}, ensure_ascii=False))
+        "features": a["features"],
+        # Incident theo user-ngày: giờ trên là giờ có điểm cao nhất của user trong ngày đó
+        "incident": {"day": a["incident"]["day"], "rank_of_day": a["incident"]["rank"], "risk_score": a["incident"]["risk"],
+                     "daily_ml_score": a["incident"]["ml_userday_score"], "daily_rules": a["incident"]["rules"],
+                     "note": "Daily incident queue ranks users by a decaying risk score; this hour is the highest-scoring hour of that day."}
+        if a.get("incident") else None}, ensure_ascii=False))
 
 
 def validate_analysis(x: dict) -> str | None:

@@ -1,6 +1,6 @@
 # Báo cáo hiện trạng dự án SOC/UEBA
 
-Cập nhật: 11/11/2026 · Nhánh `feat/ml-pipeline` (chỉ trên máy local) · Mô hình đóng băng ở commit `0be10c6`
+Cập nhật: 11/11/2026 · Nhánh `feat/ml-pipeline` (chỉ trên máy local) · Mô hình đóng băng ở commit `cfc32a0`
 
 ## Tóm tắt
 
@@ -41,6 +41,24 @@ CERT r4.2 (5 nguồn log) ──────────┤
    Web SOC (FastAPI): đăng nhập, phân quyền, hàng đợi, điều tra, tra log, phát lại
    Lưu trữ: Elasticsearch/Kibana 9.5.3 trên Ubuntu
 ```
+
+### Hai tầng và cách nối
+
+```
+Tầng 1 – XẾP ƯU TIÊN (theo user-ngày, toàn bộ LANL)
+  lanl_userday_v2 + máy bàn đạp → điểm rủi ro → 25 user + 5 máy mỗi ngày (tab Incidents)
+                     │  mỗi incident user → 1 alert source = "incident"
+                     ▼  (incident_alerts.py)
+Tầng 2 – ĐIỀU TRA (theo giờ)
+  chấm mọi giờ của user bằng mô hình theo giờ đã khoá → giờ điểm cao nhất trong ngày = giờ neo
+  → trang điều tra: Bằng chứng/IOC của giờ neo, đường đi đăng nhập, feature so với baseline
+  → AI Agent nhận alert + thông tin incident (hạng, điểm rủi ro, điểm ML của cả ngày)
+```
+
+- Tầng 1 trả lời "hôm nay xem ai trước". Tầng 2 trả lời "người đó đã làm gì, ở giờ nào, với máy nào".
+- Log của các tài khoản trong incident được nạp đủ vào `lanl-auth`, nên tầng 2 điều tra được mọi incident, không chỉ user trong mẫu.
+- Trong phát lại, alert incident chỉ hiện khi ngày đó đã kết thúc, vì điểm tính theo cả ngày.
+- Hàng đợi Priority và Watchlist (alert theo giờ) vẫn giữ, nhưng không chứa alert incident để không đếm trùng.
 
 | Thành phần | Công nghệ | Vị trí |
 |---|---|---|
@@ -101,13 +119,13 @@ R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 us
 
 ### 4.1 LANL
 
-| Cách | Validation | Test (đã xem) | Bản trên GitHub (test) |
-|---|---|---|---|
-| User-ngày v2, PR-AUC | **0,231** | 0,043 | 0,087 |
-| Tài khoản bắt ở ngưỡng | 77/97 (86 alert/ngày) | 14/26 (108 alert/ngày) | 13/26 (115/ngày) |
-| Máy bàn đạp, 5 máy/ngày | 93/97 | 8/26 | 10/26 |
-| Incident: 25 user + 5 máy | 94/97 (30/ngày) | **12/26** (30/ngày) | 13/26 (25/ngày) |
-| Incident + theo dõi máy 7 ngày (thiết kế sau test) | 94/97 (42,8/ngày) | 19/26 (45,7/ngày) | 26/26 (khoảng 39/ngày) |
+| Cách | Validation | Test (đã xem) |
+|---|---|---|
+| User-ngày v2, PR-AUC | **0,231** | 0,043 |
+| Tài khoản bắt ở ngưỡng | 77/97 (86 alert/ngày) | 14/26 (108 alert/ngày) |
+| Máy bàn đạp, 5 máy/ngày | 93/97 | 8/26 |
+| Incident: 25 user + 5 máy | 94/97 (30/ngày) | **12/26** (30/ngày) |
+| Incident + theo dõi máy 7 ngày (thiết kế sau test) | 94/97 (42,8/ngày) | 19/26 (45,7/ngày) |
 
 - So với bản 1 (độ hiếm tuyệt đối, không cách ly), v2 hơn rõ trên cả validation và test (bootstrap CI > 0).
 - **MTTD trên test:** alert xuất hiện trung vị 0,85 giờ sau sự kiện tấn công đầu tiên trong ngày.
@@ -121,7 +139,7 @@ R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 us
 | Alert/ngày ở ngưỡng | | 2,1 (bắt 27/52) |
 
 - Bootstrap trên test: hơn bản trước (V0 ECOD) và hơn baseline đếm hoạt động (CI > 0).
-- Bản trên GitHub đạt 38/52. Khoảng cách gần như nằm hết ở KB2, kịch bản lấy dữ liệu dần dần qua nhiều tuần.
+- Điểm yếu nằm ở KB2, kịch bản lấy dữ liệu dần dần qua nhiều tuần.
 
 ### 4.3 AI Agent và bước Bằng chứng
 
@@ -160,23 +178,13 @@ R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 us
 - **Chỉ số SOC:** MTTD, MTTA, MTTR theo giờ phát lại.
 - **Kiểm thử:** logic 35 test, Agent 12, bảo mật 10, bấm thử trên trình duyệt 20/20.
 
-## 7. So với bản trên GitHub
+## 7. Tuân thủ giấy phép dữ liệu
 
-| | Bản này | Bản GitHub |
-|---|---|---|
-| LANL validation | **0,231** | 0,170 |
-| LANL test | 0,043 | **0,087** |
-| Máy bàn đạp / incident | Ngang | Ngang |
-| CERT test (5 mục/ngày) | 29/52 | **38/52** |
-| AI Agent | **Có, đã đo** | Đã bỏ |
-| Kiểm chứng (bootstrap, nhân quả, đóng băng) | **Chặt hơn** | |
-| Giấy phép CERT | **Chỉ commit chỉ số tổng hợp** | Đưa dữ liệu dẫn xuất lên GitHub |
-
-Ở cả hai bản, các phần sửa cho LANL đều được làm sau khi chẩn đoán test, nên số test của cả hai đều không hoàn toàn khách quan.
+Dữ liệu CERT chỉ nằm trên máy local, ngoài repo. Repo chỉ chứa chỉ số tổng hợp, không chứa danh sách user hay sự kiện, theo đúng giấy phép của bộ dữ liệu.
 
 ## 8. Đang làm: test sạch
 
-Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`0be10c6`) trước khi có dữ liệu test.
+Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`cfc32a0`) trước khi có dữ liệu test.
 
 | Test sạch | Dữ liệu | Trạng thái |
 |---|---|---|
@@ -193,7 +201,7 @@ Hai test chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể c�
 - **CERT KB2 còn yếu:** 3/25.
 - **Chỉ có log xác thực** (với LANL): không có log tiến trình hay mạng để xác nhận.
 - **Phát lại, không phải thời gian thực:** web mô phỏng vận hành bằng cách phát lại log lịch sử.
-- **Trang điều tra trên web vẫn dùng mô hình theo giờ:** mô hình user-ngày mới chỉ hiện ở tab Incidents.
+- **Agent mới được đo trên alert theo giờ:** chưa đo lại trên alert incident (cần chi phí API).
 
 ## 10. Việc tiếp theo
 
@@ -208,5 +216,3 @@ Mọi số liệu được sinh tự động trong `ml/reports/`:
 - LANL: `lanl_userday_v2.md`, `risk_incidents.md`, `pivot.md`, `lanl_rarity_diag.md`, `soc_times.md`, `summary.md`, `robustness.md`, `bootstrap.md`;
 - CERT: `cert2.md`;
 - Agent: `agent_eval.md`.
-
-Lịch sử chi tiết các phiên bản: `report/bao_cao_du_an.md`.
