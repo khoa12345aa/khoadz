@@ -1,6 +1,6 @@
 # Báo cáo hiện trạng dự án SOC/UEBA
 
-Cập nhật: 11/11/2026 · Nhánh `feat/ml-pipeline` (chỉ trên máy local) · Mô hình đóng băng ở commit `cfc32a0`
+Cập nhật: 11/11/2026, 20:30 · Nhánh `feat/ml-pipeline` (chỉ trên máy local) · Mô hình đóng băng ở commit `cfc32a0`
 
 ## Tóm tắt
 
@@ -9,6 +9,8 @@ Hệ thống giám sát và phân tích hành vi người dùng (UEBA) cho SOC, 
 - **CERT r4.2**: 1.000 nhân viên giả lập, 5 nguồn log, 70 insider.
 
 Hệ thống phát hiện **bất thường** bằng ML không giám sát. Mô hình không học từ nhãn tấn công. Kết quả được gom thành incident theo điểm rủi ro, đi kèm bằng chứng và IOC. AI Agent giải thích từng incident, còn analyst là người quyết định.
+
+Hệ thống có hai tầng nối với nhau: tầng **xếp ưu tiên** theo user-ngày quyết định hôm nay xem ai; tầng **điều tra** theo giờ cho biết người đó đã làm gì, ở giờ nào, với máy nào. Mỗi incident mở thẳng ra trang điều tra và Agent.
 
 Kết quả chính:
 
@@ -56,9 +58,11 @@ Tầng 2 – ĐIỀU TRA (theo giờ)
 ```
 
 - Tầng 1 trả lời "hôm nay xem ai trước". Tầng 2 trả lời "người đó đã làm gì, ở giờ nào, với máy nào".
-- Log của các tài khoản trong incident được nạp đủ vào `lanl-auth`, nên tầng 2 điều tra được mọi incident, không chỉ user trong mẫu.
-- Trong phát lại, alert incident chỉ hiện khi ngày đó đã kết thúc, vì điểm tính theo cả ngày.
-- Hàng đợi Priority và Watchlist (alert theo giờ) vẫn giữ, nhưng không chứa alert incident để không đếm trùng.
+- **Nạp log cho điều tra:** mẫu ban đầu chỉ có 43/204 user và 122/610 tài khoản trong incident. Đã nạp thêm log ngày 0–29 của 621 tài khoản còn thiếu (10.893.377 sự kiện), nên `lanl-auth` có 27.948.565 bản ghi và tầng 2 điều tra được mọi incident.
+- **Chấm bằng mô hình đã khoá:** mọi giờ của user được chấm lại bằng đúng mô hình theo giờ đã lưu, không train lại. Với user có trong mẫu, điểm tính lại khớp tuyệt đối với điểm đã lưu (lệch 0 trên 23.581 cửa sổ).
+- **Kết quả:** 547 alert incident (3/550 incident không có giờ nào đủ dữ liệu để chấm). Mức ưu tiên theo bằng chứng: 159 cao, 255 trung bình, 133 thấp.
+- **Phát lại:** alert incident chỉ hiện khi ngày đó đã kết thúc, vì điểm tính theo cả ngày (đã kiểm tra trên ES: lúc D20 12:00 chỉ thấy incident tới ngày 19).
+- **Không đếm trùng:** hàng đợi Priority và Watchlist (alert theo giờ) vẫn giữ, nhưng không chứa alert incident.
 
 | Thành phần | Công nghệ | Vị trí |
 |---|---|---|
@@ -172,11 +176,11 @@ R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 us
 
 - **Đăng nhập:** mật khẩu băm scrypt; 3 vai trò: viewer chỉ xem, analyst quyết định và chạy Agent, admin chạy lại Agent.
 - **Bảo vệ:** CSRF, CSP, khoá tài khoản sau 5 lần sai, nhật ký truy cập chỉ ghi thêm.
-- **Hàng đợi:** Priority, Watchlist, **Incidents** (user rủi ro cao và máy bàn đạp).
-- **Trang điều tra:** bằng chứng/IOC, đường đi đăng nhập, AI Agent, quyết định và nhật ký.
+- **Hàng đợi:** Priority, Watchlist, **Incidents** (user rủi ro cao và máy bàn đạp). Bấm vào user trong Incidents để mở trang điều tra.
+- **Trang điều tra:** ô "Daily incident" (hạng, điểm rủi ro, điểm ML của cả ngày, rule), bằng chứng/IOC của giờ neo, đường đi đăng nhập, AI Agent, quyết định và nhật ký.
 - **Tra log và phát lại:** phát lại log theo giờ; web chỉ thấy dữ liệu trước mốc giờ phát lại.
 - **Chỉ số SOC:** MTTD, MTTA, MTTR theo giờ phát lại.
-- **Kiểm thử:** logic 35 test, Agent 12, bảo mật 10, bấm thử trên trình duyệt 20/20.
+- **Kiểm thử:** logic 35 test, Agent 12, bảo mật 10, rule, kiểm thử API đầu-cuối, bấm thử trên trình duyệt 22/22 (gồm mở incident và trang điều tra incident).
 
 ## 7. Tuân thủ giấy phép dữ liệu
 
@@ -188,8 +192,8 @@ Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `m
 
 | Test sạch | Dữ liệu | Trạng thái |
 |---|---|---|
-| CERT r5.2 | 2.000 nhân viên, 4 kịch bản (kịch bản 4 là kịch bản mới) | Đang tải (11,1 GB), sau đó giải nén |
-| Log công cụ tấn công thật chèn vào LANL ngày 30–57 | 7 mẫu OTRF: PsExec, WMI, PowerShell Remoting, pass-the-hash, pass-the-ticket, PurpleSharp AD playbook | Đã tải; 2 mẫu khác bị phần mềm diệt virus chặn nên bỏ; đang viết bước chuyển đổi |
+| CERT r5.2 | 2.000 nhân viên, 4 kịch bản (kịch bản 4 là kịch bản mới) | Đang tải: 5,5/11,1 GB, sau đó khoảng 2 giờ giải nén |
+| Log công cụ tấn công thật chèn vào LANL ngày 30–57 | 7 mẫu OTRF: PsExec, WMI, PowerShell Remoting, pass-the-hash, pass-the-ticket, PurpleSharp AD playbook | Đã tải mẫu (2 mẫu khác bị phần mềm diệt virus chặn nên bỏ); nền log ngày 0–57 đã đọc xong; đang viết bước chuyển đổi và chèn |
 
 Hai test chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể cả kịch bản bắt kém.
 
@@ -201,18 +205,23 @@ Hai test chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể c�
 - **CERT KB2 còn yếu:** 3/25.
 - **Chỉ có log xác thực** (với LANL): không có log tiến trình hay mạng để xác nhận.
 - **Phát lại, không phải thời gian thực:** web mô phỏng vận hành bằng cách phát lại log lịch sử.
-- **Agent mới được đo trên alert theo giờ:** chưa đo lại trên alert incident (cần chi phí API).
+- **Agent mới được đo trên alert theo giờ:** chưa đo lại trên 547 alert incident. Đo khoảng 30 incident tốn chừng 30.000–40.000đ phí API.
+- **Giờ neo là một giờ:** incident tính theo cả ngày, nhưng trang điều tra và Agent xem chi tiết giờ có điểm cao nhất. Các giờ khác trong ngày xem qua tra log.
 
 ## 10. Việc tiếp theo
 
 1. Hoàn thành hai test sạch ở mục 8.
-2. Viết báo cáo 7 chương theo mẫu của trường, làm slide, tập dượt bảo vệ.
-3. Tuỳ chọn: lab tự tấn công (domain controller, Kali, Winlogbeat) làm test sạch cho phiên bản sau; CERT r6.2.
-4. Sau khi bảo vệ: đổi mật khẩu elastic và API key Stali.
+2. Đo lại Agent trên alert incident (nếu đồng ý chi phí API).
+3. Viết báo cáo 7 chương theo mẫu của trường, làm slide, tập dượt bảo vệ.
+4. Tuỳ chọn: lab tự tấn công (domain controller, Kali, Winlogbeat) làm test sạch cho phiên bản sau; CERT r6.2.
+5. Sau khi bảo vệ: đổi mật khẩu elastic và API key Stali.
 
 ## Nguồn số liệu
 
 Mọi số liệu được sinh tự động trong `ml/reports/`:
 - LANL: `lanl_userday_v2.md`, `risk_incidents.md`, `pivot.md`, `lanl_rarity_diag.md`, `soc_times.md`, `summary.md`, `robustness.md`, `bootstrap.md`;
 - CERT: `cert2.md`;
-- Agent: `agent_eval.md`.
+- Agent: `agent_eval.md`;
+- Incident cho điều tra: `incident_alerts.json` (`incident_alerts.py`).
+
+Chạy demo: `powershell -ExecutionPolicy Bypass -File .\platform\demo.ps1`, rồi mở http://127.0.0.1:8000 và đăng nhập. Lần đầu script hỏi tạo tài khoản admin.
