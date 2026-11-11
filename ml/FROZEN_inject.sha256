@@ -1,0 +1,23 @@
+# Đóng băng test sạch 2 (chèn log vào LANL ngày 30-57). Tạo 2026-11-11T23:12:16+07:00, trước khi chạy mô hình trên dữ liệu đã chèn.
+# Code và FROZEN.md: băm nội dung lưu trong git ở commit db90147 (LF): git show db90147:ml/<file> | sha256sum
+# File đầu vào ngoài repo (E:/SOC-UEBA/data_attack) và mô hình: băm trực tiếp file trên đĩa
+21b495d9fec1742136739699203ab9dad8a004a75c1f6a0ca885f74c77263686  FROZEN.md
+31b928257e8c58a467106e5aeaf638eb559a3a653b9a6a27ad4cbc493c1e188f  src/lanl_full_userday.py
+3afc14119071df4d7eff1f260c99a8bd76723ce2ec1bcd84dcd6c03f270c4f06  src/lanl_full_hosts.py
+b4b20d2d0a8cd848a50d83a81660a3b2c3707402e7329f4be498d7cee2c42373  src/lanl_userday_v2.py
+d02458f0714756eb8d6391a5a7cdab0b68eb167ca7f39b526ccda6d08a6f8c19  src/lanl_userday_model.py
+845d8f581393bdf12d1e66db5422f3c759d2806b8b985b0b14aea1949acc8fe8  src/lanl_pivot.py
+514f85cb12c63fefe27e8b3e8a6ec4db7f1c6c132e7744542d7fc9cf3c971947  src/risk_incidents.py
+176c48f0f9edf53610dda8441fe102bdbc228850400b2005c7087b80c0f60412  src/models.py
+4ca1576ceef3f2411d920cb76636f5a2cfbcb25aea452268f2d3d134de94ce81  src/common.py
+4dfe5ea308acaa898d2fef5b68a7671bc12e01328fbdc847d68d9015ffb5a887  src/features.py
+c8507647c4af8070f69cf819b4da3fe30edb3f438e87c785ccce08921b676b2c  src/rarity.py
+92447b4ff6e2045aa53778b00acbd478e76d46fc12f06b14ff6c0230184fd397  src/statistical.py
+ef920c9d9cd714a200e7329f36aa9659b64a9c48d41c1f17045f21561183af72  src/incident_alerts.py
+aaa34921de35402f9ea777a211e7f1b213b7a5c936595e07094636ba8f3976dd  models/ueba_models.joblib
+eb0777b5a2e3bd95b8e8ad63980f32cc43276252b83aecebe3f58226834b7821  data_attack/giao_thuc_chen.md
+f55d0375154cb2d06c48ee0001abe851ae708a66648540654d5e7356a53ca6f3  data_attack/mau_tan_cong.csv
+33ba3df963ff58770d341f8dbf5127289d417a58e7a1a17dac9720db2f2aa86d  data_attack/chen_lanl.py
+766b768af5ecae26fe02292addef0680915908599043142dd4089b5c66a8bfea  data_attack/inject/inject_auth.txt
+08eec05d64bb3fff6a8c2d93e5940494e09ac49285b21ec44c7de0e9d75d381a  data_attack/inject/inject_plan.csv
+ea1ec8368e7bbdaa3dd702b7142f9615a4f6d6c91657d8f098c21b6c1fd45de9  data_attack/inject/inject_labels.csv

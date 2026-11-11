@@ -4,3 +4,4 @@
 # Bằng chứng đóng băng: giữ nguyên từng byte, không đổi xuống dòng
 ml/FROZEN.sha256 -text
 ml/freeze_proof/** -text
+ml/FROZEN_inject.sha256 -text
