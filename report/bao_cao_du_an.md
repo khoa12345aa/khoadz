@@ -370,5 +370,92 @@ Mọi số liệu trong báo cáo được sinh tự động trong `ml/reports/`
 | `pair_signal.md` | Chọn ngưỡng tín hiệu cặp máy (`pair_eval.py`) |
 | `noise.md` | Giảm noise ngày 30–57 (`noise_eval.py`) |
 | `agent_eval.md` | Đo AI Agent (`platform/agent/eval_agent.py`) |
+| `edge_diag.md`, `edge_score.md` | Thử điểm theo cặp máy (`edge_diag.py`, `edge_score.py`) |
+| `pivot.md` | Máy bàn đạp trên toàn bộ LANL (`lanl_full_hosts.py`, `lanl_pivot.py`) |
+| `soc_times.md` | MTTD (`soc_times.py`) |
+| `cert.md` | Bộ thứ hai CERT r4.2 (`cert_load.py`, `cert_eval.py`) |
 
-Chạy demo: `powershell -ExecutionPolicy Bypass -File .\platform\demo.ps1`, rồi mở http://127.0.0.1:8000.
+Chạy demo: `powershell -ExecutionPolicy Bypass -File .\platform\demo.ps1`, rồi mở http://127.0.0.1:8000 và đăng nhập. Lần đầu script hỏi tạo tài khoản admin.
+
+---
+
+## 11. Các cải thiện bổ sung
+
+### 11.1 Thiên lệch do lấy mẫu
+
+Mẫu giữ toàn bộ user red team và 5% user thường, nên mọi phép đếm "bao nhiêu user dùng máy này" trên mẫu đều lệch về máy red team dùng. Ví dụ, feature "số user mới trên máy nguồn trong 24 giờ" cho PR-AUC 0,44 trên validation. Khi chỉ đếm trên nhóm 5% chọn theo hash, con số này còn 0,012.
+
+Để kiểm chứng, đã đọc toàn bộ 1,05 tỉ dòng LANL, đếm trên 19.267 tài khoản người, không lấy mẫu. Độ phổ biến máy đích tính trên toàn bộ dữ liệu cho ROC-AUC 0,947, gần bằng 0,945 của cách đếm theo hash. Vậy cách đếm theo hash là ước lượng đúng.
+
+### 11.2 Điểm theo cặp máy (không áp dụng)
+
+Thêm điểm của cạnh lạ nhất trong giờ vào mô hình. Biến thể được chọn đạt cả ba tiêu chí chốt trước trên validation: PR-AUC từ 0,215 lên 0,346, bootstrap CI [+0,06; +0,19]. Nhưng trên test, nó kém hơn mô hình hiện tại (0,0095 so với 0,0117), nên không áp dụng.
+
+Nguyên nhân là hai tập chứa hai giai đoạn tấn công khác nhau:
+
+| Cạnh red team | Validation | Test |
+|---|---|---|
+| Là cặp máy mới với user | 80,5% | 13% |
+| Máy nguồn có user mới trong 24 giờ | 71% | 0% |
+
+Validation là giai đoạn lan rộng, còn test là giai đoạn quay lại máy quen.
+
+### 11.3 Máy bàn đạp trên toàn bộ LANL
+
+Ý tưởng lấy từ bản trên GitHub; code viết lại. Với mỗi máy nguồn trong một ngày, đếm số tài khoản đăng nhập NTLM mà với chính họ máy đó là lạ (số đếm suy giảm < 1, bán rã 7 ngày). Con số này được chuẩn hoá theo tỉ lệ toàn mạng bằng phân phối Poisson. Cấu hình chốt trước: xem 5 máy mỗi ngày.
+
+| Tập | Tài khoản phải xem/ngày | Tài khoản bắt | Ghép với hàng đợi Priority |
+|---|---|---|---|
+| Validation | 24,5 | 93/97 | 95/97 tài khoản, 32,8 mục/ngày |
+| Test | 16,4 | 8/26 | **12/26** tài khoản (trước 5/26), 25,6 mục/ngày |
+| Ngày 30–57 | 12–13 | không có nhãn | |
+
+Mọi user-ngày bắt được đều qua đúng máy tấn công, không có lần nào do trùng hợp.
+
+Hạn chế:
+- Ý tưởng có sau khi đã chẩn đoán test, nên số test kém khách quan hơn số validation.
+- Red team chỉ đi ra từ 4 máy nguồn (C17693 chiếm 94%), nên kết quả gần như đo một kẻ tấn công.
+
+### 11.4 Chỉ số theo tài khoản
+
+Định nghĩa giống bản trên GitHub: điểm user-ngày bằng điểm cao nhất trong ngày; một tài khoản tính là bắt được khi có ít nhất một user-ngày red team của nó được đưa ra.
+
+| Tập | PR-AUC user-ngày | Alert: tài khoản bắt | Priority: tài khoản bắt | Top 25/ngày |
+|---|---|---|---|---|
+| Validation | 0,305 | 58/97 | 56/97 | 40/97 |
+| Test | 0,035 | 8/26 | 5/26 | 6/26 |
+
+Không so trực tiếp được với bản trên GitHub: mẫu chỉ có khoảng 9.100 user-ngày trên test, so với khoảng 110.000 của dữ liệu đầy đủ. Xem 25 mục/ngày trên mẫu dễ hơn nhiều so với trên dữ liệu đầy đủ.
+
+### 11.5 Bộ thứ hai: CERT r4.2
+
+Đây là bộ dữ liệu khác hẳn LANL: 1.000 nhân viên giả lập, 5 nguồn log (đăng nhập, USB, file, email, web), 70 insider theo 3 kịch bản:
+- KB1: lấy dữ liệu qua USB ngoài giờ rồi tải lên web;
+- KB2: tìm việc rồi lấy dữ liệu trước khi nghỉ;
+- KB3: quản trị viên bất mãn cài keylogger.
+
+Cách làm giữ như LANL:
+- feature theo user-ngày cộng độ lệch so với chính user trong 30 ngày trước;
+- không học từ nhãn và không dùng danh sách domain "xấu"; độ hiếm của domain tính nhân quả;
+- chọn mô hình trên validation (chọn ECOD), test đo một lần.
+
+| Tập | Insider | PR-AUC (lift) | ROC-AUC | Alert/ngày | Bắt ở ngưỡng | Top 5/ngày |
+|---|---|---|---|---|---|---|
+| Validation | 24 | 0,042 (5,8 lần) | 0,862 | 3,4 | 8/24 | 13/24 |
+| Test | 52 | 0,016 (4,2 lần) | 0,841 | 3,1 | 20/52 | 20/52 (KB1 12/22, KB2 3/25, KB3 5/5) |
+
+- Trên test, mô hình hơn rõ baseline đếm hoạt động: bootstrap CI [+0,006; +0,016].
+- Tốt với kịch bản có đột biến (KB3 5/5, KB1 12/22). Yếu với kịch bản diễn ra từ từ qua nhiều tuần (KB2 3/25).
+- Bản trên GitHub đạt 38/52 nhờ thêm feature cửa sổ 7/30 ngày và xu hướng. Đây là hướng cải thiện tiếp theo, và phải chọn trên validation.
+- Giấy phép CERT cấm phân phối dữ liệu và dữ liệu dẫn xuất, nên repo chỉ chứa chỉ số tổng hợp.
+
+### 11.6 Bảo mật web và chỉ số vận hành SOC
+
+- **Đăng nhập:** mật khẩu băm scrypt có salt; phiên lưu cookie HttpOnly, SameSite=Strict, hết hạn sau 8 giờ.
+- **Vai trò:** viewer chỉ xem; analyst quyết định và chạy Agent; admin chạy lại Agent (tốn phí API).
+- **Chống tấn công:** CSRF token cho mọi request ghi; CSP `script-src 'self'`; chặn nhúng khung; khoá tài khoản 5 phút sau 5 lần sai trong 5 phút.
+- **Nhật ký:** nhật ký truy cập chỉ ghi thêm; nhật ký quyết định ghi tên người đăng nhập và giờ phát lại.
+- **Chỉ số SOC:**
+  - MTTD trên test: alert ra trung vị 0,85 giờ sau sự kiện tấn công đầu tiên trong ngày (bắt được 10/34 user-ngày); với hàng đợi Priority là 0,78 giờ (9/34).
+  - MTTA và MTTR tính từ nhật ký quyết định theo giờ phát lại.
+- **Kiểm thử:** 10 test đơn vị, kiểm thử API đầu-cuối và 20 bước bấm thử trên trình duyệt đều đạt.

@@ -1,0 +1,58 @@
+{
+  "selected": "ECOD",
+  "results": [
+    {
+      "tập": "validation",
+      "user-ngày (insider)": "42,193 (303)",
+      "insider": 24,
+      "PR-AUC": 0.0419,
+      "ROC-AUC": 0.8617,
+      "PR-AUC baseline hoạt động": 0.0145,
+      "tỉ lệ cơ sở": "0.718%",
+      "alert/ngày": 3.4,
+      "insider bắt ở ngưỡng": "8/24",
+      "top 2/ngày": "7/24 (KB1 3/8, KB2 1/13, KB3 3/3)",
+      "top 5/ngày": "13/24 (KB1 7/8, KB2 3/13, KB3 3/3)"
+    },
+    {
+      "tập": "test",
+      "user-ngày (insider)": "161,367 (624)",
+      "insider": 52,
+      "PR-AUC": 0.0163,
+      "ROC-AUC": 0.8414,
+      "PR-AUC baseline hoạt động": 0.0069,
+      "tỉ lệ cơ sở": "0.387%",
+      "alert/ngày": 3.1,
+      "insider bắt ở ngưỡng": "20/52",
+      "top 2/ngày": "15/52 (KB1 8/22, KB2 2/25, KB3 5/5)",
+      "top 5/ngày": "20/52 (KB1 12/22, KB2 3/25, KB3 5/5)"
+    }
+  ],
+  "selection": [
+    {
+      "mô hình": "ECOD",
+      "PR-AUC validation": 0.0419,
+      "ROC-AUC validation": 0.8617
+    },
+    {
+      "mô hình": "Isolation Forest",
+      "PR-AUC validation": 0.0312,
+      "ROC-AUC validation": 0.8424
+    },
+    {
+      "mô hình": "ECOD + IF",
+      "PR-AUC validation": 0.0355,
+      "ROC-AUC validation": 0.8565
+    },
+    {
+      "mô hình": "Thống kê (độ lệch lớn nhất)",
+      "PR-AUC validation": 0.0248,
+      "ROC-AUC validation": 0.7485
+    },
+    {
+      "mô hình": "activity",
+      "PR-AUC validation": 0.0145,
+      "ROC-AUC validation": 0.5554
+    }
+  ]
+}
