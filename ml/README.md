@@ -1,4 +1,4 @@
-# ml/ – Người A (Data & ML)
+# ml/ – Data & ML
 
 ```bash
 cd ml
@@ -38,15 +38,15 @@ Nên chạy `python src/lanl_explore_redteam.py` trước để xem red team rơ
 | A7 | `src/mitre_mapping.json` – hành vi → tactic/technique; feature/rule → hành vi | |
 | A8 | `src/export_alerts.py` – alert đúng `schema/alert.schema.json` (có kiểm tra), tuỳ chọn đẩy ES | `reports/alerts.json` |
 
-`src/rules.py` là bản rule-only tối giản để so sánh trong A6; rule chính thức do B viết ở `platform/rules/` — giữ ngưỡng đồng bộ.
+`src/rules.py` là bản rule-only tối giản để so sánh trong A6; rule chính thức ở `platform/rules/` — giữ ngưỡng đồng bộ.
 
-## 4. Bàn giao cho Người B
+## 4. Xuất alert cho platform
 ```bash
 python src/export_alerts.py --split test --min-score 0.995           # -> reports/alerts.json
-python src/export_alerts.py --es http://localhost:9200 --index alerts-ueba   # sau khi B dựng Elastic
+python src/export_alerts.py --es http://localhost:9200 --index alerts-ueba   # sau khi dựng Elastic
 ```
 - `anomaly_score` = percentile của điểm kết hợp so với giai đoạn train (0..1).
-- Điểm kết hợp = 0.35·IF + 0.25·AE + 0.25·thống kê + 0.15·rule (đổi bằng `train.py --weights '{...}'`).
+- Điểm kết hợp = 0.5·ECOD + 0.5·IF sau chuẩn hoá ECDF theo train (đổi bằng `train.py --weights '{...}'`). Rule chỉ gắn nhãn, không cộng điểm.
 - `severity`: ≥0.9995 hoặc (≥0.998 và có rule) → critical; ≥0.998 high; ≥0.996 medium; còn lại low.
 - `mitre` lấy theo rule đã kích hoạt, nếu không có thì theo feature lệch nhiều nhất (`features.top_feature`).
 - `timestamp`: LANL dùng giây tương đối → cộng vào mốc `--base-date` (mặc định 2026-10-01Z).

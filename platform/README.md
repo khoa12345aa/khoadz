@@ -1,4 +1,4 @@
-# platform/ – Người B (Platform, Agent, Web)
+# platform/ – Platform, Agent, Web
 
 - `wazuh_elastic/`: cấu hình Wazuh/Elastic Stack, index mapping, pipeline nạp log
 - `rules/`: rule Sigma-style / Wazuh rule + test case

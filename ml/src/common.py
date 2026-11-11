@@ -1,4 +1,4 @@
-"""Hằng số, đường dẫn và hàm I/O dùng chung cho pipeline ML (Người A)."""
+"""Hằng số, đường dẫn và hàm I/O dùng chung cho pipeline ML."""
 from __future__ import annotations
 
 import json

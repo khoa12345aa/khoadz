@@ -1,4 +1,4 @@
-# Người B hoàn thiện file này (Wazuh/Elastic Stack). Bản khung tối thiểu:
+# Elastic Stack chạy trên máy Ubuntu; file này chỉ là khung tối thiểu để chạy thử cục bộ:
 services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.14.0

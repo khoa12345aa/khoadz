@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy toàn bộ pipeline Người A trên LANL. Chạy từ thư mục ml/:
+# Chạy toàn bộ pipeline ML trên LANL. Chạy từ thư mục ml/:
 #   bash run_lanl.sh                # dữ liệu thật trong data/raw/
 #   SYNTH=1 bash run_lanl.sh        # chạy thử bằng dữ liệu giả
 set -euo pipefail

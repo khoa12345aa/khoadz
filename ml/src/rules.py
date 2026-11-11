@@ -1,7 +1,7 @@
 """Rule-only baseline (Sigma-style) để so sánh với ML trong A6.
 
 Đây là bản tối giản phía ML để đo "rule-only" và "kết hợp"; rule chính thức
-(Sigma/Wazuh) do Người B viết trong platform/rules/. Giữ ngưỡng đồng bộ với B.
+(Sigma) nằm trong platform/rules/. Giữ ngưỡng hai nơi đồng bộ.
 """
 from __future__ import annotations
 

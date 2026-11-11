@@ -1,4 +1,4 @@
-﻿# Chạy toàn bộ pipeline Người A trên Windows (PowerShell). Chạy từ thư mục ml\:
+﻿# Chạy toàn bộ pipeline ML trên Windows (PowerShell). Chạy từ thư mục ml\:
 #   .\run_lanl.ps1                                  # dữ liệu thật trong data\raw\
 #   .\run_lanl.ps1 -Synth                           # chạy thử bằng dữ liệu giả
 #   .\run_lanl.ps1 -EndDay 15 -UserSample 0.02      # máy ít RAM
