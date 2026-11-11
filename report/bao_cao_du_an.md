@@ -448,7 +448,43 @@ Cách làm giữ như LANL:
 - Tốt với kịch bản có đột biến (KB3 5/5, KB1 12/22). Yếu với kịch bản diễn ra từ từ qua nhiều tuần (KB2 3/25).
 - Đã thử thêm feature cửa sổ 7/30 ngày (V1) và xu hướng 30 ngày so với 60 ngày trước (V2), theo tiêu chí chốt trước: chỉ thay V0 khi CI bootstrap trên validation > 0. Kết quả là kém hơn: PR-AUC validation của ECOD giảm từ 0,042 xuống còn khoảng 0,02, IF giảm từ 0,031 xuống 0,024–0,028. Vì vậy giữ V0. Test cho kết quả cùng chiều.
   - Cách giải thích có thể là thêm 26 feature cửa sổ, vốn tương quan mạnh với nhau, làm loãng điểm của ECOD và IF. Các feature này cao kéo dài ở những user bận rộn, chứ không riêng insider.
-  - Bản trên GitHub đạt 38/52 với Autoencoder kèm feature cửa sổ. Chưa thử Autoencoder ở đây.
+  - Bản trên GitHub đạt 38/52 với Autoencoder kèm feature cửa sổ.
+- **Lần 2, học từ bản trên GitHub** (`cert_eval2.py`). Có bốn thay đổi:
+  - chỉ tính cửa sổ 7/30 ngày và xu hướng cho 11 feature hành vi;
+  - tính độ lệch so với chính user cho mọi feature;
+  - Autoencoder và IF, mỗi mô hình 3 seed;
+  - train lại trên train + validation trước khi chấm test.
+
+  Chọn **V3 AE** trên validation: PR-AUC 0,113 so với 0,044 của V0 ECOD, CI bootstrap [+0,019; +0,144]. Kết quả trên test (đã xem):
+
+  | | V0 ECOD | **V3 AE** | Bản GitHub |
+  |---|---|---|---|
+  | PR-AUC (lift) | 0,016 (4,2 lần) | **0,046 (11,9 lần)** | 0,079–0,088 |
+  | Insider bắt, 5 mục/ngày | 20/52 | **29/52** | 38/52 |
+  | KB1 / KB2 / KB3 | 12 / 3 / 5 | **21 / 3 / 5** | 22 / 11 / 5 |
+  | Alert/ngày ở ngưỡng | 3,0 (bắt 18/52) | **2,1 (bắt 27/52)** | |
+
+  - Bootstrap trên test: V3 AE hơn V0 ECOD rõ ràng, CI [+0,015; +0,056].
+  - Danh mục URL chọn theo tên (tuyển dụng, đối thủ) chỉ được chạy như biến thể riêng có ghi chú, vì nó dựa vào hiểu biết về kịch bản. Biến thể này cũng không cải thiện KB2 (1/25).
+  - KB2 (lấy dữ liệu dần dần) vẫn là điểm yếu.
+
+### 11.7 LANL theo user-ngày trên toàn bộ dữ liệu
+
+Học từ bản trên GitHub; code viết lại (`lanl_full_userday.py`, `lanl_userday_model.py`).
+- Một lượt đọc 30 ngày, chỉ giữ tài khoản người, ra 301.462 user-ngày.
+- Feature trong ngày cộng độ mới lạ có suy giảm, cạnh mới, fan-in máy nguồn, điểm máy bàn đạp và độ lệch so với chính user.
+- Chọn **ECOD + IF di chuyển ngang** trên validation.
+
+| | Validation | Test (đã xem) |
+|---|---|---|
+| PR-AUC (lift) | **0,178 (147 lần)** | 0,0055 (18 lần) |
+| Bản GitHub | 0,170 | 0,087 |
+| So với mô hình hiện tại trên cùng user của mẫu | 0,501 so với 0,305, CI [+0,13; +0,25] | 0,050 so với 0,035, CI [−0,005; +0,062] |
+| Ghép 20 user-ngày + 5 máy mỗi ngày | 95/97 tài khoản | 9/26 tài khoản (bản GitHub 13/26) |
+
+- Trên validation, bản viết lại đạt mức của bản GitHub và hơn mô hình theo giờ hiện tại. Trên test thì không.
+- Đã thử thêm **cách ly** (user-ngày bị cảnh báo không được học vào lịch sử), là thay đổi có sau khi thấy test kém. Trên validation, cách ly thấp hơn một chút (0,171 so với 0,178), nên không được chọn. Trên test, nó tăng PR-AUC từ 0,0055 lên 0,013; con số này chỉ để tham khảo.
+- Khoảng cách còn lại so với bản GitHub trên test (0,087) chưa giải thích được. Không chỉnh tiếp, vì test đã bị xem quá nhiều lần.
 - Giấy phép CERT cấm phân phối dữ liệu và dữ liệu dẫn xuất, nên repo chỉ chứa chỉ số tổng hợp.
 
 ### 11.6 Bảo mật web và chỉ số vận hành SOC
