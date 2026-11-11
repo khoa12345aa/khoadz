@@ -34,6 +34,8 @@ ANSWERS = Path(env("CERT_ANSWERS", "E:/SOC-UEBA/data_cert/answers_x/answers"))
 HISTORY_DAYS = 30
 RARE_SHARE = 0.01
 FMT = "%m/%d/%Y %H:%M:%S"
+URL_JOB = {"monster.com", "simplyhired.com", "job-hunt.org", "jobhuntersbible.com", "careerbuilder.com", "indeed.com", "taleo.net"}
+URL_COMPETITOR = {"lockheedmartin.com", "boeing.com", "raytheon.com", "harris.com", "northropgrumman.com"}
 
 
 def read(name: str, cols: list[str]) -> pd.DataFrame:
@@ -51,8 +53,9 @@ def logon_features(start) -> pd.DataFrame:
     hist = on[on.day < start + pd.Timedelta(days=HISTORY_DAYS)]
     main_pc = hist.groupby("user").pc.agg(lambda x: x.value_counts().index[0])
     on = on.assign(other_pc=on.pc.ne(on.user.map(main_pc)) & on.user.isin(main_pc.index), hour=on.ts.dt.hour + on.ts.dt.minute / 60)
+    on = on.assign(weekend=on.ts.dt.day_of_week >= 5)
     f = on.groupby(["user", "day"]).agg(n_logon=("pc", "size"), n_logon_off=("off", "sum"), n_pc=("pc", "nunique"),
-                                        n_logon_other_pc=("other_pc", "sum"), first_logon_hour=("hour", "min"))
+                                        n_logon_other_pc=("other_pc", "sum"), first_logon_hour=("hour", "min"), x_logon_weekend=("weekend", "sum"))
     off = lg[lg.activity == "Logoff"].assign(hour=lambda x: x.ts.dt.hour + x.ts.dt.minute / 60)
     f = f.join(off.groupby(["user", "day"]).hour.max().rename("last_logoff_hour"), how="outer")
     return f
@@ -67,8 +70,9 @@ def device_features() -> pd.DataFrame:
 def file_features() -> pd.DataFrame:
     f = read("file.csv", ["date", "user", "filename"])
     f["ext"] = f.filename.str.extract(r"\.([A-Za-z0-9]+)$", expand=False).str.lower()
-    f["exe"] = f.ext.eq("exe")
-    return f.groupby(["user", "day"]).agg(n_file=("ext", "size"), n_file_off=("off", "sum"), n_file_ext=("ext", "nunique"), n_file_exe=("exe", "sum"))
+    f["exe"], f["zip"], f["doc"] = f.ext.eq("exe"), f.ext.eq("zip"), f.ext.isin(["doc", "docx"])
+    return f.groupby(["user", "day"]).agg(n_file=("ext", "size"), n_file_off=("off", "sum"), n_file_ext=("ext", "nunique"), n_file_exe=("exe", "sum"),
+                                          x_file_zip=("zip", "sum"), x_file_doc=("doc", "sum"))
 
 
 def email_features() -> pd.DataFrame:
@@ -105,8 +109,15 @@ def http_features(n_users: int) -> pd.DataFrame:
     for dom, idx in h.groupby("dom", sort=False).indices.items():
         pop[idx] = np.searchsorted(starts[dom], day_arr[idx], "left")  # số user có lần đầu < ngày đang xét
     h["rare"] = pop < RARE_SHARE * n_users
+    h = h.merge(first.rename(columns={"first": "ufirst"}), on=["user", "dom"])
+    h["new_dom"] = h.day == h.ufirst  # domain lần đầu với chính user
+    # Danh mục URL chọn theo tên (như bản trên GitHub). Dựa vào hiểu biết về kịch bản (KB2 tìm việc), nên chỉ dùng
+    # trong biến thể riêng có ghi chú, không dùng cho mô hình chính.
+    h["job"] = h.dom.str.replace(r"^www\.", "", regex=True).isin(URL_JOB) * h.n
+    h["comp"] = h.dom.str.replace(r"^www\.", "", regex=True).isin(URL_COMPETITOR) * h.n
     print(f"  http xong: {n:,} dòng, {h.dom.nunique():,} domain, {time.time() - t0:.0f}s", flush=True)
-    return h.groupby(["user", "day"]).agg(n_http=("n", "sum"), n_http_off=("n_off", "sum"), n_domain=("dom", "nunique"), n_rare_domain=("rare", "sum"))
+    return h.groupby(["user", "day"]).agg(n_http=("n", "sum"), n_http_off=("n_off", "sum"), n_domain=("dom", "nunique"), n_rare_domain=("rare", "sum"),
+                                          x_new_domain=("new_dom", "sum"), cat_job=("job", "sum"), cat_competitor=("comp", "sum"))
 
 
 def labels() -> pd.DataFrame:
@@ -136,7 +147,7 @@ def main():
     for p in parts[1:]:
         f = f.join(p, how="outer")
     f = f.reset_index()
-    count_cols = [c for c in f.columns if c.startswith("n_") or c == "email_bytes"]
+    count_cols = [c for c in f.columns if c.startswith(("n_", "x_", "cat_")) or c == "email_bytes"]
     f[count_cols] = f[count_cols].fillna(0)
     f["first_logon_hour"] = f.first_logon_hour.fillna(-1)
     f["last_logoff_hour"] = f.last_logoff_hour.fillna(-1)

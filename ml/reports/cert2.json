@@ -1,0 +1,118 @@
+{
+  "selected": "V3 AE",
+  "top_main": "V3 AE",
+  "gain_val": [
+    0.0692,
+    0.0191,
+    0.1442
+  ],
+  "selection": [
+    {
+      "ứng viên": "V0 ECOD",
+      "PR-AUC validation": 0.0435,
+      "ROC-AUC validation": 0.8661,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V0 IF",
+      "PR-AUC validation": 0.0351,
+      "ROC-AUC validation": 0.8618,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V0 AE",
+      "PR-AUC validation": 0.0911,
+      "ROC-AUC validation": 0.8932,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V0 IF + AE",
+      "PR-AUC validation": 0.0534,
+      "ROC-AUC validation": 0.8875,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V3 ECOD",
+      "PR-AUC validation": 0.0518,
+      "ROC-AUC validation": 0.8785,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V3 IF",
+      "PR-AUC validation": 0.0367,
+      "ROC-AUC validation": 0.8788,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V3 AE",
+      "PR-AUC validation": 0.1127,
+      "ROC-AUC validation": 0.883,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V3 IF + AE",
+      "PR-AUC validation": 0.0529,
+      "ROC-AUC validation": 0.8847,
+      "ghi chú": ""
+    },
+    {
+      "ứng viên": "V3 + danh mục URL ECOD",
+      "PR-AUC validation": 0.0752,
+      "ROC-AUC validation": 0.9288,
+      "ghi chú": "dùng hiểu biết về kịch bản"
+    },
+    {
+      "ứng viên": "V3 + danh mục URL IF",
+      "PR-AUC validation": 0.0604,
+      "ROC-AUC validation": 0.9336,
+      "ghi chú": "dùng hiểu biết về kịch bản"
+    },
+    {
+      "ứng viên": "V3 + danh mục URL AE",
+      "PR-AUC validation": 0.1168,
+      "ROC-AUC validation": 0.9208,
+      "ghi chú": "dùng hiểu biết về kịch bản"
+    },
+    {
+      "ứng viên": "V3 + danh mục URL IF + AE",
+      "PR-AUC validation": 0.0799,
+      "ROC-AUC validation": 0.9325,
+      "ghi chú": "dùng hiểu biết về kịch bản"
+    }
+  ],
+  "test": [
+    {
+      "mô hình": "V3 AE (chọn)",
+      "tập": "test (đã xem)",
+      "PR-AUC": 0.046,
+      "ROC-AUC": 0.8615,
+      "lift": "11.9x",
+      "alert/ngày": 2.1,
+      "insider bắt ở ngưỡng": "27/52",
+      "top 2/ngày": "27/52 (KB1 21/22, KB2 1/25, KB3 5/5)",
+      "top 5/ngày": "29/52 (KB1 21/22, KB2 3/25, KB3 5/5)"
+    },
+    {
+      "mô hình": "V0 ECOD",
+      "tập": "test (đã xem)",
+      "PR-AUC": 0.0164,
+      "ROC-AUC": 0.8431,
+      "lift": "4.2x",
+      "alert/ngày": 3.0,
+      "insider bắt ở ngưỡng": "18/52",
+      "top 2/ngày": "14/52 (KB1 7/22, KB2 2/25, KB3 5/5)",
+      "top 5/ngày": "20/52 (KB1 12/22, KB2 3/25, KB3 5/5)"
+    },
+    {
+      "mô hình": "V3 + danh mục URL AE — dùng hiểu biết về kịch bản",
+      "tập": "test (đã xem)",
+      "PR-AUC": 0.0485,
+      "ROC-AUC": 0.8872,
+      "lift": "12.5x",
+      "alert/ngày": 2.2,
+      "insider bắt ở ngưỡng": "26/52",
+      "top 2/ngày": "26/52 (KB1 21/22, KB2 0/25, KB3 5/5)",
+      "top 5/ngày": "27/52 (KB1 21/22, KB2 1/25, KB3 5/5)"
+    }
+  ]
+}
