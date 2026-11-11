@@ -1,6 +1,6 @@
 # Báo cáo hiện trạng dự án SOC/UEBA
 
-Cập nhật: 11/11/2026, 20:45 · Repo chỉ trên máy local (nhánh `feat/ml-pipeline`, không có remote) · Mô hình đóng băng ở commit `bed7bf5` (19:33:40)
+Cập nhật: 11/11/2026, 21:20 · Repo chỉ trên máy local (nhánh `feat/ml-pipeline`, không có remote) · Mô hình đóng băng ở commit `bed7bf5` (19:33:40), có dấu thời gian FreeTSA lúc 21:15:01
 
 ## Tóm tắt
 
@@ -20,7 +20,7 @@ Kết quả chính:
 | LANL: incident (25 user + 5 máy/ngày) | 94/97 tài khoản | 12/26 tài khoản, 30 incident/ngày |
 | CERT r4.2 | PR-AUC 0,113 | PR-AUC 0,046 (11,9 lần); 29/52 insider ở 5 mục/ngày |
 
-**Điểm yếu lớn nhất:** mọi số test hiện đều là "đã xem". Mô hình đã được đóng băng để chạy hai **test sạch**: CERT r5.2, và log của công cụ tấn công thật chèn vào LANL. Hai test này đang chuẩn bị dữ liệu.
+**Điểm yếu lớn nhất:** mọi số test hiện đều là "đã xem". Mô hình đã được đóng băng, có dấu thời gian của bên thứ ba, để chạy **test sạch trên CERT r5.2**, bộ dữ liệu chưa từng dùng. Test này đang chờ tải và giải nén dữ liệu.
 
 ---
 
@@ -176,7 +176,8 @@ R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 us
 
 - **Đăng nhập:** mật khẩu băm scrypt; 3 vai trò: viewer chỉ xem, analyst quyết định và chạy Agent, admin chạy lại Agent.
 - **Bảo vệ:** CSRF, CSP, khoá tài khoản sau 5 lần sai, nhật ký truy cập chỉ ghi thêm.
-- **Hàng đợi:** Priority, Watchlist, **Incidents** (user rủi ro cao và máy bàn đạp). Bấm vào user trong Incidents để mở trang điều tra.
+- **Hàng đợi:** **Incidents** là tab mặc định (user rủi ro cao và máy bàn đạp của ngày gần nhất đã kết thúc); Hourly priority và Hourly watchlist (alert theo giờ) là tab phụ. Bấm vào user trong Incidents để mở trang điều tra.
+- **Thẻ chỉ số:** INCIDENTS (số incident của ngày gần nhất), HOURLY PRIORITY, OPEN, ANALYZED BY AGENT.
 - **Trang điều tra:** ô "Daily incident" (hạng, điểm rủi ro, điểm ML của cả ngày, rule), bằng chứng/IOC của giờ neo, đường đi đăng nhập, AI Agent, quyết định và nhật ký.
 - **Tra log và phát lại:** phát lại log theo giờ; web chỉ thấy dữ liệu trước mốc giờ phát lại.
 - **Chỉ số SOC:** MTTD, MTTA, MTTR theo giờ phát lại.
@@ -190,12 +191,18 @@ Dữ liệu CERT chỉ nằm trên máy local, ngoài repo. Repo chỉ chứa ch
 
 Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`bed7bf5`, lúc 19:33:40) trước khi tải bất kỳ dữ liệu test sạch nào.
 
+**Bằng chứng đóng băng** (`ml/freeze_proof/`):
+- Lịch sử git local có thể sửa được, nên thời điểm đóng băng được xác nhận thêm bởi bên thứ ba.
+- `ml/FROZEN.sha256` chứa mã băm SHA-256 của `FROZEN.md`, 14 file code và file mô hình. Code được băm từ nội dung lưu trong git, nên không lệch khi đổi kiểu xuống dòng.
+- FreeTSA ký dấu thời gian RFC 3161 cho danh sách này lúc **2026-11-11 14:15:01 GMT (21:15:01 giờ Việt Nam)**. Lúc đó dữ liệu CERT r5.2 chưa tải xong. Chỉ mã băm được gửi đi.
+- Kiểm tra bằng OpenSSL cho kết quả `Verification: OK`. Hướng dẫn tự kiểm tra nằm trong `ml/freeze_proof/README.md`, có thể chạy trực tiếp khi bảo vệ.
+
 | Test sạch | Dữ liệu | Trạng thái |
 |---|---|---|
-| CERT r5.2 | 2.000 nhân viên, 4 kịch bản (kịch bản 4 là kịch bản mới) | Đang tải: 6,2/11,1 GB, sau đó khoảng 2 giờ giải nén |
-| Log công cụ tấn công thật chèn vào LANL ngày 30–57 | 7 mẫu OTRF: PsExec, WMI, PowerShell Remoting, pass-the-hash, pass-the-ticket, PurpleSharp AD playbook | Đã tải mẫu (2 mẫu khác bị phần mềm diệt virus chặn nên bỏ); nền log ngày 0–57 đã đọc xong; đang viết bước chuyển đổi và chèn |
+| CERT r5.2 | 2.000 nhân viên, 4 kịch bản (kịch bản 4 là kịch bản mới) | Đang tải: 7,3/11,1 GB, sau đó khoảng 2 giờ giải nén; còn phải viết phần đọc định dạng r5.2 |
+| Log công cụ tấn công chèn vào LANL ngày 30–57 | Mẫu OTRF | **Tạm dừng.** Có thể thay bằng log thật từ lab tự tấn công (Winlogbeat, `ecs_to_auth.py`) |
 
-Hai test chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể cả kịch bản bắt kém.
+Test sạch chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể cả kịch bản bắt kém.
 
 ## 9. Hạn chế
 
@@ -210,7 +217,7 @@ Hai test chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể c�
 
 ## 10. Việc tiếp theo
 
-1. Hoàn thành hai test sạch ở mục 8.
+1. Chạy test sạch CERT r5.2 ở mục 8 (đúng một lần).
 2. Đo lại Agent trên alert incident (nếu đồng ý chi phí API).
 3. Viết báo cáo 7 chương theo mẫu của trường, làm slide, tập dượt bảo vệ.
 4. Tuỳ chọn: lab tự tấn công (domain controller, Kali, Winlogbeat) làm test sạch cho phiên bản sau; CERT r6.2.
@@ -224,4 +231,6 @@ Mọi số liệu được sinh tự động trong `ml/reports/`:
 - Agent: `agent_eval.md`;
 - Incident cho điều tra: `incident_alerts.json` (`incident_alerts.py`).
 
-Chạy demo: `powershell -ExecutionPolicy Bypass -File .\platform\demo.ps1`, rồi mở http://127.0.0.1:8000 và đăng nhập. Lần đầu script hỏi tạo tài khoản admin.
+Chạy demo: `powershell -ExecutionPolicy Bypass -File .\platform\demo.ps1`, rồi mở http://127.0.0.1:8000 và đăng nhập. Lần đầu script hỏi tạo tài khoản admin (mật khẩu từ 10 ký tự, chỉ lưu bản băm trong `platform/api/users.json`, không vào git).
+
+Bằng chứng đóng băng: `ml/FROZEN.md`, `ml/FROZEN.sha256`, `ml/freeze_proof/`.
