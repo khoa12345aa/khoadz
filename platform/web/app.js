@@ -95,13 +95,19 @@ function trendHtml(rows) {
     <div class="xaxis"><span>48 h ago</span><span>peak ${max} alerts/h</span><span>now</span></div>
     <div class="scale" style="gap:12px"><span><i style="display:inline-block;background:#f0524f"></i> Critical</span><span><i style="display:inline-block;background:#3f5f8a"></i> Other</span></div>`;
 }
-function pivotHtml(pv) {
-  const head = `<div class="panel-h"><h2>Pivot hosts</h2><span class="sub">Source hosts where many accounts logged on with NTLM although the host is unusual for each of them. Scored per day, shown after the day ends.</span></div>`;
-  if (!pv || !pv.available) return `<section class="panel" style="flex:2 1 560px">${head}<div class="state">Run ml/src/lanl_pivot.py to build this queue.</div></section>`;
-  const rows = pv.items.map(x => `<div class="box" style="margin:8px 14px">
-      <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b class="mono">${esc(x.host)}</b><span class="sub">D${x.day} · ${num(x.rare_ntlm_users)} of ${num(x.n_users)} accounts find this host unusual and used NTLM · score ${dec(x.host_score, 4)}</span></div>
+function incidentsHtml(inc) {
+  const head = d => `<div class="panel-h"><h2>Incidents${d === null || d === undefined ? '' : ` · D${d}`}</h2><span class="sub">Daily queue: users with the highest decaying risk score, plus pivot hosts. Scored per day, shown after the day ends.</span></div>`;
+  if (!inc || !inc.available) return `<section class="panel" style="flex:2 1 560px">${head()}<div class="state">Run ml/src/risk_incidents.py to build incidents.</div></section>`;
+  if (inc.day === null) return `<section class="panel" style="flex:2 1 560px">${head()}<div class="state">No completed day yet. Press ▶ Play.</div></section>`;
+  const users = inc.users.map(x => `<div class="urow" style="grid-template-columns:28px minmax(0,1fr) 70px 70px"><span class="mono sub">#${x.rank}</span>
+      <span><a class="mono" href="#/alerts?user=${enc(x.entity)}">${esc(x.entity)}</a>${x.rules.length ? ` <span class="sub">· ${esc(x.rules.join(', '))}</span>` : ''}</span>
+      <span class="mono num" title="Risk score">${dec(x.risk, 1)}</span><span class="mono num sub" title="ML score of the day">${x.ml_score === null ? '—' : dec(x.ml_score, 3)}</span></div>`).join('');
+  const hosts = inc.hosts.map(x => `<div class="box" style="margin:8px 14px">
+      <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b class="mono">${esc(x.entity)}</b>${x.watch ? '<span class="pill">Watched host</span>' : ''}<span class="sub">${x.watch ? `Flagged in the last ${inc.watch_days} days and active again · all ${num(x.n_users)} accounts listed` : `${num(x.rare_ntlm_users)} of ${num(x.n_users)} accounts find this host unusual and used NTLM`} · score ${dec(x.host_score, 4)}</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">${x.accounts.map(u => `<a class="mono" href="#/alerts?user=${enc(u)}">${esc(u)}</a>`).join('')}</div></div>`).join('');
-  return `<section class="panel" style="flex:2 1 560px">${head}${rows || '<div class="state">No pivot hosts yet. Days are scored when they end.</div>'}</section>`;
+  return `<section class="panel" style="flex:2 1 560px">${head(inc.day)}
+    <div class="panel-b"><h3 style="margin:0 0 6px">Users (top ${inc.user_budget} by risk)</h3><div class="urow sub" style="grid-template-columns:28px minmax(0,1fr) 70px 70px"><span></span><span>Account · rules</span><span>Risk</span><span>ML</span></div>${users || '<span class="sub">None.</span>'}</div>
+    <div class="panel-b"><h3 style="margin:0 0 6px">Pivot hosts</h3></div>${hosts || '<div class="state">None.</div>'}</section>`;
 }
 function metricsHtml(m) {
   if (!m) return '';
@@ -115,9 +121,9 @@ function metricsHtml(m) {
   return `<section class="panel"><div class="panel-h"><h2>SOC response times</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:8px">${rows.map(r => `<div style="display:flex;gap:10px;align-items:baseline"><b class="mono" style="min-width:52px">${r[0]}</b><b class="mono" style="min-width:56px;color:var(--accent-2)">${r[1]}</b><span class="sub">${esc(r[2])}</span></div>`).join('')}</div></section>`;
 }
 async function renderDashboard(tok) {
-  const [d, m, pv] = await Promise.all([api('overview?' + params({ asof: clock.t })), api('metrics').catch(() => null), api('pivots?' + params({ asof: clock.t })).catch(() => null)]);
+  const [d, m, pv] = await Promise.all([api('overview?' + params({ asof: clock.t })), api('metrics').catch(() => null), api('incidents?' + params({ asof: clock.t })).catch(() => null)]);
   if (tok !== routeToken) return;
-  const tabs = `<div class="tabs">${[`Priority (${num(d.high_groups)})`, `Watchlist (${num(d.watch_total)})`, `Pivot hosts (${num(pv ? pv.total : 0)})`].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
+  const tabs = `<div class="tabs">${[`Priority (${num(d.high_groups)})`, `Watchlist (${num(d.watch_total)})`, `Incidents (${num(pv && pv.day !== null ? pv.users.length + pv.hosts.length : 0)})`].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
   const maxU = Math.max(1, ...d.users.map(u => u.n));
   const maxT = Math.max(1, ...Object.values(d.tactics));
   const cards = [
@@ -126,7 +132,7 @@ async function renderDashboard(tok) {
     ['OPEN', num(d.open), '#e6ecf5', `Out of ${num(d.total)} alerts so far`],
     ['ANALYZED BY AGENT', num(d.analyzed), '#6fd3a5', 'Open an alert and click “Run Agent”'],
   ];
-  const queue = dash.tab === 2 ? pivotHtml(pv) : dash.tab === 0
+  const queue = dash.tab === 2 ? incidentsHtml(pv) : dash.tab === 0
     ? `<section class="panel" style="flex:2 1 560px"><div class="panel-h"><h2>Priority</h2><span class="sub">Grouped by user and day, most severe and newest first</span><a class="ml" style="font-size:12px" href="#/alerts?priority=high&status=new">View all →</a></div>
         ${d.queue.map(a => queueRow(a, d.asof)).join('') || '<div class="state">No priority alerts so far. Press ▶ Play to continue, or check the Watchlist tab.</div>'}</section>`
     : `<section class="panel" style="flex:2 1 560px"><div class="panel-h"><h2>Watchlist</h2><span class="sub">${num(d.watch_total)} alerts without a new host pair using successful NTLM, showing up to 30</span><a class="ml" style="font-size:12px" href="#/alerts?status=new">View all →</a></div>

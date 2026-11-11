@@ -484,7 +484,31 @@ Học từ bản trên GitHub; code viết lại (`lanl_full_userday.py`, `lanl_
 
 - Trên validation, bản viết lại đạt mức của bản GitHub và hơn mô hình theo giờ hiện tại. Trên test thì không.
 - Đã thử thêm **cách ly** (user-ngày bị cảnh báo không được học vào lịch sử), là thay đổi có sau khi thấy test kém. Trên validation, cách ly thấp hơn một chút (0,171 so với 0,178), nên không được chọn. Trên test, nó tăng PR-AUC từ 0,0055 lên 0,013; con số này chỉ để tham khảo.
-- Khoảng cách còn lại so với bản GitHub trên test (0,087) chưa giải thích được. Không chỉnh tiếp, vì test đã bị xem quá nhiều lần.
+- **Nguyên nhân** (`lanl_rarity_diag.py`): lịch sử bị đầu độc. Với cặp (tài khoản red team, máy tấn công), số đếm trung vị ngay trước ngày tấn công là 0 ở validation nhưng 2,17 ở test. Kẻ tấn công quay lại đúng cặp cũ, nên chỉ còn 38% số cặp được coi là "hiếm" theo ngưỡng tuyệt đối (số đếm < 1). Cách đo của bản GitHub thì giữ được: độ hiếm tương đối với tổng hoạt động của user, cộng độ hiếm của đường đi trong toàn mạng, cho ROC 0,952 trên test.
+- **Bản 2** (`lanl_userday_v2.py`): độ hiếm tương đối, độ hiếm đường đi, fan-in máy nguồn mới, và cách ly theo ngày khi đang chấm (user-ngày có điểm ≥ 0,99 không được học vào lịch sử). Đây là sửa sau khi chẩn đoán test. Chọn biến thể có cách ly trên validation:
+
+  | | Bản 1 | **Bản 2** | Bản GitHub |
+  |---|---|---|---|
+  | Validation, PR-AUC | 0,178 | **0,231** | 0,170 |
+  | Test (đã xem), PR-AUC (lift) | 0,0055 | **0,043 (140 lần)** | 0,087 |
+  | Tài khoản bắt ở ngưỡng, test | 3/26 | **14/26** (108 alert/ngày) | 13/26 (115/ngày) |
+
+  Bản 2 hơn bản 1 trên cả hai tập (bootstrap CI > 0).
+
+### 11.8 Điểm rủi ro theo thực thể → incident
+
+Học từ bản GitHub; code viết lại (`risk_incidents.py`).
+- Mỗi phát hiện (ML của bản 2, hoặc 4 rule theo user-ngày) cộng điểm vào user. Điểm giảm dần theo ngày. Rule nào "ồn" trong giai đoạn train thì bị giảm trọng số.
+- Mỗi ngày đưa ra 25 user có rủi ro cao nhất cộng 5 máy bàn đạp.
+- Tham số chọn trên validation: decay 0,5, ML từ 0,99, không dùng rule. Trên LANL, rule một mình bắt 0/97.
+
+| Cách (test, đã xem) | Tài khoản bắt | Incident/ngày | Bản GitHub |
+|---|---|---|---|
+| Rủi ro theo ML | 4/26 | 25 | 4/26 |
+| Rủi ro + 5 máy bàn đạp | **12/26** | 30 | 13/26 (25/ngày) |
+| + theo dõi máy 7 ngày (thiết kế sau test) | **19/26** | 45,7 (khoảng 100 tài khoản phải xem) | 26/26 (khoảng 39/ngày) |
+
+Web có thêm tab **Incidents**, hiển thị user rủi ro cao và máy bàn đạp của ngày gần nhất đã kết thúc trong phát lại.
 - Giấy phép CERT cấm phân phối dữ liệu và dữ liệu dẫn xuất, nên repo chỉ chứa chỉ số tổng hợp.
 
 ### 11.6 Bảo mật web và chỉ số vận hành SOC

@@ -426,17 +426,24 @@ def trace(alert: str):
 
 
 SOC_TIMES = ROOT / "ml" / "reports" / "soc_times.json"
-PIVOTS = ROOT / "ml" / "reports" / "pivot_hosts.json"
+INCIDENTS = ROOT / "ml" / "reports" / "incidents.json"
 
 
-@app.get("/api/pivots")
-def pivots(asof: int | None = Query(default=None, ge=0)):
-    """Hàng đợi máy bàn đạp (ml/src/lanl_pivot.py). Điểm tính theo cả ngày nên chỉ hiện khi ngày đó đã kết thúc."""
-    if not PIVOTS.exists():
-        return {"available": False, "items": []}
-    d = json.loads(PIVOTS.read_text(encoding="utf-8"))
-    items = [x for x in d["items"] if asof is None or (x["day"] + 1) * 86400 <= asof]
-    return {"available": True, "k_per_day": d["k_per_day"], "items": items[::-1][:50], "total": len(items)}
+@app.get("/api/incidents")
+def incidents(asof: int | None = Query(default=None, ge=0)):
+    """Incident theo ngày (ml/src/risk_incidents.py): user rủi ro cao nhất + máy bàn đạp.
+    Điểm tính theo cả ngày nên chỉ hiện incident của những ngày đã kết thúc."""
+    if not INCIDENTS.exists():
+        return {"available": False, "day": None, "users": [], "hosts": []}
+    d = json.loads(INCIDENTS.read_text(encoding="utf-8"))
+    done = [x for x in d["items"] if asof is None or (x["day"] + 1) * 86400 <= asof]
+    if not done:
+        return {"available": True, "day": None, "users": [], "hosts": [], "params": d["params"]}
+    day = max(x["day"] for x in done)
+    users = sorted([x for x in done if x["day"] == day and x["kind"] == "user"], key=lambda x: x["rank"])
+    hosts = sorted([x for x in done if x["day"] == day and x["kind"] == "host"], key=lambda x: (x["watch"], -x["host_score"]))
+    return {"available": True, "day": day, "users": users, "hosts": hosts, "params": d["params"],
+            "user_budget": d["user_budget"], "host_budget": d["host_budget"], "watch_days": d["watch_days"]}
 
 
 @app.get("/api/metrics")
