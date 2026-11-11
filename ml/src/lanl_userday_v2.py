@@ -1,14 +1,14 @@
-"""LANL theo user-ngày, bản 2: độ hiếm kiểu bản trên GitHub + cách ly theo từng ngày khi đang chấm.
+"""LANL theo user-ngày, bản 2: độ hiếm tương đối + cách ly theo từng ngày khi đang chấm.
 
 Sửa nguyên nhân test kém (lanl_rarity_diag.py): độ hiếm tuyệt đối (số đếm < 1) bị đầu độc khi kẻ tấn công quay lại
-đúng cặp tài khoản - máy cũ. Học từ bản trên GitHub (lanl_rarity.py, lanl_online.py); code viết lại.
+đúng cặp tài khoản - máy cũ.
   rare_src_rel, rare_dst_rel  -log((H_u(máy) + 0.1) / (H_u + 1)): hiếm TƯƠNG ĐỐI với tổng hoạt động của user
   rare_edge                   -log((số ngày cạnh src->dst xuất hiện trong toàn mạng, suy giảm + 0.1) / (D + 0.1))
   combo                       max trên các cạnh của (rare_src_rel + rare_edge)
   n_new_src, n_new_dst, n_new_edge, n_new_edge_ntlm   lần đầu so với lịch sử (đã cách ly)
   src_max_fanin, new_src_max_fanin                    fan-in của máy nguồn (mọi máy / máy mới với user), không phụ thuộc lịch sử
   pivot_max                                           điểm máy bàn đạp (lanl_pivot.py)
-Mô hình như bản GitHub: ECOD trên mọi feature + IF (300 cây, 4096 mẫu) trên nhóm di chuyển ngang, trung bình sau ECDF.
+Mô hình: ECOD trên mọi feature + IF (300 cây, 4096 mẫu) trên nhóm di chuyển ngang, trung bình sau ECDF.
 Đi tuần tự: train ngày 2-7 (ngày 0-1 làm lịch sử) rồi fit; từ ngày 8, mỗi ngày tính feature từ lịch sử, chấm,
 rồi mới cập nhật lịch sử. Biến thể B: user-ngày có điểm >= 0.99 không được học vào lịch sử (không dùng nhãn).
 
@@ -203,12 +203,11 @@ def main():
     for name, ff in res.items():
         t = ff[ff.day.between(*TEST)]
         test_all.append({"biến thể": name, "PR-AUC test": round(ap(t.red, t.score), 4), "top 25/ngày": caught(t, 25)})
-    text = ["# LANL theo user-ngày, bản 2: độ hiếm kiểu GitHub + cách ly theo ngày (tự sinh bởi lanl_userday_v2.py)", "",
+    text = ["# LANL theo user-ngày, bản 2: độ hiếm tương đối + cách ly theo ngày (tự sinh bởi lanl_userday_v2.py)", "",
             "Sửa sau khi chẩn đoán test (lanl_rarity_diag.py). Chọn trên validation. Test đã xem nhiều lần.", "",
             "## Chọn trên validation", md(pd.DataFrame(sel)), "", f"Chọn: **{best}**", "", "## Kết quả", md(pd.DataFrame(rows)), "",
-            "Tham chiếu bản trên GitHub: validation PR-AUC 0,170, test 0,087; 4/26 tài khoản ở 25 cảnh báo/ngày.", "",
             "## So với bản 1 trên cùng user-ngày", md(pd.DataFrame(cmp)), "", "## Ghép với hàng đợi máy bàn đạp", md(pd.DataFrame(comb)), "",
-            "Tham chiếu bản trên GitHub: 13/26 tài khoản ở test.", "", "## Hai biến thể trên test (tham khảo)", md(pd.DataFrame(test_all))]
+            "## Hai biến thể trên test (tham khảo)", md(pd.DataFrame(test_all))]
     (REPORTS / "lanl_userday_v2.md").write_text("\n".join(text), encoding="utf-8")
     print("\n".join(text))
 

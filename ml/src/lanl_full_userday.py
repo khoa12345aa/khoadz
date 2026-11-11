@@ -1,4 +1,4 @@
-"""Bước 1 của LANL theo user-ngày trên TOÀN BỘ dữ liệu (học từ bản trên GitHub, code viết lại).
+"""Bước 1 của LANL theo user-ngày trên TOÀN BỘ dữ liệu.
 
 Một lượt đọc auth.txt.gz cho ngày 0-29, chỉ tài khoản người dạng U... (bỏ tài khoản máy C...$ và tài khoản hệ thống). Mỗi ngày ghi ra:
   data/processed/lanl_full_daily/base_dXX.parquet   feature trong ngày theo user

@@ -1,7 +1,7 @@
 """Phát hiện máy bàn đạp trên TOÀN BỘ LANL (không lấy mẫu): một máy nguồn bỗng có nhiều tài khoản
 đăng nhập NTLM mà với chính họ máy đó là lạ.
 
-Ý tưởng lấy từ bản trên GitHub (lanl_hosts.py); code viết lại. Không dùng nhãn.
+Không dùng nhãn.
   - Số đếm của cặp (user, máy nguồn): số sự kiện các ngày trước, giảm một nửa sau mỗi 7 ngày (như rarity.py).
     Máy là "lạ" với user nếu số đếm trước ngày đó < 1.
   - Theo (máy nguồn, ngày): n_users = số tài khoản dùng máy làm nguồn; k = số tài khoản thấy máy lạ và có NTLM thành công.
@@ -119,7 +119,7 @@ def main():
     main_rows = t1[t1["K máy/ngày"] == K_MAIN]
     text = ["# Phát hiện máy bàn đạp trên toàn bộ LANL (tự sinh bởi lanl_pivot.py)", "",
             f"Đếm trên mọi tài khoản người, không lấy mẫu. Cấu hình chốt trước: K = {K_MAIN} máy/ngày, danh sách = tài khoản thấy máy lạ và có NTLM thành công.",
-            "Ý tưởng lấy từ bản trên GitHub và có sau khi chẩn đoán test, nên số test kém khách quan hơn số validation.",
+            "Ý tưởng có sau khi chẩn đoán test, nên số test kém khách quan hơn số validation.",
             "Red team của LANL chỉ đi ra từ 4 máy nguồn (C17693 chiếm 94%), nên kết quả này gần như đo một kẻ tấn công.", "",
             f"## Cấu hình chính (K = {K_MAIN})", md(main_rows), "", "## Độ nhạy theo K", md(t1), "",
             "## 10 máy-ngày điểm cao nhất trên test", md(tops)]

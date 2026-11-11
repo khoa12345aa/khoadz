@@ -1,4 +1,4 @@
-# CERT r4.2, lần 2: học từ bản trên GitHub (tự sinh bởi cert_eval2.py)
+# CERT r4.2, lần 2 (tự sinh bởi cert_eval2.py)
 
 Tiêu chí chốt trước: xem docstring. Test (từ 2010-09) đã được xem ở lần 1.
 

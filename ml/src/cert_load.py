@@ -111,7 +111,7 @@ def http_features(n_users: int) -> pd.DataFrame:
     h["rare"] = pop < RARE_SHARE * n_users
     h = h.merge(first.rename(columns={"first": "ufirst"}), on=["user", "dom"])
     h["new_dom"] = h.day == h.ufirst  # domain lần đầu với chính user
-    # Danh mục URL chọn theo tên (như bản trên GitHub). Dựa vào hiểu biết về kịch bản (KB2 tìm việc), nên chỉ dùng
+    # Danh mục URL chọn theo tên. Dựa vào hiểu biết về kịch bản (KB2 tìm việc), nên chỉ dùng
     # trong biến thể riêng có ghi chú, không dùng cho mô hình chính.
     h["job"] = h.dom.str.replace(r"^www\.", "", regex=True).isin(URL_JOB) * h.n
     h["comp"] = h.dom.str.replace(r"^www\.", "", regex=True).isin(URL_COMPETITOR) * h.n

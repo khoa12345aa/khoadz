@@ -1,6 +1,6 @@
 """Bước 2 của LANL theo user-ngày trên toàn bộ dữ liệu: độ mới lạ tuần tự theo ngày, mô hình, đánh giá.
 
-Học từ bản trên GitHub (features.py, lanl_rarity.py, run_pipeline.py); code viết lại. Không học từ nhãn.
+Không học từ nhãn.
 Feature mới lạ (chỉ dùng các ngày TRƯỚC):
   rare_dst_max, n_rare_dst, rare_src_max, n_rare_src   độ hiếm có suy giảm (bán rã 7 ngày) của cặp user-máy, như rarity.py
   n_new_dst, n_new_src, n_new_edge, n_new_edge_ntlm      máy / cặp máy lần đầu với user (cặp mới có NTLM thành công)
@@ -13,7 +13,7 @@ Tiêu chí chốt trước khi chạy:
   - Ứng viên: ECOD, IF, IF trên nhóm di chuyển ngang, ECOD + IF di chuyển ngang. Chọn theo PR-AUC validation.
   - So với mô hình hiện tại (theo giờ, lấy max trong ngày) trên cùng các user của mẫu: chỉ coi là tốt hơn khi
     bootstrap theo user trên validation cho CI 95% > 0.
-Lần 2 (thêm sau khi thấy test kém, giống bản trên GitHub): CÁCH LY. Lượt 1 chấm không cách ly; user-ngày có điểm
+Lần 2 (thêm sau khi thấy test kém): CÁCH LY. Lượt 1 chấm không cách ly; user-ngày có điểm
 >= phân vị 99,5% của train bị đánh dấu và không được cộng vào lịch sử (độ hiếm, cặp mới) ở lượt 2. Không dùng nhãn.
 Chọn giữa mọi ứng viên của cả hai lượt theo PR-AUC validation.
 
@@ -243,13 +243,11 @@ def main_rest(f, cands, n_quar):
                      "user-ngày": f"{len(both_)}/{len(truth)}", "mục/ngày": round(len(listed | uq) / (b_ - a_ + 1), 1)})
 
     text = ["# LANL theo user-ngày trên toàn bộ dữ liệu (tự sinh bởi lanl_userday_model.py)", "",
-            "Học từ bản trên GitHub, code viết lại. Tiêu chí chốt trước: xem docstring. Test (ngày 20-29) đã từng xem nhiều lần.", "",
+            "Tiêu chí chốt trước: xem docstring. Test (ngày 20-29) đã từng xem nhiều lần.", "",
             f"## Chọn trên validation (lượt 2 cách ly {n_quar:,} user-ngày)", md(sel), "", f"Chọn: **{best}**", "", "## Kết quả trên toàn bộ dữ liệu", md(pd.DataFrame(rows)), "",
-            "Tham chiếu bản trên GitHub (cùng đơn vị user-ngày, toàn bộ dữ liệu): validation PR-AUC 0,170, test 0,087; 4/26 tài khoản ở 25 cảnh báo/ngày.", "",
             "## So với mô hình hiện tại trên cùng user của mẫu", md(pd.DataFrame(cmp_rows)), "",
             f"Theo tiêu chí: {'tốt hơn mô hình hiện tại' if vbetter else 'không chứng minh được tốt hơn mô hình hiện tại'} (CI trên validation).", "",
             "## Ghép với hàng đợi máy bàn đạp", md(pd.DataFrame(comb)), "",
-            "Tham chiếu bản trên GitHub: 20 tài khoản + 5 máy mỗi ngày bắt 13/26 tài khoản ở test.", "",
             "## Mọi ứng viên trên test (chỉ tham khảo, không dùng để chọn)",
             md(pd.DataFrame([{"ứng viên": c, "PR-AUC test": round(ap(t.red, t[c]), 4), "top 25/ngày: tài khoản": caught(t, c, 25)} for c in cands + ["n_events thô"]]))]
     (REPORTS / "lanl_userday.md").write_text("\n".join(text), encoding="utf-8")

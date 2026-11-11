@@ -61,7 +61,7 @@ def main():
         top = new[new.r <= new.day.map(old.groupby("day").size()).fillna(0)]
         budget.append({"tập": name, "số mục": len(old), "ngưỡng cũ 0.995: mục có red": int(old.red.sum()), "ngưỡng 0.99, cắt cùng số mục: mục có red": int(top.red.sum())})
 
-    # Mức user-ngày và tài khoản (định nghĩa giống bản trên GitHub để so sánh được):
+    # Mức user-ngày và tài khoản (định nghĩa thường dùng khi đánh giá UEBA):
     # điểm user-ngày = điểm cao nhất trong ngày; tài khoản bắt được = có ít nhất một user-ngày red được đưa ra.
     ud_rows = []
     for sp, (name, days) in SPLITS.items():

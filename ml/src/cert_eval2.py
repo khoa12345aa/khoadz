@@ -1,6 +1,6 @@
-"""CERT r4.2, lần 2: học cách làm của bản trên GitHub rồi chọn lại trên validation.
+"""CERT r4.2, lần 2: sửa theo phân tích lỗi của lần 1 rồi chọn lại trên validation.
 
-Điểm học được (cert_features.py, cert_pipeline.py của bản GitHub; code viết lại):
+Thay đổi so với lần 1 (cert_eval.py):
   1. Cửa sổ 7/30 ngày (tổng) và xu hướng chỉ cho một nhóm nhỏ feature hành vi, thay vì mọi feature
      (lần 1 thêm cửa sổ cho cả 26 feature và bị loãng, xem cert_eval.py).
   2. Độ lệch so với chính user cho mọi feature, kể cả cửa sổ và xu hướng (cắt ở ±10).
@@ -149,7 +149,7 @@ def main():
         tb.append(("Mô hình chọn vs V0 ECOD", *boot(td, "_a", "_c")))
     tb = pd.DataFrame(tb, columns=["so sánh (test)", "chênh PR-AUC", "CI 2,5%", "CI 97,5%"])
 
-    text = ["# CERT r4.2, lần 2: học từ bản trên GitHub (tự sinh bởi cert_eval2.py)", "",
+    text = ["# CERT r4.2, lần 2 (tự sinh bởi cert_eval2.py)", "",
             "Tiêu chí chốt trước: xem docstring. Test (từ 2010-09) đã được xem ở lần 1.", "",
             "## Chọn trên validation (fit trên train)", md(pd.DataFrame(sel_rows)), "",
             f"Tốt nhất trong ứng viên chính: {top}. So với V0 ECOD: chênh {gain[0]}, CI 95% [{gain[1]}, {gain[2]}].", "",

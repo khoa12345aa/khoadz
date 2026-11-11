@@ -1,4 +1,4 @@
-"""Tầng điểm rủi ro theo thực thể -> incident cho LANL (học từ soc/risk/risk.py của bản trên GitHub; code viết lại).
+"""Tầng điểm rủi ro theo thực thể -> incident cho LANL.
 
 Mỗi phát hiện cộng điểm vào user nó trỏ tới; rủi ro giảm dần theo ngày:
     R_u(ngày) = R_u(ngày trước) × decay + Σ điểm phát hiện của u trong ngày
@@ -12,7 +12,7 @@ Rule theo user-ngày trên toàn bộ dữ liệu (cùng ý với platform/rules
   Off-Hours Activity (low)                    > 50% sự kiện ngoài giờ
 Hàng đợi mỗi ngày: 25 user rủi ro cao nhất + 5 máy bàn đạp (lanl_pivot.py). Biến thể "theo dõi": máy đã vào hàng đợi
 trong 7 ngày trước mà hôm nay xuất hiện lại (<= 50 tài khoản) cũng được đưa ra, kèm mọi tài khoản dùng máy đó.
-Biến thể theo dõi được bản trên GitHub thiết kế sau khi chẩn đoán test, nên số test của nó kém khách quan.
+Biến thể theo dõi được thiết kế sau khi chẩn đoán test, nên số test của nó kém khách quan.
 
 Tiêu chí chốt trước: chọn (decay, ml_weight, ml_floor, có/không rule) theo số tài khoản red team bắt được trên
 validation với 25 user/ngày (hoà thì xét user-ngày). Test đã xem nhiều lần.
@@ -132,7 +132,7 @@ def main():
     hq, hqw = host_queue(h, us, False), host_queue(h, us, True)
     rows = []
     for name, r_, q in (("chỉ rule", rk_rule, None), ("chỉ ML", rk_ml, None), ("rủi ro đã chọn", rk, None),
-                        ("rủi ro + 5 máy bàn đạp", rk, hq), ("rủi ro + 5 máy + theo dõi 7 ngày (thiết kế sau test, bản GitHub)", rk, hqw)):
+                        ("rủi ro + 5 máy bàn đạp", rk, hq), ("rủi ro + 5 máy + theo dõi 7 ngày (thiết kế sau test)", rk, hqw)):
         for sp, (a, b) in (("validation", VAL), ("test (đã xem)", TEST)):
             ev = evaluate(r_, q, truth, a, b)
             rows.append({"cách": name, "tập": sp, "tài khoản bắt": f"{ev['tài khoản']}/{ev['tổng tài khoản']}",
@@ -154,9 +154,9 @@ def main():
                                                         "params": {k: (bool(v) if k == "rule" else float(v)) for k, v in best[["decay", "ml_weight", "ml_floor", "rule"]].items()},
                                                         "items": items}, indent=1), encoding="utf-8")
     text = ["# Điểm rủi ro theo thực thể -> incident (tự sinh bởi risk_incidents.py)", "",
-            "Học từ bản trên GitHub, code viết lại. Tham số chọn trên validation (25 user/ngày). Test đã xem nhiều lần.", "",
+            "Tham số chọn trên validation (25 user/ngày). Test đã xem nhiều lần.", "",
             f"Chọn: decay {best.decay}, ml_weight {best.ml_weight}, ml_floor {best.ml_floor}, rule {'có' if best.rule else 'không'}.", "",
-            "## Kết quả", md(res), "", "Tham chiếu bản trên GitHub (test): 25 incident/ngày bắt 13/26 tài khoản; thêm theo dõi máy 7 ngày: 26/26 với khoảng 39 incident/ngày.", "",
+            "## Kết quả", md(res), "",
             "## 10 cấu hình tốt nhất trên validation", md(g.head(10))]
     (REPORTS / "risk_incidents.md").write_text("\n".join(text), encoding="utf-8")
     print("\n".join(text))

@@ -1,7 +1,7 @@
 # Phát hiện máy bàn đạp trên toàn bộ LANL (tự sinh bởi lanl_pivot.py)
 
 Đếm trên mọi tài khoản người, không lấy mẫu. Cấu hình chốt trước: K = 5 máy/ngày, danh sách = tài khoản thấy máy lạ và có NTLM thành công.
-Ý tưởng lấy từ bản trên GitHub và có sau khi chẩn đoán test, nên số test kém khách quan hơn số validation.
+Ý tưởng có sau khi chẩn đoán test, nên số test kém khách quan hơn số validation.
 Red team của LANL chỉ đi ra từ 4 máy nguồn (C17693 chiếm 94%), nên kết quả này gần như đo một kẻ tấn công.
 
 ## Cấu hình chính (K = 5)

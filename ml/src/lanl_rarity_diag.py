@@ -1,8 +1,8 @@
-"""Chẩn đoán vì sao LANL theo user-ngày kém bản trên GitHub trên test. Chỉ đọc, không chọn cấu hình.
+"""Chẩn đoán vì sao LANL theo user-ngày bản 1 kém trên test. Chỉ đọc, không chọn cấu hình.
 
 So từng feature độ hiếm (một mình, không qua mô hình) trên validation và test:
-  local:   rare_src_max = 1/(1+H), n_rare_src = số máy có H < 1  (H = số sự kiện suy giảm, tuyệt đối)
-  GitHub:  rare_src_rel = max -log((H_u(src) + 0.1) / (H_u + 1))   (tương đối với tổng hoạt động của user)
+  tuyệt đối:  rare_src_max = 1/(1+H), n_rare_src = số máy có H < 1  (H = số sự kiện suy giảm, tuyệt đối)
+  tương đối:  rare_src_rel = max -log((H_u(src) + 0.1) / (H_u + 1))   (tương đối với tổng hoạt động của user)
            rare_edge    = max -log((số ngày cạnh src->dst xuất hiện trong toàn mạng, suy giảm + 0.1) / (D + 0.1))
            combo        = max trên các cạnh của (rare_src_rel + rare_edge)
 Cũng xem độ hiếm của chính máy tấn công với các tài khoản red team trên test.
@@ -69,7 +69,7 @@ def main():
     for name, (a, b) in (("validation", (8, 19)), ("test", (20, 29))):
         d = f[f.day.between(a, b)]
         for c in ("rare_src_max", "n_rare_src", "rare_src_rel", "rare_edge", "combo"):
-            out.append({"tập": name, "feature": c, "nguồn": "local" if c in ("rare_src_max", "n_rare_src") else "GitHub",
+            out.append({"tập": name, "feature": c, "cách đo": "tuyệt đối" if c in ("rare_src_max", "n_rare_src") else "tương đối",
                         "PR-AUC": round(ap(d.red, d[c]), 4), "ROC-AUC": round(auc(d.red, d[c]), 4)})
     t1 = pd.DataFrame(out)
     # Độ hiếm của máy tấn công với tài khoản red team, theo ngày

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Chạy toàn bộ pipeline ML trên LANL. Chạy từ thư mục ml/:
 #   bash run_lanl.sh                # dữ liệu thật trong data/raw/
-#   SYNTH=1 bash run_lanl.sh        # chạy thử bằng dữ liệu giả
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,14 +11,8 @@ MACHINE_SAMPLE=${MACHINE_SAMPLE:-0.002}
 TRAIN_END=${TRAIN_END:-}
 VAL_END=${VAL_END:-}
 
-if [[ "${SYNTH:-0}" == "1" ]]; then
-  python src/make_synthetic_lanl.py
-  AUTH=data/raw/synthetic/auth.txt.gz; RED=data/raw/synthetic/redteam.txt.gz
-  END_DAY=14; USER_SAMPLE=1; MACHINE_SAMPLE=1; TRAIN_END=${TRAIN_END:-7}; VAL_END=${VAL_END:-10}
-else
-  AUTH=data/raw/auth.txt.gz; RED=data/raw/redteam.txt.gz
-  python src/lanl_explore_redteam.py
-fi
+AUTH=data/raw/auth.txt.gz; RED=data/raw/redteam.txt.gz
+python src/lanl_explore_redteam.py
 
 python src/lanl_load_auth.py --auth "$AUTH" --redteam "$RED" --start-day "$START_DAY" \
   --end-day "$END_DAY" --user-sample "$USER_SAMPLE" --machine-sample "$MACHINE_SAMPLE"

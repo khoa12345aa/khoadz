@@ -16,7 +16,9 @@
 - Không commit dữ liệu thô, model, `.env` (đã có trong `.gitignore`).
 
 ## Chạy nhanh
-```bash
-cp .env.example .env
-docker compose up -d      # dựng Elastic/Kibana chạy thử cục bộ
+Elasticsearch/Kibana chạy trên máy Ubuntu riêng (xem `platform/wazuh_elastic/setup_es.sh`).
+```powershell
+copy .env.example .env                                   # điền ELASTIC_PASSWORD, LLM_API_KEY
+powershell -ExecutionPolicy Bypass -File .\platform\demo.ps1   # kiểm thử rồi mở http://127.0.0.1:8000
 ```
+Báo cáo hiện trạng: `report/bao_cao_hien_trang.md`. Mô hình đóng băng: `ml/FROZEN.md`.

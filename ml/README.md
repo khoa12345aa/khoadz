@@ -6,13 +6,6 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 ```
 
-## 0. Chạy thử ngay (chưa cần tải LANL)
-```bash
-SYNTH=1 bash run_lanl.sh
-```
-Sinh dữ liệu giả đúng định dạng LANL vào `data/raw/synthetic/` rồi chạy hết pipeline.
-Chỉ để kiểm tra code — **không dùng số liệu này trong báo cáo** (dữ liệu giả rất dễ, metric ~1.0).
-
 ## 1. Dữ liệu thật
 Tải từ https://csr.lanl.gov/data/auth/ (cần đăng ký): `auth.txt.gz` (~7GB nén, ~1 tỷ dòng, 58 ngày)
 và `redteam.txt.gz` (749 sự kiện) → đặt vào `data/raw/`. Không commit (đã có trong `.gitignore`).
