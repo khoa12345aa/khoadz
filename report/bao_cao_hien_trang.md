@@ -1,6 +1,6 @@
 # Báo cáo hiện trạng dự án SOC/UEBA
 
-Cập nhật: 11/11/2026, 20:30 · Nhánh `feat/ml-pipeline` (chỉ trên máy local) · Mô hình đóng băng ở commit `bed7bf5`
+Cập nhật: 11/11/2026, 20:45 · Repo chỉ trên máy local (nhánh `feat/ml-pipeline`, không có remote) · Mô hình đóng băng ở commit `bed7bf5` (19:33:40)
 
 ## Tóm tắt
 
@@ -188,11 +188,11 @@ Dữ liệu CERT chỉ nằm trên máy local, ngoài repo. Repo chỉ chứa ch
 
 ## 8. Đang làm: test sạch
 
-Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`bed7bf5`) trước khi có dữ liệu test.
+Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`bed7bf5`, lúc 19:33:40) trước khi tải bất kỳ dữ liệu test sạch nào.
 
 | Test sạch | Dữ liệu | Trạng thái |
 |---|---|---|
-| CERT r5.2 | 2.000 nhân viên, 4 kịch bản (kịch bản 4 là kịch bản mới) | Đang tải: 5,5/11,1 GB, sau đó khoảng 2 giờ giải nén |
+| CERT r5.2 | 2.000 nhân viên, 4 kịch bản (kịch bản 4 là kịch bản mới) | Đang tải: 6,2/11,1 GB, sau đó khoảng 2 giờ giải nén |
 | Log công cụ tấn công thật chèn vào LANL ngày 30–57 | 7 mẫu OTRF: PsExec, WMI, PowerShell Remoting, pass-the-hash, pass-the-ticket, PurpleSharp AD playbook | Đã tải mẫu (2 mẫu khác bị phần mềm diệt virus chặn nên bỏ); nền log ngày 0–57 đã đọc xong; đang viết bước chuyển đổi và chèn |
 
 Hai test chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể cả kịch bản bắt kém.
