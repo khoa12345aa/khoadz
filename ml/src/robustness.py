@@ -16,10 +16,12 @@ from sklearn.metrics import average_precision_score as ap, roc_auc_score as auc
 
 from common import MODELS, PROC, REPORTS, RARITY_FEATURES, load_df
 from features import build_features
+from pair_signal import new_ntlm_pairs
 from rarity import rarity_table
 from train import QUARANTINE_QUANTILE
 
 ALERT_SCORE = 0.995
+PAIR_SCORE = 0.99  # alert thêm khi có cặp máy mới dùng NTLM thành công (pair_eval.py)
 KS = (5, 10, 25)
 SCORES = {"Kết hợp (ECOD + IF)": "score_combined", "Isolation Forest": "score_if", "ECOD": "score_ecod", "Thống kê": "score_stat",
           "Chỉ n_events": "n_events", "Chỉ rule": "score_rule"}
@@ -156,10 +158,17 @@ def edge_rank(ev, win, red):
     return len(rows), rank
 
 
+def is_alert(score, pairs):
+    return score >= ALERT_SCORE or (score >= PAIR_SCORE and pairs > 0)
+
+
 def counterfactual(df, red):
-    thr_keep = ALERT_SCORE
+    """Bỏ các dòng red team trong giờ alert rồi chấm lại theo đúng quy tắc tạo alert hiện tại."""
+    sig = load_df("pair_signal")
+    sig = sig[sig.src == "main"].assign(user=lambda x: x.user.astype(str))
+    d = df.merge(sig.drop(columns="src"), on=["user", "win"], how="left").fillna({"new_ntlm_pairs": 0})
     out = []
-    tp = df[(df.split == "test") & (df.label > 0) & (df.anomaly_score >= thr_keep)]
+    tp = d[(d.split == "test") & (d.label > 0) & np.array([is_alert(s, p) for s, p in zip(d.anomaly_score, d.new_ntlm_pairs)])]
     rs = Rescorer(df)
     for r in tp.itertuples(index=False):
         user, win = str(r.user), int(r.win)
@@ -170,9 +179,12 @@ def counterfactual(df, red):
         w = (ev.time // 3600 == win).to_numpy()
         drop = np.array([bool(a) and (t, s, d) in keys for a, t, s, d in zip(w, ev.time, ev.src_comp.astype(str), ev.dst_comp.astype(str))])
         before, after = rs.score(ev, user, win), rs.score(ev[~drop], user, win)
+        pa = new_ntlm_pairs(ev[~drop])
+        pairs_after = int(pa.loc[(pa.user == user) & (pa.win == win), "new_ntlm_pairs"].sum())
         n, rank = edge_rank(ev, win, rr)
         out.append({"user": user, "ngày": int(r.day), "giờ": win % 24, "sự kiện": int(r.n_events), "dòng red": int(drop.sum()), "điểm lưu": round(float(r.anomaly_score), 4),
-                    "điểm tính lại": round(before, 4), "bỏ red": round(after, 4), "còn alert": bool(after >= ALERT_SCORE), "số cạnh": n, "hạng cạnh red": rank})
+                    "điểm tính lại": round(before, 4), "bỏ red": round(after, 4), "cặp NTLM mới trước/sau": f"{int(r.new_ntlm_pairs)}/{pairs_after}",
+                    "còn alert": bool(is_alert(after, pairs_after)), "số cạnh": n, "hạng cạnh red": rank})
     return pd.DataFrame(out)
 
 

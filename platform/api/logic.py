@@ -107,12 +107,17 @@ def alert_name(a: dict, rules: dict) -> str:
     return FEATURE_NAMES.get((a.get("features") or {}).get("top_feature"), "Anomalous Authentication Behavior")
 
 
+def count(n, word: str) -> str:
+    """Số kèm danh từ đúng số ít/số nhiều: 1 failure, 2 failures."""
+    return f"{number(n)} {word}" + ("" if int(n) == 1 else "s")
+
+
 def describe(a: dict, rules: dict) -> tuple[str, str]:
     """Tên và mô tả của alert, chỉ dùng số đo thật trong alert."""
     f = a.get("features") or {}
     title = alert_name(a, rules)
-    desc = (f"{title} · {number(f.get('n_fail') or 0)} failures / {number(f.get('n_events') or 0)} events"
-            f" · {number(f.get('distinct_dst') or 0)} destination hosts")
+    desc = (f"{title} · {count(f.get('n_fail') or 0, 'failure')} / {count(f.get('n_events') or 0, 'event')}"
+            f" · {count(f.get('distinct_dst') or 0, 'destination host')}")
     return title, desc
 
 
@@ -156,8 +161,8 @@ def feature_table(a: dict, baseline: dict | None) -> tuple[list[dict], str]:
     return rows, "user" if um else "peer"
 
 
-REASON_LABELS = {"new_dst": "new destination hosts", "new_src": "new source hosts", "distinct_dst": "destination hosts", "distinct_src": "source hosts",
-                 "n_fail": "failures", "n_events": "events", "peak_per_min": "events/min at peak",
+REASON_LABELS = {"new_dst": "new destination host", "new_src": "new source host", "distinct_dst": "destination host", "distinct_src": "source host",
+                 "n_fail": "failure", "n_events": "event", "peak_per_min": "event/min at peak",
                  "fail_ratio": "failure rate", "ntlm_ratio": "NTLM share", "offhours_ratio": "off-hours share"}
 RATIO_FEATURES = ("fail_ratio", "ntlm_ratio", "offhours_ratio")
 
@@ -178,6 +183,9 @@ def reason(a: dict, baseline: dict | None, limit: int = 2) -> str:
         usual = f"{_plain(base * 100)}%" if ratio else _plain(base)
         name = REASON_LABELS.get(r["name"], r["name"])
         who = "usually" if source == "user" else "peer group usually"
+        if not ratio:
+            name = name.replace("event/min", "events/min") if value != "1" else name
+            name = name if value == "1" or "/" in name else name + "s"
         parts.append(f"{name} {value}, {who} {usual}" if ratio else f"{value} {name}, {who} {usual}")
     return "; ".join(parts) if parts else "Several behaviors deviate slightly from the usual pattern"
 

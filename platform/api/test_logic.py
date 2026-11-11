@@ -77,6 +77,24 @@ class TestBaseline(unittest.TestCase):
         self.assertAlmostEqual(rows[0]["z"], round((math.log1p(99) - 1.0) / 0.5, 1))
 
 
+class TestPlural(unittest.TestCase):
+    B = {"features": ["n_fail", "peak_per_min"], "log1p_features": ["n_fail", "peak_per_min"], "min_windows": 10,
+         "user_windows": {"A": 20}, "user_mean": {"A": [0.0, 0.0]}, "user_std": {"A": [0.25, 0.25]},
+         "peer_mean": {"0": [0.0, 0.0]}, "peer_std": {"0": [0.25, 0.25]}}
+
+    def test_singular_and_plural_in_reason(self):
+        one = L.reason({"user": "A", "features": {"n_fail": 1, "peak_per_min": 1, "peer_group": 0}}, self.B)
+        many = L.reason({"user": "A", "features": {"n_fail": 7, "peak_per_min": 30, "peer_group": 0}}, self.B)
+        self.assertIn("1 failure,", one)
+        self.assertIn("1 event/min at peak", one)
+        self.assertIn("7 failures,", many)
+        self.assertIn("30 events/min at peak", many)
+
+    def test_singular_in_description(self):
+        _, d = L.describe({"features": {"n_fail": 1, "n_events": 1, "distinct_dst": 2}}, {})
+        self.assertIn("1 failure / 1 event · 2 destination hosts", d)
+
+
 class TestAlertName(unittest.TestCase):
     RULES = {"r1": {"title": "Nhiều lần thất bại"}}
 
