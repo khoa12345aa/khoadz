@@ -9,7 +9,10 @@ const STATUS = { new: 'New', in_progress: 'In progress', approved: 'Confirmed su
 const PRIORITY = { high: 'Priority', medium: 'Watchlist', low: 'Low signal' };
 const PRIORITY_CLS = { high: 'badge-critical', medium: 'badge-medium', low: 'badge-low' };
 
-let health = { agent_ready: false, alert_days: [0, 0], analyst: 'analyst' };
+let health = { agent_ready: false, alert_days: [0, 0], analyst: '', role: 'viewer' };
+let me = null; // phiên đăng nhập: { user, role, csrf }
+const ROLE_RANK = { viewer: 0, analyst: 1, admin: 2 };
+const can = role => !!me && ROLE_RANK[me.role] >= ROLE_RANK[role];
 let routeToken = 0;
 const clock = { t: 0, start: 0, end: 0, playing: false, timer: null };
 const CLOCK_KEY = 'soc-ueba-replay';
@@ -17,6 +20,7 @@ const PLAY_MS = 1500;
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const enc = encodeURIComponent;
+const byId = i => document.getElementById(i);
 const num = n => Number(n ?? 0).toLocaleString('en-US');
 const dec = (v, d) => Number(v ?? 0).toFixed(d);
 const compact = n => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n));
@@ -29,12 +33,13 @@ const fv = v => typeof v === 'number' ? (Number.isInteger(v) ? num(v) : v.toLoca
 const realTime = iso => { const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleString('en-US'); };
 
 async function api(path, opts) {
-  const r = await fetch('/api/' + path, opts);
+  const r = await fetch('/api/' + path, { credentials: 'same-origin', ...opts });
   const body = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== 'login' && path !== 'session') { me = null; drawMe(); renderLogin('Your session has expired. Please sign in again.'); throw new Error('Login required'); }
   if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : `API error (${r.status})`);
   return body;
 }
-const postJson = (path, data) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+const postJson = (path, data) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': me ? me.csrf : '' }, body: JSON.stringify(data) });
 function params(obj) {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(obj)) {
@@ -52,7 +57,7 @@ function toast(msg, err) {
   setTimeout(() => t.remove(), err ? 6000 : 3000);
 }
 const on = (sel, ev, fn) => view.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
-const showError = e => { view.innerHTML = `<div class="panel state err">${esc(e.message)}<br><button class="btn" style="margin-top:12px" onclick="route()">Retry</button></div>`; };
+const showError = e => { view.innerHTML = `<div class="panel state err">${esc(e.message)}<br><button class="btn" style="margin-top:12px" id="retry">Retry</button></div>`; on('#retry', 'click', route); };
 const loading = () => { view.innerHTML = '<div class="panel state">Loading data…</div>'; };
 function showTip(ev, html) {
   tip.innerHTML = html; tip.hidden = false;
@@ -90,10 +95,29 @@ function trendHtml(rows) {
     <div class="xaxis"><span>48 h ago</span><span>peak ${max} alerts/h</span><span>now</span></div>
     <div class="scale" style="gap:12px"><span><i style="display:inline-block;background:#f0524f"></i> Critical</span><span><i style="display:inline-block;background:#3f5f8a"></i> Other</span></div>`;
 }
+function pivotHtml(pv) {
+  const head = `<div class="panel-h"><h2>Pivot hosts</h2><span class="sub">Source hosts where many accounts logged on with NTLM although the host is unusual for each of them. Scored per day, shown after the day ends.</span></div>`;
+  if (!pv || !pv.available) return `<section class="panel" style="flex:2 1 560px">${head}<div class="state">Run ml/src/lanl_pivot.py to build this queue.</div></section>`;
+  const rows = pv.items.map(x => `<div class="box" style="margin:8px 14px">
+      <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b class="mono">${esc(x.host)}</b><span class="sub">D${x.day} · ${num(x.rare_ntlm_users)} of ${num(x.n_users)} accounts find this host unusual and used NTLM · score ${dec(x.host_score, 4)}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${x.accounts.map(u => `<a class="mono" href="#/alerts?user=${enc(u)}">${esc(u)}</a>`).join('')}</div></div>`).join('');
+  return `<section class="panel" style="flex:2 1 560px">${head}${rows || '<div class="state">No pivot hosts yet. Days are scored when they end.</div>'}</section>`;
+}
+function metricsHtml(m) {
+  if (!m) return '';
+  const h = v => v === null || v === undefined ? '—' : `${dec(v, 1)} h`;
+  const t = m.mttd && m.mttd.test_priority_user_day;
+  const rows = [
+    ['MTTD', t ? h(t.median_hours) : '—', t ? `Median, first red team event → Priority item (test days, ${t.detected}/${t.total} user-days)` : 'Run ml/src/soc_times.py'],
+    ['MTTA', h(m.mtta.median_hours), `Median, alert → first analyst action (replay time, ${m.mtta.n} alerts)`],
+    ['MTTR', h(m.mttr.median_hours), `Median, alert → final decision (replay time, ${m.mttr.n} alerts)`],
+  ];
+  return `<section class="panel"><div class="panel-h"><h2>SOC response times</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:8px">${rows.map(r => `<div style="display:flex;gap:10px;align-items:baseline"><b class="mono" style="min-width:52px">${r[0]}</b><b class="mono" style="min-width:56px;color:var(--accent-2)">${r[1]}</b><span class="sub">${esc(r[2])}</span></div>`).join('')}</div></section>`;
+}
 async function renderDashboard(tok) {
-  const d = await api('overview?' + params({ asof: clock.t }));
+  const [d, m, pv] = await Promise.all([api('overview?' + params({ asof: clock.t })), api('metrics').catch(() => null), api('pivots?' + params({ asof: clock.t })).catch(() => null)]);
   if (tok !== routeToken) return;
-  const tabs = `<div class="tabs">${[`Priority (${num(d.high_groups)})`, `Watchlist (${num(d.watch_total)})`].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
+  const tabs = `<div class="tabs">${[`Priority (${num(d.high_groups)})`, `Watchlist (${num(d.watch_total)})`, `Pivot hosts (${num(pv ? pv.total : 0)})`].map((t, i) => `<button data-tab="${i}" class="${i === dash.tab ? 'on' : ''}" aria-pressed="${i === dash.tab}">${t}</button>`).join('')}</div>`;
   const maxU = Math.max(1, ...d.users.map(u => u.n));
   const maxT = Math.max(1, ...Object.values(d.tactics));
   const cards = [
@@ -102,7 +126,7 @@ async function renderDashboard(tok) {
     ['OPEN', num(d.open), '#e6ecf5', `Out of ${num(d.total)} alerts so far`],
     ['ANALYZED BY AGENT', num(d.analyzed), '#6fd3a5', 'Open an alert and click “Run Agent”'],
   ];
-  const queue = dash.tab === 0
+  const queue = dash.tab === 2 ? pivotHtml(pv) : dash.tab === 0
     ? `<section class="panel" style="flex:2 1 560px"><div class="panel-h"><h2>Priority</h2><span class="sub">Grouped by user and day, most severe and newest first</span><a class="ml" style="font-size:12px" href="#/alerts?priority=high&status=new">View all →</a></div>
         ${d.queue.map(a => queueRow(a, d.asof)).join('') || '<div class="state">No priority alerts so far. Press ▶ Play to continue, or check the Watchlist tab.</div>'}</section>`
     : `<section class="panel" style="flex:2 1 560px"><div class="panel-h"><h2>Watchlist</h2><span class="sub">${num(d.watch_total)} alerts without a new host pair using successful NTLM, showing up to 30</span><a class="ml" style="font-size:12px" href="#/alerts?status=new">View all →</a></div>
@@ -111,6 +135,7 @@ async function renderDashboard(tok) {
     ${tabs}
     <div class="row">${queue}
       <div class="col" style="flex:1 1 320px">
+        ${metricsHtml(m)}
         <section class="panel"><div class="panel-h"><h2>Alerts per hour</h2></div><div class="panel-b">${trendHtml(d.trend)}</div></section>
         <section class="panel"><div class="panel-h"><h2>Users with most open alerts</h2></div><div style="padding:4px 14px 10px">${d.users.map(u => `<div class="urow" style="grid-template-columns:minmax(0,1fr) 28px 70px"><a class="mono" href="#/alerts?user=${enc(u.name)}">${esc(u.name)}</a><span class="mono num">${u.n}</span><span class="meter"><span><i style="width:${u.n / maxU * 100}%;background:#ff9f43"></i></span></span></div>`).join('') || '<div class="state" style="padding:16px">None yet.</div>'}</div></section>
         <section class="panel"><div class="panel-h"><h2>Behaviors (MITRE)</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:9px">${Object.entries(d.tactics).map(([k, v]) => `<a class="tline" href="#/alerts?tactic=${enc(k)}"><span>${esc(k)}</span><i><u style="width:${v / maxT * 100}%"></u></i><b class="mono">${v}</b></a>`).join('') || '<span class="sub">None yet.</span>'}</div></section>
@@ -198,13 +223,13 @@ function agentHtml(d) {
     body = `<div class="box" style="flex-direction:row;align-items:center;gap:10px"><b style="color:#f7bd75">${esc(x.summary)}</b>${isNaN(conf) ? '' : `<span class="mono ml" style="font-size:12px;white-space:nowrap">confidence ${dec(conf, 2)}</span>`}</div>
       <p class="prose">${esc(x.explanation)}</p>${x.recommended_action ? `<div><span class="sub">Recommendation</span><p class="prose">${esc(x.recommended_action)}</p></div>` : ''}`;
   }
-  return `<section class="panel" style="border-color:#2c3d5c"><div class="panel-h"><h2>2. Agent analysis</h2><button class="btn primary ml" id="runAgent" ${health.agent_ready ? '' : 'disabled'}>${x ? 'Re-run' : 'Run Agent'}</button></div><div class="panel-b" style="display:flex;flex-direction:column;gap:12px">${body}${steps}</div></section>`;
+  return `<section class="panel" style="border-color:#2c3d5c"><div class="panel-h"><h2>2. Agent analysis</h2>${(x ? can('admin') : can('analyst')) ? `<button class="btn primary ml" id="runAgent" ${health.agent_ready ? '' : 'disabled'}>${x ? 'Re-run' : 'Run Agent'}</button>` : ''}</div><div class="panel-b" style="display:flex;flex-direction:column;gap:12px">${body}${steps}</div></section>`;
 }
 const AUDIT_NOTE = a => a.action === 'agent' ? `Agent analysis: ${a.note}` : `${STATUS[a.from] || a.from} → ${STATUS[a.to] || a.to}${a.note ? ` · "${a.note}"` : ''}`;
 function decisionHtml(d, a) {
   const decided = a.status === 'approved' || a.status === 'rejected';
   return `<section class="panel"><div class="panel-h"><h2>3. Analyst decision</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
-    ${decided ? `<div class="box" style="flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px"><b>${esc(STATUS[a.status])}</b><span>by <code>${esc(d.reviewed_by)}</code> at ${realTime(d.reviewed_at)}</span><button class="btn ml" id="undo">Undo</button></div>` : `
+    ${!can('analyst') ? `<div class="box"><b>${esc(STATUS[a.status] || a.status)}</b><span class="sub">Your role (${esc(me ? me.role : 'viewer')}) is read-only. An analyst records decisions.</span></div>` : decided ? `<div class="box" style="flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px"><b>${esc(STATUS[a.status])}</b><span>by <code>${esc(d.reviewed_by)}</code> at ${realTime(d.reviewed_at)}</span><button class="btn ml" id="undo">Undo</button></div>` : `
     <label style="display:flex;flex-direction:column;gap:6px"><span class="sub">Note (saved to the audit log)</span><textarea id="note" rows="3" maxlength="2000"></textarea></label>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="btn big primary" data-st="approved">Confirm suspicious</button><button class="btn big danger" data-st="rejected">False positive</button>${a.status === 'new' ? '<button class="btn big" data-st="in_progress">Take ownership</button>' : ''}<span class="sub">The system only records the decision. It takes no action on accounts or hosts.</span></div>`}
     <div class="tbl audit"><div class="tr head"><span>TIME</span><span>ACTOR</span><span>AUDIT LOG</span></div>
@@ -239,7 +264,7 @@ async function renderInvestigate(tok, id) {
         <section class="panel"><div class="panel-h"><h2>MITRE ATT&amp;CK</h2></div><div class="panel-b"><div class="box"><div><code style="color:var(--accent-2)">${esc(a.mitre.technique_id)}</code> <b>${esc(a.mitre.technique_name)}</b></div><span class="sub">${esc(a.mitre.tactic)}</span><span style="font-size:12px;color:var(--text-2)">Suggested from the rule and top feature: ${esc(f.top_feature)}</span></div></div></section>
         <section class="panel"><div class="panel-h"><h2>Matched rule</h2></div><div class="panel-b" style="display:flex;flex-direction:column;gap:8px">${d.rule ? `<span><span class="rchip">${esc(d.rule.id)}</span></span><span class="prose">${esc(d.rule.description)}</span><span class="sub">Possible false positives: ${esc(d.rule.falsepositives.join('; '))}</span>` : '<span class="sub">Detected by the model only. No rule matched.</span>'}</div></section>
       </div></div>`;
-  const decide = async (status, note) => { try { await postJson('alerts/status', { ids: [a.id], status, note }); toast(`Saved: ${STATUS[status]}`); route(); } catch (e) { toast(e.message, true); } };
+  const decide = async (status, note) => { try { await postJson('alerts/status', { ids: [a.id], status, note, asof: clock.t }); toast(`Saved: ${STATUS[status]}`); route(); } catch (e) { toast(e.message, true); } };
   on('[data-st]', 'click', e => decide(e.currentTarget.dataset.st, document.getElementById('note').value));
   on('#undo', 'click', () => decide('new', 'Decision undone'));
   on('#showTrace', 'click', async e => {
@@ -359,7 +384,6 @@ function initClock() {
   let saved = NaN;
   try { saved = parseInt(localStorage.getItem(CLOCK_KEY), 10); } catch (_) { /* dùng mặc định */ }
   clock.t = saved >= clock.start && saved <= clock.end ? saved : clock.start + 86400;
-  const byId = i => document.getElementById(i);
   byId('clkPlay').addEventListener('click', () => { clock.playing ? stopClock() : startClock(); drawClock(); });
   byId('clkStep').addEventListener('click', () => { stopClock(); setClock(clock.t + 3600); });
   byId('clkReset').addEventListener('click', () => { stopClock(); setClock(clock.start); });
@@ -388,7 +412,42 @@ async function route() {
     else view.innerHTML = '<div class="panel state">Page not found.</div>';
   } catch (e) { if (tok === routeToken) showError(e); }
 }
-async function boot() {
+function renderLogin(msg) {
+  stopClock();
+  document.body.classList.add('signed-out');
+  view.innerHTML = `<form class="panel login" id="loginForm">
+    <div class="panel-h"><h2>Sign in</h2></div>
+    <div class="panel-b" style="display:flex;flex-direction:column;gap:12px">
+      ${msg ? `<div class="box">${esc(msg)}</div>` : ''}
+      <label style="display:flex;flex-direction:column;gap:6px"><span class="sub">Username</span><input id="lgUser" autocomplete="username" required maxlength="64"></label>
+      <label style="display:flex;flex-direction:column;gap:6px"><span class="sub">Password</span><input id="lgPass" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="btn big primary" type="submit">Sign in</button>
+      <span class="sub">Roles: viewer (read only), analyst (decisions, Agent), admin (also re-runs the Agent).</span>
+    </div></form>`;
+  const form = document.getElementById('loginForm');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = form.querySelector('button');
+    b.disabled = true;
+    try {
+      me = await api('login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: byId('lgUser').value, password: byId('lgPass').value }) });
+      document.body.classList.remove('signed-out');
+      start();
+    } catch (err) { renderLogin(err.message); }
+  });
+  byId('lgUser').focus();
+}
+function drawMe() {
+  const box = document.getElementById('me');
+  box.innerHTML = me ? `<span class="sub"><b>${esc(me.user)}</b> · ${esc(me.role)}</span><button class="btn sm" id="logout">Sign out</button>` : '';
+  if (me) byId('logout').addEventListener('click', async () => {
+    try { await postJson('logout', {}); } catch (_) { /* phiên đã hết hạn thì vẫn coi như đăng xuất */ }
+    me = null; drawMe(); renderLogin('Signed out.');
+  });
+}
+let started = false;
+async function start() {
+  drawMe();
   try {
     health = await api('health');
     document.getElementById('conn').className = 'conn ' + (health.es === 'red' ? 'bad' : 'ok');
@@ -397,13 +456,20 @@ async function boot() {
     document.getElementById('conn').className = 'conn bad';
     document.getElementById('connText').textContent = 'ES disconnected';
   }
-  initClock();
-  document.getElementById('globalSearch').addEventListener('keydown', e => {
-    if (e.key !== 'Enter') return;
-    const q = e.target.value.trim();
-    if (q) location.hash = '#/alerts?q=' + enc(q);
-  });
-  window.addEventListener('hashchange', route);
+  if (!started) {
+    started = true;
+    initClock();
+    document.getElementById('globalSearch').addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const q = e.target.value.trim();
+      if (q) location.hash = '#/alerts?q=' + enc(q);
+    });
+    window.addEventListener('hashchange', () => { if (me) route(); });
+  }
   route();
+}
+async function boot() {
+  try { me = await api('session'); } catch (_) { me = null; }
+  if (me) start(); else renderLogin();
 }
 boot();

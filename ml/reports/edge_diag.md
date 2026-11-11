@@ -13,6 +13,7 @@ Cạnh: 421,311, cạnh red: 483, cửa sổ: 121,526, cửa sổ red: 219.
 | dst_pop (thấp = lạ) | 0.0 | -472.0 | 0.945 | 0.0173 |
 | src_pop (thấp = lạ) | -2.0 | -1.0 | 0.275 | 0.0008 |
 | src_new24 (cao = lạ) | 1.0 | 0.0 | 0.83 | 0.0122 |
+| dst_pop toàn bộ LANL (thấp = lạ) | -5.0 | -9539.0 | 0.947 | 0.0363 |
 
 ## 2. Điểm của giờ = cạnh lạ nhất
 | cách | PR-AUC cửa sổ | ROC-AUC |

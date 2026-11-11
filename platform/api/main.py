@@ -4,8 +4,8 @@
   ../../ml/.venv/Scripts/uvicorn main:app --port 8000
 
 Cấu hình qua biến môi trường hoặc file .env ở gốc repo: ELASTIC_PASSWORD (bắt buộc), ES_URL,
-ELASTIC_USER, ES_CA_CERT, ALERTS_INDEX, LOGS_INDEX, ANALYST_NAME, BASE_DATE.
-API không có đăng nhập, chỉ nên chạy ở 127.0.0.1.
+ELASTIC_USER, ES_CA_CERT, ALERTS_INDEX, LOGS_INDEX, BASE_DATE, SECURE_COOKIE.
+Cần đăng nhập (security.py): tạo tài khoản bằng `python security.py add <tên> <viewer|analyst|admin>`.
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 
 import evidence as Ev
 import logic as L
+from security import Security
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -53,7 +54,6 @@ es = Elasticsearch(env("ES_URL", "https://192.168.157.134:9200"),
                    ca_certs=ca, verify_certs=bool(ca), ssl_show_warn=False, request_timeout=60)
 ALERTS = env("ALERTS_INDEX", "alerts-ueba")
 LOGS = env("LOGS_INDEX", "lanl-auth")
-ANALYST = env("ANALYST_NAME", "analyst")
 BASE = L.parse_ts(env("BASE_DATE", "2026-10-01T00:00:00Z"))
 ID_RE = re.compile(r"^[0-9a-f-]{36}$")
 PAGE = 50
@@ -76,7 +76,10 @@ if env("LLM_API_KEY"):  # chưa có key thì web vẫn chạy, chỉ khoá nút 
         model=env("LLM_MODEL", "claude-opus-5-5"), api_key=env("LLM_API_KEY"), base_url=env("LLM_BASE_URL"))
 _running, _running_lock = set(), threading.Lock()
 
-app = FastAPI(title="SOC UEBA API")
+app = FastAPI(title="SOC UEBA API", docs_url=None, redoc_url=None, openapi_url=None)
+SEC = Security(users_file=Path(env("USERS_FILE", str(HERE / "users.json"))), secure_cookie=env("SECURE_COOKIE", "0") == "1")
+# Quy tắc quyền: khớp đầu tiên thắng; còn lại cần ít nhất viewer
+SEC.install(app, [("POST", "/api/alerts/status", "analyst"), ("POST", "/api/alerts/", "analyst")])
 
 
 @app.exception_handler(TransportError)
@@ -124,9 +127,9 @@ def _user_filters(pos, neg) -> tuple[list, list]:
 
 
 @app.get("/api/health")
-def health():
+def health(request: Request):
     days = _alert_days()
-    return {"es": es.cluster.health()["status"], "agent_ready": AGENT is not None, "analyst": ANALYST,
+    return {"es": es.cluster.health()["status"], "agent_ready": AGENT is not None, "analyst": request.state.user, "role": request.state.role,
             "alert_days": days, "baseline": BASELINE is not None}
 
 
@@ -265,13 +268,16 @@ class StatusChange(BaseModel):
     ids: list[str] = Field(min_length=1, max_length=200)
     status: str
     note: str = Field(default="", max_length=2000)
+    asof: int | None = Field(default=None, ge=0)  # giờ phát lại lúc analyst quyết định, để tính MTTA/MTTR
 
 
 STATUS_SCRIPT = """
 String prev = ctx._source.status == null ? 'new' : ctx._source.status;
 if (prev == params.status) { ctx.op = 'none'; return; }
 if (ctx._source.audit == null) { ctx._source.audit = []; }
-ctx._source.audit.add(['ts': params.ts, 'actor': params.actor, 'from': prev, 'to': params.status, 'note': params.note]);
+Map e = ['ts': params.ts, 'actor': params.actor, 'from': prev, 'to': params.status, 'note': params.note];
+if (params.replay_ts != null) { e.replay_ts = params.replay_ts; }
+ctx._source.audit.add(e);
 ctx._source.status = params.status;
 if (params.decided) { ctx._source.reviewed_by = params.actor; ctx._source.reviewed_at = params.ts; }
 else { ctx._source.remove('reviewed_by'); ctx._source.remove('reviewed_at'); }
@@ -279,7 +285,7 @@ else { ctx._source.remove('reviewed_by'); ctx._source.remove('reviewed_at'); }
 
 
 @app.post("/api/alerts/status")
-def change_status(body: StatusChange):
+def change_status(body: StatusChange, request: Request):
     if body.status not in L.STATUSES:
         raise ValueError(f"Invalid status: {body.status}")
     ts = L.iso(datetime.now(timezone.utc))
@@ -289,7 +295,8 @@ def change_status(body: StatusChange):
             raise HTTPException(400, "Invalid alert ID")
         try:
             r = es.update(index=ALERTS, id=alert_id, script={"lang": "painless", "source": STATUS_SCRIPT, "params": {
-                "status": body.status, "note": body.note.strip(), "ts": ts, "actor": ANALYST,
+                "status": body.status, "note": body.note.strip(), "ts": ts, "actor": request.state.user,
+                "replay_ts": None if body.asof is None else L.iso(BASE + timedelta(seconds=body.asof)),
                 "decided": body.status in L.DECIDED}})
         except NotFoundError:
             raise HTTPException(404, f"Alert not found: {alert_id}") from None
@@ -305,14 +312,16 @@ class AgentRequest(BaseModel):
 AGENT_SCRIPT = """
 String prev = ctx._source.status == null ? 'new' : ctx._source.status;
 if (ctx._source.audit == null) { ctx._source.audit = []; }
-ctx._source.audit.add(['ts': params.run.ts, 'actor': 'agent', 'action': 'agent', 'from': prev, 'to': prev, 'note': params.note]);
+ctx._source.audit.add(['ts': params.run.ts, 'actor': 'agent', 'by': params.by, 'action': 'agent', 'from': prev, 'to': prev, 'note': params.note]);
 ctx._source.agent_analysis = params.analysis;
 ctx._source.agent_run = params.run;
 """
 
 
 @app.post("/api/alerts/{alert_id}/agent")
-def run_agent(alert_id: str, body: AgentRequest):
+def run_agent(alert_id: str, body: AgentRequest, request: Request):
+    if body.force and request.state.role != "admin":
+        raise HTTPException(403, "Re-running the Agent (paid API call) requires role admin")
     if AGENT is None:
         raise HTTPException(503, "AI Agent is not configured (missing LLM_API_KEY)")
     a = _get_alert(alert_id)
@@ -333,7 +342,7 @@ def run_agent(alert_id: str, body: AgentRequest):
     x = result["analysis"]
     note = f"{x['summary']} (confidence {x['confidence']})"
     es.update(index=ALERTS, id=alert_id, refresh=True,
-              script={"lang": "painless", "source": AGENT_SCRIPT, "params": {"analysis": x, "run": run, "note": note}})
+              script={"lang": "painless", "source": AGENT_SCRIPT, "params": {"analysis": x, "run": run, "note": note, "by": request.state.user}})
     return {"cached": False, "agent_analysis": x, "agent_run": run}
 
 
@@ -414,6 +423,43 @@ def trace(alert: str):
     out = L.build_trace(_sources(r), _seen_edges(a["user"], start), a["user"])
     out.update(alert=L.to_row(a, RULES, BASE), events=r["hits"]["total"]["value"], truncated=r["hits"]["total"]["value"] > 10000)
     return out
+
+
+SOC_TIMES = ROOT / "ml" / "reports" / "soc_times.json"
+PIVOTS = ROOT / "ml" / "reports" / "pivot_hosts.json"
+
+
+@app.get("/api/pivots")
+def pivots(asof: int | None = Query(default=None, ge=0)):
+    """Hàng đợi máy bàn đạp (ml/src/lanl_pivot.py). Điểm tính theo cả ngày nên chỉ hiện khi ngày đó đã kết thúc."""
+    if not PIVOTS.exists():
+        return {"available": False, "items": []}
+    d = json.loads(PIVOTS.read_text(encoding="utf-8"))
+    items = [x for x in d["items"] if asof is None or (x["day"] + 1) * 86400 <= asof]
+    return {"available": True, "k_per_day": d["k_per_day"], "items": items[::-1][:50], "total": len(items)}
+
+
+@app.get("/api/metrics")
+def soc_metrics():
+    """MTTA/MTTR theo giờ phát lại, tính từ nhật ký quyết định; MTTD lấy từ ml/reports/soc_times.json.
+
+    Alert chỉ có thể được phát hiện khi giờ của nó kết thúc, nên mốc của alert là cuối cửa sổ.
+    MTTA: tới lần đổi trạng thái đầu tiên. MTTR: tới lúc chốt (approved/rejected). Chỉ tính các bước có replay_ts."""
+    # audit không được index (mapping dynamic: false) nên không lọc bằng exists được; số alert nhỏ, đọc hết rồi lọc
+    r = es.search(index=ALERTS, size=10000, query={"match_all": {}}, source=["timestamp", "audit", "status"])
+    ack, res = [], []
+    for h in r["hits"]["hits"]:
+        a = h["_source"]
+        end = L.window_start(a["timestamp"], BASE) + 3600
+        steps = [x for x in a.get("audit") or [] if x.get("replay_ts") and x.get("actor") != "agent"]
+        if steps:
+            ack.append(L.lanl_seconds(steps[0]["replay_ts"], BASE) - end)
+            done = [x for x in steps if x.get("to") in L.DECIDED]
+            if done:
+                res.append(L.lanl_seconds(done[-1]["replay_ts"], BASE) - end)
+    stat = lambda v: {"n": len(v), "median_hours": round(sorted(v)[len(v) // 2] / 3600, 2) if v else None}  # noqa: E731
+    mttd = json.loads(SOC_TIMES.read_text(encoding="utf-8")) if SOC_TIMES.exists() else None
+    return {"mtta": stat(ack), "mttr": stat(res), "mttd": mttd}
 
 
 app.mount("/", StaticFiles(directory=HERE.parent / "web", html=True), name="web")

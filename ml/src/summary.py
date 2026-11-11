@@ -61,6 +61,23 @@ def main():
         top = new[new.r <= new.day.map(old.groupby("day").size()).fillna(0)]
         budget.append({"tập": name, "số mục": len(old), "ngưỡng cũ 0.995: mục có red": int(old.red.sum()), "ngưỡng 0.99, cắt cùng số mục: mục có red": int(top.red.sum())})
 
+    # Mức user-ngày và tài khoản (định nghĩa giống bản trên GitHub để so sánh được):
+    # điểm user-ngày = điểm cao nhất trong ngày; tài khoản bắt được = có ít nhất một user-ngày red được đưa ra.
+    ud_rows = []
+    for sp, (name, days) in SPLITS.items():
+        d = s[s.split == sp]
+        u = d.groupby(["user", "day"]).agg(score=("anomaly_score", "max"), red=("red", "any"), alert=("alert", "any"), queue=("queue", "any")).reset_index()
+        accts = u[u.red].user.nunique()
+        caught = lambda m: f"{u[m & u.red].user.nunique()}/{accts}"  # noqa: E731
+        u["r"] = u.groupby("day").score.rank(ascending=False, method="first")
+        row = {"tập": name, "user-ngày (red)": f"{len(u):,} ({int(u.red.sum())})", "PR-AUC user-ngày": round(ap(u.red, u.score), 4),
+               "ROC-AUC user-ngày": round(auc(u.red, u.score), 4),
+               "alert: user-ngày/ngày": round(u.alert.sum() / days, 1), "alert: tài khoản bắt": caught(u.alert),
+               "Priority: mục/ngày": round(u.queue.sum() / days, 1), "Priority: tài khoản bắt": caught(u.queue)}
+        for k in (10, 25):
+            row[f"top {k}/ngày: tài khoản bắt"] = caught(u.r <= k)
+        ud_rows.append(row)
+
     n = pd.read_parquet(PROC / "scores_noise.parquet", columns=["user", "win", "day", "anomaly_score"])
     n = n.merge(sig[sig.src == "noise"].drop(columns="src"), on=["user", "win"], how="left").fillna({"new_ntlm_pairs": 0})
     nq = n[(n.anomaly_score >= PAIR_SCORE) & (n.new_ntlm_pairs > 0)][["user", "day"]].drop_duplicates()
@@ -76,6 +93,8 @@ def main():
             "## Alert", md(pd.DataFrame(alerts)), "", "## Hàng đợi Priority", md(pd.DataFrame(queue)), "",
             "### Cùng lượng việc với ngưỡng cũ", md(pd.DataFrame(budget)), "",
             "Ngưỡng 0.99 tăng recall bằng cách tăng lượng việc; ở cùng lượng việc thì không bắt thêm được.", "",
+            "## Mức user-ngày và tài khoản", md(pd.DataFrame(ud_rows)), "",
+            "Điểm user-ngày = điểm cao nhất trong ngày. Tài khoản bắt được = có ít nhất một user-ngày red team được đưa ra.", "",
             "## Lượng việc khi vận hành (không có nhãn red team)", md(pd.DataFrame(noise)), "",
             "## Nguồn chi tiết", "- metrics.md: so sánh các phương pháp, ablation", "- robustness.md: top-K, baseline, hồ sơ cửa sổ red team, phép thử bỏ dòng red team",
             "- bootstrap.md: khoảng tin cậy 95%", "- pair_signal.md: chọn ngưỡng 0.99", "- noise.md: giảm noise ngày 30-57",

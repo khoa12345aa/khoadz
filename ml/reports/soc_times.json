@@ -1,0 +1,50 @@
+{
+  "val_alert_user_day": {
+    "detected": 72,
+    "total": 134,
+    "median_hours": 0.53,
+    "p90_hours": 0.97
+  },
+  "val_alert_account": {
+    "detected": 61,
+    "total": 97,
+    "median_hours": 0.54,
+    "p90_hours": 17.23
+  },
+  "val_priority_user_day": {
+    "detected": 70,
+    "total": 134,
+    "median_hours": 0.53,
+    "p90_hours": 0.97
+  },
+  "val_priority_account": {
+    "detected": 55,
+    "total": 97,
+    "median_hours": 0.5,
+    "p90_hours": 0.96
+  },
+  "test_alert_user_day": {
+    "detected": 10,
+    "total": 34,
+    "median_hours": 0.85,
+    "p90_hours": 3.83
+  },
+  "test_alert_account": {
+    "detected": 9,
+    "total": 26,
+    "median_hours": 1.6,
+    "p90_hours": 24.61
+  },
+  "test_priority_user_day": {
+    "detected": 9,
+    "total": 34,
+    "median_hours": 0.78,
+    "p90_hours": 5.15
+  },
+  "test_priority_account": {
+    "detected": 7,
+    "total": 26,
+    "median_hours": 0.92,
+    "p90_hours": 19.3
+  }
+}

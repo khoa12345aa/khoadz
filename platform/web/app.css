@@ -221,3 +221,9 @@ pre.doc { margin: 0 12px 10px 48px; padding: 10px 12px; background: var(--bg); b
   .bars, .bar-x { gap: 3px; }
   .bar-x { font-size: 9px; }
 }
+
+/* Đăng nhập */
+.me { display: flex; align-items: center; gap: 8px; }
+.login { max-width: 380px; margin: 48px auto; }
+.login input { background: var(--bg-deep); color: var(--text); border: 1px solid #22304a; border-radius: 6px; padding: 8px 10px; font: inherit; }
+body.signed-out .clockbar, body.signed-out .side, body.signed-out .search { visibility: hidden; }

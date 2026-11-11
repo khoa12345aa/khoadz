@@ -1,0 +1,3331 @@
+{
+ "k_per_day": 5,
+ "items": [
+  {
+   "day": 8,
+   "host": "C17693",
+   "n_users": 136,
+   "rare_ntlm_users": 49,
+   "host_score": 1.0,
+   "surprise": 96.06,
+   "accounts": [
+    "U10379@C3521",
+    "U1048@DOM1",
+    "U1164@DOM1",
+    "U1450@DOM1",
+    "U1480@DOM1",
+    "U1600@DOM1",
+    "U162@DOM1",
+    "U1653@DOM1",
+    "U207@C815",
+    "U212@DOM1",
+    "U218@DOM1",
+    "U250@DOM1",
+    "U2575@DOM1",
+    "U2837@DOM1",
+    "U288@DOM1",
+    "U293@DOM1",
+    "U314@DOM1",
+    "U342@DOM1",
+    "U349@DOM1",
+    "U3635@DOM1",
+    "U3718@DOM1",
+    "U374@DOM1",
+    "U3905@DOM1",
+    "U4112@DOM1",
+    "U4353@DOM1",
+    "U4448@DOM1",
+    "U4856@DOM1",
+    "U4978@DOM1",
+    "U5087@DOM1",
+    "U5254@DOM1",
+    "U642@DOM1",
+    "U6572@DOM1",
+    "U66@DOM1",
+    "U6896@C3599",
+    "U7375@DOM1",
+    "U737@DOM1",
+    "U7394@DOM1",
+    "U795@DOM1",
+    "U8168@C1654",
+    "U8168@C4747",
+    "U8601@DOM1",
+    "U8777@C1500",
+    "U8777@C3388",
+    "U8777@C583",
+    "U882@DOM1",
+    "U8946@DOM1",
+    "U9763@DOM1",
+    "U9947@DOM1",
+    "U995@DOM1"
+   ]
+  },
+  {
+   "day": 8,
+   "host": "C1102",
+   "n_users": 5,
+   "rare_ntlm_users": 5,
+   "host_score": 0.999911,
+   "surprise": 16.16,
+   "accounts": [
+    "U1696@DOM1",
+    "U6773@DOM1",
+    "U7840@DOM1",
+    "U8151@DOM1",
+    "U9774@DOM1"
+   ]
+  },
+  {
+   "day": 8,
+   "host": "C2253",
+   "n_users": 43,
+   "rare_ntlm_users": 9,
+   "host_score": 0.999866,
+   "surprise": 14.55,
+   "accounts": [
+    "U1106@DOM1",
+    "U1106@DOM3",
+    "U1195@DOM1",
+    "U1325@DOM1",
+    "U3005@DOM1",
+    "U3406@DOM1",
+    "U3406@DOM3",
+    "U4173@DOM1",
+    "U727@DOM1"
+   ]
+  },
+  {
+   "day": 8,
+   "host": "C41",
+   "n_users": 6,
+   "rare_ntlm_users": 5,
+   "host_score": 0.999866,
+   "surprise": 15.26,
+   "accounts": [
+    "U1624@DOM1",
+    "U7299@DOM1",
+    "U7966@DOM1",
+    "U8539@DOM1",
+    "U8572@DOM1"
+   ]
+  },
+  {
+   "day": 8,
+   "host": "C2804",
+   "n_users": 8,
+   "rare_ntlm_users": 5,
+   "host_score": 0.999799,
+   "surprise": 13.86,
+   "accounts": [
+    "U1549@DOM1",
+    "U6957@DOM1",
+    "U7208@DOM1",
+    "U8484@DOM1",
+    "U9513@DOM1"
+   ]
+  },
+  {
+   "day": 9,
+   "host": "C1249",
+   "n_users": 7,
+   "rare_ntlm_users": 6,
+   "host_score": 0.998749,
+   "surprise": 7.66,
+   "accounts": [
+    "U1652@DOM1",
+    "U1755@DOM1",
+    "U7840@DOM1",
+    "U8214@DOM1",
+    "U8491@DOM1",
+    "U8500@DOM1"
+   ]
+  },
+  {
+   "day": 9,
+   "host": "C875",
+   "n_users": 7,
+   "rare_ntlm_users": 5,
+   "host_score": 0.997319,
+   "surprise": 5.8,
+   "accounts": [
+    "U10561@DOM1",
+    "U6017@DOM1",
+    "U6957@DOM1",
+    "U7340@DOM1",
+    "U8538@DOM1"
+   ]
+  },
+  {
+   "day": 9,
+   "host": "C41",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.997073,
+   "surprise": 5.24,
+   "accounts": [
+    "U1791@DOM1",
+    "U6773@DOM1",
+    "U7315@DOM1",
+    "U8026@DOM1"
+   ]
+  },
+  {
+   "day": 9,
+   "host": "C1102",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.997073,
+   "surprise": 5.24,
+   "accounts": [
+    "U6313@DOM1",
+    "U7269@DOM1",
+    "U7282@DOM1",
+    "U7382@DOM1"
+   ]
+  },
+  {
+   "day": 9,
+   "host": "C2482",
+   "n_users": 8,
+   "rare_ntlm_users": 4,
+   "host_score": 0.991397,
+   "surprise": 3.68,
+   "accounts": [
+    "U1664@DOM1",
+    "U6313@DOM1",
+    "U7282@DOM1",
+    "U8167@DOM1"
+   ]
+  },
+  {
+   "day": 10,
+   "host": "C875",
+   "n_users": 7,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 18.43,
+   "accounts": [
+    "U10339@DOM1",
+    "U1664@DOM1",
+    "U1842@DOM1",
+    "U8213@DOM1",
+    "U8484@DOM1"
+   ]
+  },
+  {
+   "day": 10,
+   "host": "C1424",
+   "n_users": 7,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 18.43,
+   "accounts": [
+    "U1791@DOM1",
+    "U6313@DOM1",
+    "U7545@DOM1",
+    "U8500@DOM1",
+    "U8532@DOM1"
+   ]
+  },
+  {
+   "day": 10,
+   "host": "C1249",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999642,
+   "surprise": 12.51,
+   "accounts": [
+    "U1663@DOM1",
+    "U6094@DOM1",
+    "U7545@DOM1"
+   ]
+  },
+  {
+   "day": 10,
+   "host": "C2804",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.65,
+   "accounts": [
+    "U10416@DOM1",
+    "U10572@DOM1",
+    "U8219@DOM1"
+   ]
+  },
+  {
+   "day": 10,
+   "host": "C41",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.65,
+   "accounts": [
+    "U1663@DOM1",
+    "U6672@DOM1",
+    "U8151@DOM1"
+   ]
+  },
+  {
+   "day": 11,
+   "host": "C1249",
+   "n_users": 6,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 18.9,
+   "accounts": [
+    "U10581@DOM1",
+    "U1229@DOM1",
+    "U1435@DOM1",
+    "U8219@DOM1",
+    "U8555@DOM1"
+   ]
+  },
+  {
+   "day": 11,
+   "host": "C961",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 15.2,
+   "accounts": [
+    "U1620@DOM1",
+    "U1723@DOM1",
+    "U8223@DOM1",
+    "U8512@DOM1"
+   ]
+  },
+  {
+   "day": 11,
+   "host": "C1385",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99962,
+   "surprise": 12.33,
+   "accounts": [
+    "U10565@DOM1",
+    "U1654@DOM1",
+    "U8224@DOM1"
+   ]
+  },
+  {
+   "day": 11,
+   "host": "C13874",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99962,
+   "surprise": 12.33,
+   "accounts": [
+    "U8142@DOM1",
+    "U8214@DOM1",
+    "U8622@DOM1"
+   ]
+  },
+  {
+   "day": 11,
+   "host": "C16397",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.47,
+   "accounts": [
+    "U1698@DOM1",
+    "U1865@DOM1",
+    "U6420@DOM1"
+   ]
+  },
+  {
+   "day": 12,
+   "host": "C17693",
+   "n_users": 62,
+   "rare_ntlm_users": 26,
+   "host_score": 1.0,
+   "surprise": 39.51,
+   "accounts": [
+    "U1133@DOM1",
+    "U1145@DOM1",
+    "U1289@DOM1",
+    "U12@DOM1",
+    "U13@DOM1",
+    "U1519@DOM1",
+    "U1569@DOM1",
+    "U1581@DOM1",
+    "U1592@DOM1",
+    "U1718@C2733",
+    "U1789@DOM1",
+    "U207@DOM1",
+    "U20@DOM1",
+    "U2231@DOM1",
+    "U3005@DOM1",
+    "U3277@C2519",
+    "U415@DOM1",
+    "U453@DOM1",
+    "U6691@DOM1",
+    "U6764@DOM1",
+    "U7004@C2519",
+    "U7507@DOM1",
+    "U7761@C2519",
+    "U78@DOM1",
+    "U8168@C2733",
+    "U9263@DOM1"
+   ]
+  },
+  {
+   "day": 12,
+   "host": "C1102",
+   "n_users": 6,
+   "rare_ntlm_users": 5,
+   "host_score": 0.99962,
+   "surprise": 12.02,
+   "accounts": [
+    "U10148@DOM1",
+    "U10581@DOM1",
+    "U1458@DOM1",
+    "U1549@DOM1",
+    "U8226@DOM1"
+   ]
+  },
+  {
+   "day": 12,
+   "host": "C5821",
+   "n_users": 9,
+   "rare_ntlm_users": 4,
+   "host_score": 0.998659,
+   "surprise": 7.47,
+   "accounts": [
+    "U1384@DOM1",
+    "U2423@DOM1",
+    "U6883@DOM1",
+    "U7683@DOM1"
+   ]
+  },
+  {
+   "day": 12,
+   "host": "C22458",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.997319,
+   "surprise": 5.76,
+   "accounts": [
+    "U10610@DOM1",
+    "U1653@DOM1"
+   ]
+  },
+  {
+   "day": 12,
+   "host": "C22518",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.997319,
+   "surprise": 5.76,
+   "accounts": [
+    "U1367@DOM1",
+    "U1653@DOM1"
+   ]
+  },
+  {
+   "day": 13,
+   "host": "C17693",
+   "n_users": 37,
+   "rare_ntlm_users": 14,
+   "host_score": 1.0,
+   "surprise": 28.89,
+   "accounts": [
+    "U1025@DOM1",
+    "U1569@DOM1",
+    "U1581@DOM1",
+    "U24@DOM1",
+    "U2758@DOM1",
+    "U3549@DOM1",
+    "U4082@DOM1",
+    "U655@DOM1",
+    "U737@C10",
+    "U8170@DOM1",
+    "U86@C10",
+    "U86@DOM1",
+    "U9407@DOM1",
+    "U971@DOM1"
+   ]
+  },
+  {
+   "day": 13,
+   "host": "C1164",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.99962,
+   "surprise": 12.11,
+   "accounts": [
+    "U438@DOM1",
+    "U7270@DOM1",
+    "U8219@DOM1",
+    "U8539@DOM1"
+   ]
+  },
+  {
+   "day": 13,
+   "host": "C875",
+   "n_users": 7,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999508,
+   "surprise": 10.8,
+   "accounts": [
+    "U1620@DOM1",
+    "U1652@DOM1",
+    "U1676@DOM1",
+    "U1853@DOM1"
+   ]
+  },
+  {
+   "day": 13,
+   "host": "C1361",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999307,
+   "surprise": 10.01,
+   "accounts": [
+    "U10182@DOM1",
+    "U10336@DOM1",
+    "U1610@DOM1"
+   ]
+  },
+  {
+   "day": 13,
+   "host": "C41",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.16,
+   "accounts": [
+    "U1928@DOM1",
+    "U2872@DOM1",
+    "U8484@DOM1"
+   ]
+  },
+  {
+   "day": 14,
+   "host": "C17693",
+   "n_users": 19,
+   "rare_ntlm_users": 9,
+   "host_score": 1.0,
+   "surprise": 23.48,
+   "accounts": [
+    "U1106@DOM1",
+    "U1506@DOM1",
+    "U227@DOM1",
+    "U3206@DOM1",
+    "U3575@DOM1",
+    "U7594@DOM1",
+    "U8168@C19038",
+    "U825@DOM1",
+    "U9139@DOM1"
+   ]
+  },
+  {
+   "day": 14,
+   "host": "C163",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999307,
+   "surprise": 9.98,
+   "accounts": [
+    "U10457@DOM1",
+    "U1669@DOM1",
+    "U7173@DOM1"
+   ]
+  },
+  {
+   "day": 14,
+   "host": "C1480",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999307,
+   "surprise": 9.98,
+   "accounts": [
+    "U1646@DOM1",
+    "U1664@DOM1",
+    "U6017@DOM1"
+   ]
+  },
+  {
+   "day": 14,
+   "host": "C1385",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.32,
+   "accounts": [
+    "U10567@DOM1",
+    "U1758@DOM1",
+    "U1822@DOM1"
+   ]
+  },
+  {
+   "day": 14,
+   "host": "C18254",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.53,
+   "accounts": [
+    "U1653@DOM1",
+    "U3033@DOM1"
+   ]
+  },
+  {
+   "day": 15,
+   "host": "C17693",
+   "n_users": 27,
+   "rare_ntlm_users": 9,
+   "host_score": 1.0,
+   "surprise": 22.45,
+   "accounts": [
+    "U1306@DOM1",
+    "U524@DOM1",
+    "U679@DOM1",
+    "U7311@DOM1",
+    "U8168@C685",
+    "U8777@C1149",
+    "U8777@C1500",
+    "U8777@C3388",
+    "U8840@DOM1"
+   ]
+  },
+  {
+   "day": 15,
+   "host": "C1102",
+   "n_users": 8,
+   "rare_ntlm_users": 5,
+   "host_score": 0.999911,
+   "surprise": 16.14,
+   "accounts": [
+    "U6880@DOM1",
+    "U6957@DOM1",
+    "U8026@DOM1",
+    "U8235@DOM1",
+    "U8345@DOM1"
+   ]
+  },
+  {
+   "day": 15,
+   "host": "C23435",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.52,
+   "accounts": [
+    "U1653@DOM1",
+    "U1796@DOM1",
+    "U2882@DOM1"
+   ]
+  },
+  {
+   "day": 15,
+   "host": "C22",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999307,
+   "surprise": 10.01,
+   "accounts": [
+    "U10345@DOM1",
+    "U1671@DOM1",
+    "U7976@DOM1"
+   ]
+  },
+  {
+   "day": 15,
+   "host": "C1249",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999307,
+   "surprise": 10.01,
+   "accounts": [
+    "U10433@DOM1",
+    "U1780@DOM1",
+    "U8484@DOM1"
+   ]
+  },
+  {
+   "day": 16,
+   "host": "C1102",
+   "n_users": 6,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 14.54,
+   "accounts": [
+    "U1652@DOM1",
+    "U1656@DOM1",
+    "U8526@DOM1",
+    "U8544@DOM1"
+   ]
+  },
+  {
+   "day": 16,
+   "host": "C2482",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999531,
+   "surprise": 10.86,
+   "accounts": [
+    "U6672@DOM1",
+    "U8526@DOM1",
+    "U9513@DOM1"
+   ]
+  },
+  {
+   "day": 16,
+   "host": "C1424",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999531,
+   "surprise": 10.86,
+   "accounts": [
+    "U8214@DOM1",
+    "U8478@DOM1",
+    "U8484@DOM1"
+   ]
+  },
+  {
+   "day": 16,
+   "host": "C1249",
+   "n_users": 6,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.32,
+   "accounts": [
+    "U11027@DOM1",
+    "U1643@DOM1",
+    "U8524@DOM1"
+   ]
+  },
+  {
+   "day": 16,
+   "host": "C23664",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999061,
+   "surprise": 8.56,
+   "accounts": [
+    "U1158@DOM1",
+    "U1653@DOM1"
+   ]
+  },
+  {
+   "day": 17,
+   "host": "C41",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999821,
+   "surprise": 13.94,
+   "accounts": [
+    "U10565@DOM1",
+    "U1643@DOM1",
+    "U8225@DOM1"
+   ]
+  },
+  {
+   "day": 17,
+   "host": "C1249",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99962,
+   "surprise": 12.41,
+   "accounts": [
+    "U10339@DOM1",
+    "U8142@DOM1",
+    "U8496@DOM1"
+   ]
+  },
+  {
+   "day": 17,
+   "host": "C3522",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999285,
+   "surprise": 9.6,
+   "accounts": [
+    "U6313@DOM1",
+    "U8538@DOM1"
+   ]
+  },
+  {
+   "day": 17,
+   "host": "C5763",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999285,
+   "surprise": 9.6,
+   "accounts": [
+    "U6925@DOM1",
+    "U8@DOM1"
+   ]
+  },
+  {
+   "day": 17,
+   "host": "C2482",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.79,
+   "accounts": [
+    "U10567@DOM1",
+    "U8026@DOM1"
+   ]
+  },
+  {
+   "day": 18,
+   "host": "C1128",
+   "n_users": 4,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999933,
+   "surprise": 17.5,
+   "accounts": [
+    "U1649@DOM1",
+    "U6394@DOM1",
+    "U8449@DOM1",
+    "U8495@DOM1"
+   ]
+  },
+  {
+   "day": 18,
+   "host": "C41",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999531,
+   "surprise": 10.87,
+   "accounts": [
+    "U1229@DOM1",
+    "U538@DOM1",
+    "U7340@DOM1"
+   ]
+  },
+  {
+   "day": 18,
+   "host": "C5821",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.43,
+   "accounts": [
+    "U1702@DOM1",
+    "U5252@DOM1"
+   ]
+  },
+  {
+   "day": 18,
+   "host": "C1249",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.43,
+   "accounts": [
+    "U9513@DOM1",
+    "U985@DOM1"
+   ]
+  },
+  {
+   "day": 18,
+   "host": "C875",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998637,
+   "surprise": 7.42,
+   "accounts": [
+    "U7315@DOM1",
+    "U8475@DOM1"
+   ]
+  },
+  {
+   "day": 19,
+   "host": "C1249",
+   "n_users": 6,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 19.58,
+   "accounts": [
+    "U1619@DOM1",
+    "U1620@DOM1",
+    "U1795@DOM1",
+    "U7535@DOM1",
+    "U9674@DOM1"
+   ]
+  },
+  {
+   "day": 19,
+   "host": "C135",
+   "n_users": 7,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999844,
+   "surprise": 14.41,
+   "accounts": [
+    "U1654@DOM1",
+    "U6672@DOM1",
+    "U7269@DOM1",
+    "U8546@DOM1"
+   ]
+  },
+  {
+   "day": 19,
+   "host": "C2804",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999642,
+   "surprise": 12.74,
+   "accounts": [
+    "U1170@DOM1",
+    "U8524@DOM1",
+    "U9674@DOM1"
+   ]
+  },
+  {
+   "day": 19,
+   "host": "C1385",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999531,
+   "surprise": 11.22,
+   "accounts": [
+    "U8226@DOM1",
+    "U8371@DOM1",
+    "U9833@DOM1"
+   ]
+  },
+  {
+   "day": 19,
+   "host": "C41",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999531,
+   "surprise": 11.22,
+   "accounts": [
+    "U8208@DOM1",
+    "U8214@DOM1",
+    "U8544@DOM1"
+   ]
+  },
+  {
+   "day": 20,
+   "host": "C5763",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.99971,
+   "surprise": 13.57,
+   "accounts": [
+    "U11092@DOM1",
+    "U11165@DOM1",
+    "U6597@DOM1",
+    "U7186@DOM1"
+   ]
+  },
+  {
+   "day": 20,
+   "host": "C1249",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999285,
+   "surprise": 9.6,
+   "accounts": [
+    "U6429@DOM1",
+    "U808@DOM1",
+    "U8151@DOM1"
+   ]
+  },
+  {
+   "day": 20,
+   "host": "C307",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999039,
+   "surprise": 8.22,
+   "accounts": [
+    "U10353@DOM1",
+    "U1249@DOM1",
+    "U441@DOM1"
+   ]
+  },
+  {
+   "day": 20,
+   "host": "C3429",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999039,
+   "surprise": 8.22,
+   "accounts": [
+    "U1584@DOM1",
+    "U453@DOM1",
+    "U8038@DOM1"
+   ]
+  },
+  {
+   "day": 20,
+   "host": "C20973",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.71,
+   "accounts": [
+    "U1653@DOM1",
+    "U3382@DOM1"
+   ]
+  },
+  {
+   "day": 21,
+   "host": "C1249",
+   "n_users": 7,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999642,
+   "surprise": 13.03,
+   "accounts": [
+    "U1857@DOM1",
+    "U6313@DOM1",
+    "U8042@DOM1",
+    "U9536@DOM1"
+   ]
+  },
+  {
+   "day": 21,
+   "host": "C1385",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.19,
+   "accounts": [
+    "U2043@DOM1",
+    "U8164@DOM1",
+    "U993@DOM1"
+   ]
+  },
+  {
+   "day": 21,
+   "host": "C5828",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.19,
+   "accounts": [
+    "U1680@DOM1",
+    "U6947@DOM1",
+    "U7818@DOM1"
+   ]
+  },
+  {
+   "day": 21,
+   "host": "C2482",
+   "n_users": 9,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999039,
+   "surprise": 8.46,
+   "accounts": [
+    "U8151@DOM1",
+    "U8475@DOM1",
+    "U8622@DOM1"
+   ]
+  },
+  {
+   "day": 21,
+   "host": "C24014",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99886,
+   "surprise": 8.11,
+   "accounts": [
+    "U11216@DOM1",
+    "U1653@DOM1"
+   ]
+  },
+  {
+   "day": 22,
+   "host": "C41",
+   "n_users": 6,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 18.7,
+   "accounts": [
+    "U10330@DOM1",
+    "U10339@DOM1",
+    "U10433@DOM1",
+    "U8213@DOM1",
+    "U8223@DOM1"
+   ]
+  },
+  {
+   "day": 22,
+   "host": "C5828",
+   "n_users": 6,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 18.7,
+   "accounts": [
+    "U1628@DOM1",
+    "U1865@DOM1",
+    "U5270@DOM1",
+    "U8384@DOM1",
+    "U8558@DOM1"
+   ]
+  },
+  {
+   "day": 22,
+   "host": "C1480",
+   "n_users": 6,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999844,
+   "surprise": 14.32,
+   "accounts": [
+    "U1604@DOM1",
+    "U7955@DOM1",
+    "U8164@DOM1",
+    "U8371@DOM1"
+   ]
+  },
+  {
+   "day": 22,
+   "host": "C1385",
+   "n_users": 6,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999844,
+   "surprise": 14.32,
+   "accounts": [
+    "U1756@DOM1",
+    "U6202@DOM1",
+    "U8169@DOM1",
+    "U8219@DOM1"
+   ]
+  },
+  {
+   "day": 22,
+   "host": "C1249",
+   "n_users": 6,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.16,
+   "accounts": [
+    "U1622@DOM1",
+    "U1696@DOM1",
+    "U538@DOM1"
+   ]
+  },
+  {
+   "day": 23,
+   "host": "C1424",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 15.4,
+   "accounts": [
+    "U10330@DOM1",
+    "U1759@DOM1",
+    "U6017@DOM1",
+    "U8371@DOM1"
+   ]
+  },
+  {
+   "day": 23,
+   "host": "C1385",
+   "n_users": 7,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999844,
+   "surprise": 14.07,
+   "accounts": [
+    "U1643@DOM1",
+    "U1761@DOM1",
+    "U2737@DOM1",
+    "U8540@DOM1"
+   ]
+  },
+  {
+   "day": 23,
+   "host": "C41",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.63,
+   "accounts": [
+    "U10146@DOM1",
+    "U4584@DOM1",
+    "U7943@DOM1"
+   ]
+  },
+  {
+   "day": 23,
+   "host": "C13883",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.63,
+   "accounts": [
+    "U1624@DOM1",
+    "U8213@DOM1",
+    "U8533@DOM1"
+   ]
+  },
+  {
+   "day": 23,
+   "host": "C1249",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.63,
+   "accounts": [
+    "U320@DOM1",
+    "U8526@DOM1",
+    "U8544@DOM1"
+   ]
+  },
+  {
+   "day": 24,
+   "host": "C16137",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.44,
+   "accounts": [
+    "U1680@DOM1",
+    "U6262@DOM1"
+   ]
+  },
+  {
+   "day": 24,
+   "host": "C3522",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999151,
+   "surprise": 8.63,
+   "accounts": [
+    "U1664@DOM1",
+    "U8200@DOM1"
+   ]
+  },
+  {
+   "day": 24,
+   "host": "C5828",
+   "n_users": 4,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99886,
+   "surprise": 8.06,
+   "accounts": [
+    "U1582@DOM1",
+    "U8576@DOM1"
+   ]
+  },
+  {
+   "day": 24,
+   "host": "C41",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.62,
+   "accounts": [
+    "U10567@DOM1",
+    "U8622@DOM1"
+   ]
+  },
+  {
+   "day": 24,
+   "host": "C1424",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.62,
+   "accounts": [
+    "U1777@DOM1",
+    "U1844@DOM1"
+   ]
+  },
+  {
+   "day": 25,
+   "host": "C5821",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999642,
+   "surprise": 12.42,
+   "accounts": [
+    "U1344@DOM1",
+    "U1584@DOM1",
+    "U2536@DOM1"
+   ]
+  },
+  {
+   "day": 25,
+   "host": "C2482",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.76,
+   "accounts": [
+    "U1170@DOM1",
+    "U1791@DOM1",
+    "U1795@DOM1"
+   ]
+  },
+  {
+   "day": 25,
+   "host": "C1385",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.76,
+   "accounts": [
+    "U1629@DOM1",
+    "U1723@DOM1",
+    "U808@DOM1"
+   ]
+  },
+  {
+   "day": 25,
+   "host": "C135",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999486,
+   "surprise": 10.76,
+   "accounts": [
+    "U1723@DOM1",
+    "U8498@DOM1",
+    "U8607@DOM1"
+   ]
+  },
+  {
+   "day": 25,
+   "host": "C5778",
+   "n_users": 6,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998369,
+   "surprise": 6.98,
+   "accounts": [
+    "U1811@DOM1",
+    "U6420@DOM1"
+   ]
+  },
+  {
+   "day": 26,
+   "host": "C17693",
+   "n_users": 32,
+   "rare_ntlm_users": 11,
+   "host_score": 1.0,
+   "surprise": 28.84,
+   "accounts": [
+    "U10379@C3521",
+    "U1467@C3597",
+    "U212@DOM1",
+    "U3074@C2733",
+    "U3406@DOM1",
+    "U4082@DOM1",
+    "U4978@DOM1",
+    "U6572@DOM1",
+    "U795@DOM1",
+    "U882@DOM1",
+    "U995@DOM1"
+   ]
+  },
+  {
+   "day": 26,
+   "host": "C1275",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.41,
+   "accounts": [
+    "U10001@DOM1",
+    "U11385@DOM1",
+    "U7869@DOM1"
+   ]
+  },
+  {
+   "day": 26,
+   "host": "C2482",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.41,
+   "accounts": [
+    "U1853@DOM1",
+    "U8524@DOM1",
+    "U9833@DOM1"
+   ]
+  },
+  {
+   "day": 26,
+   "host": "C1102",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.41,
+   "accounts": [
+    "U1664@DOM1",
+    "U1853@DOM1",
+    "U8532@DOM1"
+   ]
+  },
+  {
+   "day": 26,
+   "host": "C17744",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.25,
+   "accounts": [
+    "U1628@DOM1",
+    "U8558@DOM1"
+   ]
+  },
+  {
+   "day": 27,
+   "host": "C24800",
+   "n_users": 4,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 15.52,
+   "accounts": [
+    "U6720@DOM1",
+    "U7186@DOM1",
+    "U9781@DOM1",
+    "U9789@DOM1"
+   ]
+  },
+  {
+   "day": 27,
+   "host": "C307",
+   "n_users": 15,
+   "rare_ntlm_users": 5,
+   "host_score": 0.999799,
+   "surprise": 13.71,
+   "accounts": [
+    "U1925@DOM1",
+    "U2253@DOM1",
+    "U6191@DOM1",
+    "U9126@DOM1",
+    "U9194@DOM1"
+   ]
+  },
+  {
+   "day": 27,
+   "host": "C1385",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.41,
+   "accounts": [
+    "U10146@DOM1",
+    "U10581@DOM1",
+    "U6176@DOM1"
+   ]
+  },
+  {
+   "day": 27,
+   "host": "C8951",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.25,
+   "accounts": [
+    "U1286@DOM1",
+    "U6708@DOM1"
+   ]
+  },
+  {
+   "day": 27,
+   "host": "C3570",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.25,
+   "accounts": [
+    "U1534@C1624",
+    "U1534@C2148"
+   ]
+  },
+  {
+   "day": 28,
+   "host": "C307",
+   "n_users": 20,
+   "rare_ntlm_users": 8,
+   "host_score": 1.0,
+   "surprise": 23.73,
+   "accounts": [
+    "U1121@DOM1",
+    "U1616@DOM1",
+    "U2202@DOM1",
+    "U6118@DOM1",
+    "U6361@DOM1",
+    "U741@DOM1",
+    "U8701@DOM1",
+    "U9326@DOM1"
+   ]
+  },
+  {
+   "day": 28,
+   "host": "C5821",
+   "n_users": 9,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.11,
+   "accounts": [
+    "U1939@DOM1",
+    "U2437@DOM1",
+    "U3265@DOM1"
+   ]
+  },
+  {
+   "day": 28,
+   "host": "C24911",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999061,
+   "surprise": 8.55,
+   "accounts": [
+    "U2962@DOM1",
+    "U5145@DOM1"
+   ]
+  },
+  {
+   "day": 28,
+   "host": "C24003",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.75,
+   "accounts": [
+    "U5339@DOM1",
+    "U9198@DOM1"
+   ]
+  },
+  {
+   "day": 28,
+   "host": "C41",
+   "n_users": 4,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998481,
+   "surprise": 7.18,
+   "accounts": [
+    "U2043@DOM1",
+    "U8475@DOM1"
+   ]
+  },
+  {
+   "day": 29,
+   "host": "C307",
+   "n_users": 15,
+   "rare_ntlm_users": 8,
+   "host_score": 1.0,
+   "surprise": 26.66,
+   "accounts": [
+    "U3118@DOM1",
+    "U4147@DOM1",
+    "U5414@DOM1",
+    "U8114@DOM1",
+    "U8591@DOM1",
+    "U8640@DOM1",
+    "U8986@DOM1",
+    "U9343@DOM1"
+   ]
+  },
+  {
+   "day": 29,
+   "host": "C24800",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.76,
+   "accounts": [
+    "U11032@DOM1",
+    "U11609@DOM1",
+    "U9726@DOM1"
+   ]
+  },
+  {
+   "day": 29,
+   "host": "C3937",
+   "n_users": 13,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999598,
+   "surprise": 11.81,
+   "accounts": [
+    "U1499@DOM1",
+    "U2192@DOM1",
+    "U8591@DOM1",
+    "U8986@DOM1"
+   ]
+  },
+  {
+   "day": 29,
+   "host": "C3070",
+   "n_users": 20,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999352,
+   "surprise": 10.14,
+   "accounts": [
+    "U3723@DOM1",
+    "U3737@DOM1",
+    "U6098@DOM1",
+    "U9256@DOM1"
+   ]
+  },
+  {
+   "day": 29,
+   "host": "C25097",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.91,
+   "accounts": [
+    "U1422@DOM1",
+    "U429@DOM1"
+   ]
+  },
+  {
+   "day": 30,
+   "host": "C5821",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.77,
+   "accounts": [
+    "U106@DOM1",
+    "U2607@DOM1",
+    "U8560@DOM1"
+   ]
+  },
+  {
+   "day": 30,
+   "host": "C17052",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.17,
+   "accounts": [
+    "U4353@DOM1",
+    "U662@DOM1"
+   ]
+  },
+  {
+   "day": 30,
+   "host": "C23679",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.36,
+   "accounts": [
+    "U11043@DOM1",
+    "U1383@DOM1"
+   ]
+  },
+  {
+   "day": 30,
+   "host": "C3665",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998615,
+   "surprise": 7.35,
+   "accounts": [
+    "U1762@DOM1",
+    "U8512@DOM1"
+   ]
+  },
+  {
+   "day": 30,
+   "host": "C1480",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998615,
+   "surprise": 7.35,
+   "accounts": [
+    "U1844@DOM1",
+    "U8275@DOM1"
+   ]
+  },
+  {
+   "day": 31,
+   "host": "C2482",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99971,
+   "surprise": 13.57,
+   "accounts": [
+    "U1435@DOM1",
+    "U8214@DOM1",
+    "U9837@DOM1"
+   ]
+  },
+  {
+   "day": 31,
+   "host": "C1249",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999642,
+   "surprise": 12.91,
+   "accounts": [
+    "U1844@DOM1",
+    "U4584@DOM1",
+    "U8533@DOM1"
+   ]
+  },
+  {
+   "day": 31,
+   "host": "C41",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.51,
+   "accounts": [
+    "U1676@DOM1",
+    "U8239@DOM1",
+    "U8607@DOM1"
+   ]
+  },
+  {
+   "day": 31,
+   "host": "C1385",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.12,
+   "accounts": [
+    "U735@DOM1",
+    "U9674@DOM1"
+   ]
+  },
+  {
+   "day": 31,
+   "host": "C3522",
+   "n_users": 4,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999061,
+   "surprise": 8.55,
+   "accounts": [
+    "U11671@DOM1",
+    "U1544@DOM1"
+   ]
+  },
+  {
+   "day": 32,
+   "host": "C5821",
+   "n_users": 11,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 18.22,
+   "accounts": [
+    "U1865@DOM1",
+    "U6588@DOM1",
+    "U6639@DOM1",
+    "U7327@DOM1",
+    "U9881@DOM1"
+   ]
+  },
+  {
+   "day": 32,
+   "host": "C41",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99962,
+   "surprise": 12.21,
+   "accounts": [
+    "U11674@DOM1",
+    "U1629@DOM1",
+    "U1760@DOM1"
+   ]
+  },
+  {
+   "day": 32,
+   "host": "C163",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.64,
+   "accounts": [
+    "U8011@DOM1",
+    "U8550@DOM1"
+   ]
+  },
+  {
+   "day": 32,
+   "host": "C8768",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.99705,
+   "surprise": 5.08,
+   "accounts": [
+    "U10594@DOM1"
+   ]
+  },
+  {
+   "day": 32,
+   "host": "C1333",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.99705,
+   "surprise": 5.08,
+   "accounts": [
+    "U1298@DOM1"
+   ]
+  },
+  {
+   "day": 33,
+   "host": "C24800",
+   "n_users": 7,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 18.39,
+   "accounts": [
+    "U11697@DOM1",
+    "U11708@DOM1",
+    "U11722@DOM1",
+    "U339@DOM1",
+    "U8764@DOM1"
+   ]
+  },
+  {
+   "day": 33,
+   "host": "C1249",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999642,
+   "surprise": 12.48,
+   "accounts": [
+    "U1549@DOM1",
+    "U7340@DOM1",
+    "U8226@DOM1"
+   ]
+  },
+  {
+   "day": 33,
+   "host": "C25241",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999151,
+   "surprise": 8.63,
+   "accounts": [
+    "U1119@DOM1",
+    "U1723@DOM1"
+   ]
+  },
+  {
+   "day": 33,
+   "host": "C25333",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999151,
+   "surprise": 8.63,
+   "accounts": [
+    "U8809@DOM1",
+    "U9745@DOM1"
+   ]
+  },
+  {
+   "day": 33,
+   "host": "C307",
+   "n_users": 13,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999017,
+   "surprise": 8.16,
+   "accounts": [
+    "U5994@DOM1",
+    "U9265@DOM1",
+    "U9962@DOM1"
+   ]
+  },
+  {
+   "day": 34,
+   "host": "C307",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999263,
+   "surprise": 9.5,
+   "accounts": [
+    "U307@DOM1",
+    "U3241@DOM1",
+    "U6616@DOM1"
+   ]
+  },
+  {
+   "day": 34,
+   "host": "C875",
+   "n_users": 10,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 8.85,
+   "accounts": [
+    "U1844@DOM1",
+    "U6750@DOM1",
+    "U8555@DOM1"
+   ]
+  },
+  {
+   "day": 34,
+   "host": "C5821",
+   "n_users": 9,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.16,
+   "accounts": [
+    "U6673@DOM1",
+    "U7215@DOM1",
+    "U9677@DOM1"
+   ]
+  },
+  {
+   "day": 34,
+   "host": "C2809",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999061,
+   "surprise": 8.58,
+   "accounts": [
+    "U1217@DOM1",
+    "U2627@DOM1"
+   ]
+  },
+  {
+   "day": 34,
+   "host": "C23519",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999061,
+   "surprise": 8.58,
+   "accounts": [
+    "U4098@DOM1",
+    "U5214@DOM1"
+   ]
+  },
+  {
+   "day": 35,
+   "host": "C24800",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999285,
+   "surprise": 9.86,
+   "accounts": [
+    "U3603@DOM1",
+    "U6597@DOM1",
+    "U7013@DOM1"
+   ]
+  },
+  {
+   "day": 35,
+   "host": "C13874",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.82,
+   "accounts": [
+    "U11671@DOM1",
+    "U8151@DOM1"
+   ]
+  },
+  {
+   "day": 35,
+   "host": "C25505",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.82,
+   "accounts": [
+    "U2797@DOM1",
+    "U9066@DOM1"
+   ]
+  },
+  {
+   "day": 35,
+   "host": "C25499",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.82,
+   "accounts": [
+    "U6910@DOM1",
+    "U7334@DOM1"
+   ]
+  },
+  {
+   "day": 35,
+   "host": "C23226",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.82,
+   "accounts": [
+    "U6932@DOM1",
+    "U8818@DOM1"
+   ]
+  },
+  {
+   "day": 36,
+   "host": "C1128",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999911,
+   "surprise": 16.14,
+   "accounts": [
+    "U1643@DOM1",
+    "U7830@DOM1",
+    "U8042@DOM1",
+    "U8540@DOM1"
+   ]
+  },
+  {
+   "day": 36,
+   "host": "C627",
+   "n_users": 7,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 14.81,
+   "accounts": [
+    "U6202@DOM1",
+    "U8164@DOM1",
+    "U8208@DOM1",
+    "U8512@DOM1"
+   ]
+  },
+  {
+   "day": 36,
+   "host": "C5778",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.0,
+   "accounts": [
+    "U11509@DOM1",
+    "U4820@DOM1"
+   ]
+  },
+  {
+   "day": 36,
+   "host": "C25676",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.0,
+   "accounts": [
+    "U5587@DOM1",
+    "U6956@DOM1"
+   ]
+  },
+  {
+   "day": 36,
+   "host": "C25709",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.0,
+   "accounts": [
+    "U767@DOM1",
+    "U8809@DOM1"
+   ]
+  },
+  {
+   "day": 37,
+   "host": "C41",
+   "n_users": 7,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 19.91,
+   "accounts": [
+    "U11383@DOM1",
+    "U1656@DOM1",
+    "U1755@DOM1",
+    "U8052@DOM1",
+    "U8219@DOM1"
+   ]
+  },
+  {
+   "day": 37,
+   "host": "C961",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.43,
+   "accounts": [
+    "U8151@DOM1",
+    "U8226@DOM1"
+   ]
+  },
+  {
+   "day": 37,
+   "host": "C1275",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.43,
+   "accounts": [
+    "U7847@DOM1",
+    "U8026@DOM1"
+   ]
+  },
+  {
+   "day": 37,
+   "host": "C1249",
+   "n_users": 4,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.86,
+   "accounts": [
+    "U11671@DOM1",
+    "U8371@DOM1"
+   ]
+  },
+  {
+   "day": 37,
+   "host": "C3522",
+   "n_users": 6,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998481,
+   "surprise": 7.06,
+   "accounts": [
+    "U10146@DOM1",
+    "U10433@DOM1"
+   ]
+  },
+  {
+   "day": 38,
+   "host": "C1424",
+   "n_users": 6,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999017,
+   "surprise": 8.15,
+   "accounts": [
+    "U11671@DOM1",
+    "U735@DOM1"
+   ]
+  },
+  {
+   "day": 38,
+   "host": "C135",
+   "n_users": 7,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.84,
+   "accounts": [
+    "U10339@DOM1",
+    "U11910@DOM1"
+   ]
+  },
+  {
+   "day": 38,
+   "host": "C627",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997229,
+   "surprise": 5.51,
+   "accounts": [
+    "U10330@DOM1"
+   ]
+  },
+  {
+   "day": 38,
+   "host": "C17733",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997229,
+   "surprise": 5.51,
+   "accounts": [
+    "U11376@DOM1"
+   ]
+  },
+  {
+   "day": 38,
+   "host": "C16065",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997229,
+   "surprise": 5.51,
+   "accounts": [
+    "U1582@DOM1"
+   ]
+  },
+  {
+   "day": 39,
+   "host": "C41",
+   "n_users": 6,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99962,
+   "surprise": 12.2,
+   "accounts": [
+    "U10572@DOM1",
+    "U7379@DOM1",
+    "U8345@DOM1"
+   ]
+  },
+  {
+   "day": 39,
+   "host": "C2804",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.74,
+   "accounts": [
+    "U11083@DOM1",
+    "U7951@DOM1",
+    "U8218@DOM1"
+   ]
+  },
+  {
+   "day": 39,
+   "host": "C5821",
+   "n_users": 10,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998212,
+   "surprise": 6.63,
+   "accounts": [
+    "U6257@DOM1",
+    "U8767@DOM1"
+   ]
+  },
+  {
+   "day": 39,
+   "host": "C5875",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.99714,
+   "surprise": 5.26,
+   "accounts": [
+    "U122@DOM1"
+   ]
+  },
+  {
+   "day": 39,
+   "host": "C6442",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.99714,
+   "surprise": 5.26,
+   "accounts": [
+    "U1286@DOM1"
+   ]
+  },
+  {
+   "day": 40,
+   "host": "C135",
+   "n_users": 11,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999642,
+   "surprise": 12.51,
+   "accounts": [
+    "U11822@DOM1",
+    "U8224@DOM1",
+    "U8500@DOM1",
+    "U8539@DOM1"
+   ]
+  },
+  {
+   "day": 40,
+   "host": "C2482",
+   "n_users": 9,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 9.4,
+   "accounts": [
+    "U11259@DOM1",
+    "U1604@DOM1",
+    "U8538@DOM1"
+   ]
+  },
+  {
+   "day": 40,
+   "host": "C15771",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.74,
+   "accounts": [
+    "U3683@DOM1",
+    "U8801@DOM1"
+   ]
+  },
+  {
+   "day": 40,
+   "host": "C23729",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.74,
+   "accounts": [
+    "U717@DOM1",
+    "U7851@DOM1"
+   ]
+  },
+  {
+   "day": 40,
+   "host": "C25952",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998749,
+   "surprise": 7.94,
+   "accounts": [
+    "U2574@DOM1",
+    "U5214@DOM1"
+   ]
+  },
+  {
+   "day": 41,
+   "host": "C5821",
+   "n_users": 10,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999642,
+   "surprise": 12.63,
+   "accounts": [
+    "U1050@DOM1",
+    "U1799@DOM1",
+    "U4543@DOM1",
+    "U9888@DOM1"
+   ]
+  },
+  {
+   "day": 41,
+   "host": "C24800",
+   "n_users": 11,
+   "rare_ntlm_users": 4,
+   "host_score": 0.99962,
+   "surprise": 12.25,
+   "accounts": [
+    "U10052@DOM1",
+    "U11165@DOM1",
+    "U11993@DOM1",
+    "U7795@DOM1"
+   ]
+  },
+  {
+   "day": 41,
+   "host": "C1424",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999307,
+   "surprise": 9.94,
+   "accounts": [
+    "U1652@DOM1",
+    "U8221@DOM1",
+    "U9837@DOM1"
+   ]
+  },
+  {
+   "day": 41,
+   "host": "C3937",
+   "n_users": 10,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99924,
+   "surprise": 8.89,
+   "accounts": [
+    "U162@DOM1",
+    "U2192@DOM1",
+    "U5994@DOM1"
+   ]
+  },
+  {
+   "day": 41,
+   "host": "C25616",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999151,
+   "surprise": 8.61,
+   "accounts": [
+    "U11904@C3131",
+    "U6404@DOM1"
+   ]
+  },
+  {
+   "day": 42,
+   "host": "C2174",
+   "n_users": 27,
+   "rare_ntlm_users": 6,
+   "host_score": 0.999844,
+   "surprise": 14.37,
+   "accounts": [
+    "U1916@DOM1",
+    "U2575@DOM1",
+    "U316@DOM1",
+    "U4803@DOM1",
+    "U7373@DOM1",
+    "U9391@DOM1"
+   ]
+  },
+  {
+   "day": 42,
+   "host": "C1480",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999553,
+   "surprise": 11.32,
+   "accounts": [
+    "U1641@DOM1",
+    "U320@DOM1",
+    "U7208@DOM1"
+   ]
+  },
+  {
+   "day": 42,
+   "host": "C5778",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999441,
+   "surprise": 10.66,
+   "accounts": [
+    "U6077@DOM1",
+    "U7946@DOM1",
+    "U8558@DOM1"
+   ]
+  },
+  {
+   "day": 42,
+   "host": "C135",
+   "n_users": 11,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999039,
+   "surprise": 8.34,
+   "accounts": [
+    "U10330@DOM1",
+    "U11877@DOM1",
+    "U1844@DOM1"
+   ]
+  },
+  {
+   "day": 42,
+   "host": "C26100",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.43,
+   "accounts": [
+    "U1172@DOM1",
+    "U2511@DOM1"
+   ]
+  },
+  {
+   "day": 43,
+   "host": "C627",
+   "n_users": 5,
+   "rare_ntlm_users": 5,
+   "host_score": 1.0,
+   "surprise": 20.32,
+   "accounts": [
+    "U12070@DOM1",
+    "U1756@DOM1",
+    "U1760@DOM1",
+    "U522@DOM1",
+    "U538@DOM1"
+   ]
+  },
+  {
+   "day": 43,
+   "host": "C2482",
+   "n_users": 6,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 14.89,
+   "accounts": [
+    "U1696@DOM1",
+    "U1723@DOM1",
+    "U8169@DOM1",
+    "U8532@DOM1"
+   ]
+  },
+  {
+   "day": 43,
+   "host": "C1385",
+   "n_users": 7,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999844,
+   "surprise": 14.28,
+   "accounts": [
+    "U6394@DOM1",
+    "U8056@DOM1",
+    "U8526@DOM1",
+    "U8572@DOM1"
+   ]
+  },
+  {
+   "day": 43,
+   "host": "C5821",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999285,
+   "surprise": 9.74,
+   "accounts": [
+    "U11165@DOM1",
+    "U11630@DOM1",
+    "U9726@DOM1"
+   ]
+  },
+  {
+   "day": 43,
+   "host": "C3937",
+   "n_users": 15,
+   "rare_ntlm_users": 3,
+   "host_score": 0.998749,
+   "surprise": 7.9,
+   "accounts": [
+    "U1112@DOM1",
+    "U1486@DOM1",
+    "U3473@DOM1"
+   ]
+  },
+  {
+   "day": 44,
+   "host": "C1424",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999933,
+   "surprise": 16.45,
+   "accounts": [
+    "U11383@DOM1",
+    "U7299@DOM1",
+    "U8213@DOM1",
+    "U9774@DOM1"
+   ]
+  },
+  {
+   "day": 44,
+   "host": "C41",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.75,
+   "accounts": [
+    "U1696@DOM1",
+    "U735@DOM1",
+    "U8526@DOM1"
+   ]
+  },
+  {
+   "day": 44,
+   "host": "C136",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.16,
+   "accounts": [
+    "U1723@DOM1",
+    "U748@DOM1"
+   ]
+  },
+  {
+   "day": 44,
+   "host": "C1638",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.16,
+   "accounts": [
+    "U1723@DOM1",
+    "U748@DOM1"
+   ]
+  },
+  {
+   "day": 44,
+   "host": "C26889",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.16,
+   "accounts": [
+    "U1723@DOM1",
+    "U748@DOM1"
+   ]
+  },
+  {
+   "day": 45,
+   "host": "C5821",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999352,
+   "surprise": 10.37,
+   "accounts": [
+    "U5463@DOM1",
+    "U7934@DOM1"
+   ]
+  },
+  {
+   "day": 45,
+   "host": "C41",
+   "n_users": 4,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 8.98,
+   "accounts": [
+    "U6094@DOM1",
+    "U8275@DOM1"
+   ]
+  },
+  {
+   "day": 45,
+   "host": "C1249",
+   "n_users": 6,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999017,
+   "surprise": 8.18,
+   "accounts": [
+    "U11785@DOM1",
+    "U1624@DOM1"
+   ]
+  },
+  {
+   "day": 45,
+   "host": "C135",
+   "n_users": 9,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998615,
+   "surprise": 7.38,
+   "accounts": [
+    "U7316@DOM1",
+    "U735@DOM1"
+   ]
+  },
+  {
+   "day": 45,
+   "host": "C566",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997229,
+   "surprise": 5.53,
+   "accounts": [
+    "U12135@DOM1"
+   ]
+  },
+  {
+   "day": 46,
+   "host": "C1385",
+   "n_users": 7,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.2,
+   "accounts": [
+    "U8217@DOM1",
+    "U8439@DOM1"
+   ]
+  },
+  {
+   "day": 46,
+   "host": "C26409",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997319,
+   "surprise": 5.69,
+   "accounts": [
+    "U11109@DOM1"
+   ]
+  },
+  {
+   "day": 46,
+   "host": "C21628",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997319,
+   "surprise": 5.69,
+   "accounts": [
+    "U1659@DOM1"
+   ]
+  },
+  {
+   "day": 46,
+   "host": "C5892",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997319,
+   "surprise": 5.69,
+   "accounts": [
+    "U1698@DOM1"
+   ]
+  },
+  {
+   "day": 46,
+   "host": "C5252",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997319,
+   "surprise": 5.69,
+   "accounts": [
+    "U1723@DOM1"
+   ]
+  },
+  {
+   "day": 47,
+   "host": "C2482",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.59,
+   "accounts": [
+    "U12070@DOM1",
+    "U7269@DOM1",
+    "U7317@DOM1"
+   ]
+  },
+  {
+   "day": 47,
+   "host": "C5821",
+   "n_users": 6,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999531,
+   "surprise": 11.05,
+   "accounts": [
+    "U10681@DOM1",
+    "U6079@DOM1",
+    "U9298@DOM1"
+   ]
+  },
+  {
+   "day": 47,
+   "host": "C13883",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998481,
+   "surprise": 7.23,
+   "accounts": [
+    "U1041@DOM1",
+    "U1549@DOM1"
+   ]
+  },
+  {
+   "day": 47,
+   "host": "C135",
+   "n_users": 6,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998369,
+   "surprise": 6.87,
+   "accounts": [
+    "U1780@DOM1",
+    "U7847@DOM1"
+   ]
+  },
+  {
+   "day": 47,
+   "host": "C1424",
+   "n_users": 7,
+   "rare_ntlm_users": 2,
+   "host_score": 0.997765,
+   "surprise": 6.57,
+   "accounts": [
+    "U10565@DOM1",
+    "U1537@DOM1"
+   ]
+  },
+  {
+   "day": 48,
+   "host": "C5821",
+   "n_users": 11,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999642,
+   "surprise": 12.48,
+   "accounts": [
+    "U3303@DOM1",
+    "U3872@DOM1",
+    "U4462@DOM1",
+    "U9085@DOM1"
+   ]
+  },
+  {
+   "day": 48,
+   "host": "C1249",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.77,
+   "accounts": [
+    "U2737@DOM1",
+    "U8223@DOM1",
+    "U9833@DOM1"
+   ]
+  },
+  {
+   "day": 48,
+   "host": "C5763",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.73,
+   "accounts": [
+    "U12052@DOM1",
+    "U2510@DOM1"
+   ]
+  },
+  {
+   "day": 48,
+   "host": "C3937",
+   "n_users": 11,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999218,
+   "surprise": 8.78,
+   "accounts": [
+    "U3203@DOM1",
+    "U4541@DOM1",
+    "U7666@DOM1"
+   ]
+  },
+  {
+   "day": 48,
+   "host": "C20226",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.73,
+   "accounts": [
+    "U1723@DOM1",
+    "U4860@DOM1"
+   ]
+  },
+  {
+   "day": 49,
+   "host": "C2804",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.41,
+   "accounts": [
+    "U10581@DOM1",
+    "U1780@DOM1",
+    "U2043@DOM1"
+   ]
+  },
+  {
+   "day": 49,
+   "host": "C2482",
+   "n_users": 9,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999285,
+   "surprise": 9.66,
+   "accounts": [
+    "U12188@DOM1",
+    "U1629@DOM1",
+    "U1928@DOM1"
+   ]
+  },
+  {
+   "day": 49,
+   "host": "C1736",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 8.92,
+   "accounts": [
+    "U1440@DOM1",
+    "U7114@DOM1"
+   ]
+  },
+  {
+   "day": 49,
+   "host": "C26561",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 8.92,
+   "accounts": [
+    "U2507@DOM1",
+    "U5030@DOM1"
+   ]
+  },
+  {
+   "day": 49,
+   "host": "C17554",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 8.92,
+   "accounts": [
+    "U4397@DOM1",
+    "U5213@DOM1"
+   ]
+  },
+  {
+   "day": 50,
+   "host": "C627",
+   "n_users": 4,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999933,
+   "surprise": 16.54,
+   "accounts": [
+    "U10416@DOM1",
+    "U10935@DOM1",
+    "U1624@DOM1",
+    "U1696@DOM1"
+   ]
+  },
+  {
+   "day": 50,
+   "host": "C5763",
+   "n_users": 6,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 14.93,
+   "accounts": [
+    "U11697@DOM1",
+    "U11722@DOM1",
+    "U11993@DOM1",
+    "U12245@DOM1"
+   ]
+  },
+  {
+   "day": 50,
+   "host": "C1102",
+   "n_users": 6,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999419,
+   "surprise": 10.62,
+   "accounts": [
+    "U1643@DOM1",
+    "U6750@DOM1",
+    "U9536@DOM1"
+   ]
+  },
+  {
+   "day": 50,
+   "host": "C2482",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.16,
+   "accounts": [
+    "U1656@DOM1",
+    "U7951@DOM1",
+    "U9536@DOM1"
+   ]
+  },
+  {
+   "day": 50,
+   "host": "C1424",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.16,
+   "accounts": [
+    "U6672@DOM1",
+    "U7840@DOM1",
+    "U8151@DOM1"
+   ]
+  },
+  {
+   "day": 51,
+   "host": "C1249",
+   "n_users": 6,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 15.07,
+   "accounts": [
+    "U10021@DOM1",
+    "U6585@DOM1",
+    "U6773@DOM1",
+    "U8052@DOM1"
+   ]
+  },
+  {
+   "day": 51,
+   "host": "C4724",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99962,
+   "surprise": 11.92,
+   "accounts": [
+    "U10582@C2356",
+    "U5956@DOM1",
+    "U7297@DOM1"
+   ]
+  },
+  {
+   "day": 51,
+   "host": "C875",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999285,
+   "surprise": 9.87,
+   "accounts": [
+    "U12188@DOM1",
+    "U7282@DOM1",
+    "U7317@DOM1"
+   ]
+  },
+  {
+   "day": 51,
+   "host": "C13621",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.83,
+   "accounts": [
+    "U7510@DOM1",
+    "U8602@DOM1"
+   ]
+  },
+  {
+   "day": 51,
+   "host": "C135",
+   "n_users": 13,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999039,
+   "surprise": 8.44,
+   "accounts": [
+    "U1755@DOM1",
+    "U7296@DOM1",
+    "U7314@DOM1"
+   ]
+  },
+  {
+   "day": 52,
+   "host": "C1249",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.99962,
+   "surprise": 11.99,
+   "accounts": [
+    "U10567@DOM1",
+    "U1676@DOM1",
+    "U8225@DOM1"
+   ]
+  },
+  {
+   "day": 52,
+   "host": "C1424",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.18,
+   "accounts": [
+    "U10416@DOM1",
+    "U8142@DOM1"
+   ]
+  },
+  {
+   "day": 52,
+   "host": "C627",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.99924,
+   "surprise": 9.18,
+   "accounts": [
+    "U1842@DOM1",
+    "U6585@DOM1"
+   ]
+  },
+  {
+   "day": 52,
+   "host": "C9002",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997229,
+   "surprise": 5.34,
+   "accounts": [
+    "U157@DOM1"
+   ]
+  },
+  {
+   "day": 52,
+   "host": "C8768",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.997229,
+   "surprise": 5.34,
+   "accounts": [
+    "U1680@DOM1"
+   ]
+  },
+  {
+   "day": 53,
+   "host": "C1249",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999642,
+   "surprise": 12.61,
+   "accounts": [
+    "U735@DOM1",
+    "U8607@DOM1",
+    "U8622@DOM1"
+   ]
+  },
+  {
+   "day": 53,
+   "host": "C2482",
+   "n_users": 3,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999039,
+   "surprise": 8.48,
+   "accounts": [
+    "U7299@DOM1",
+    "U7382@DOM1"
+   ]
+  },
+  {
+   "day": 53,
+   "host": "C5778",
+   "n_users": 5,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998659,
+   "surprise": 7.47,
+   "accounts": [
+    "U1698@DOM1",
+    "U1799@DOM1"
+   ]
+  },
+  {
+   "day": 53,
+   "host": "C961",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.99705,
+   "surprise": 4.99,
+   "accounts": [
+    "U1085@DOM1"
+   ]
+  },
+  {
+   "day": 53,
+   "host": "C17837",
+   "n_users": 1,
+   "rare_ntlm_users": 1,
+   "host_score": 0.99705,
+   "surprise": 4.99,
+   "accounts": [
+    "U1111@DOM1"
+   ]
+  },
+  {
+   "day": 54,
+   "host": "C259",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999598,
+   "surprise": 11.6,
+   "accounts": [
+    "U629@DOM1",
+    "U8546@DOM1",
+    "U9039@DOM1"
+   ]
+  },
+  {
+   "day": 54,
+   "host": "C5821",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999263,
+   "surprise": 9.55,
+   "accounts": [
+    "U3938@DOM1",
+    "U7866@DOM1",
+    "U8767@DOM1"
+   ]
+  },
+  {
+   "day": 54,
+   "host": "C1128",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999151,
+   "surprise": 8.61,
+   "accounts": [
+    "U10001@DOM1",
+    "U6429@DOM1"
+   ]
+  },
+  {
+   "day": 54,
+   "host": "C2809",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999151,
+   "surprise": 8.61,
+   "accounts": [
+    "U10835@DOM1",
+    "U8583@DOM1"
+   ]
+  },
+  {
+   "day": 54,
+   "host": "C5788",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999151,
+   "surprise": 8.61,
+   "accounts": [
+    "U6420@DOM1",
+    "U6696@DOM1"
+   ]
+  },
+  {
+   "day": 55,
+   "host": "C2809",
+   "n_users": 4,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 15.66,
+   "accounts": [
+    "U10182@DOM1",
+    "U1119@DOM1",
+    "U320@DOM1",
+    "U717@DOM1"
+   ]
+  },
+  {
+   "day": 55,
+   "host": "C4047",
+   "n_users": 5,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999866,
+   "surprise": 14.77,
+   "accounts": [
+    "U3129@DOM1",
+    "U3624@DOM1",
+    "U5349@DOM1",
+    "U6969@DOM1"
+   ]
+  },
+  {
+   "day": 55,
+   "host": "C4724",
+   "n_users": 4,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999531,
+   "surprise": 11.16,
+   "accounts": [
+    "U10582@DOM1",
+    "U1305@DOM1",
+    "U1617@DOM1"
+   ]
+  },
+  {
+   "day": 55,
+   "host": "C3070",
+   "n_users": 15,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999352,
+   "surprise": 10.47,
+   "accounts": [
+    "U4230@DOM1",
+    "U747@DOM1",
+    "U8939@DOM1",
+    "U9355@DOM1"
+   ]
+  },
+  {
+   "day": 55,
+   "host": "C3522",
+   "n_users": 5,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999352,
+   "surprise": 10.5,
+   "accounts": [
+    "U10561@DOM1",
+    "U1723@DOM1",
+    "U8523@DOM1"
+   ]
+  },
+  {
+   "day": 56,
+   "host": "C3070",
+   "n_users": 13,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999598,
+   "surprise": 11.69,
+   "accounts": [
+    "U2403@DOM1",
+    "U2517@DOM1",
+    "U2870@DOM1",
+    "U8719@DOM1"
+   ]
+  },
+  {
+   "day": 56,
+   "host": "C27003",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999196,
+   "surprise": 8.66,
+   "accounts": [
+    "U1723@DOM1",
+    "U636@DOM1"
+   ]
+  },
+  {
+   "day": 56,
+   "host": "C1431",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999196,
+   "surprise": 8.66,
+   "accounts": [
+    "U349@DOM1",
+    "U5096@DOM1"
+   ]
+  },
+  {
+   "day": 56,
+   "host": "C3185",
+   "n_users": 4,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998481,
+   "surprise": 7.28,
+   "accounts": [
+    "U1534@C2148",
+    "U1534@C3570"
+   ]
+  },
+  {
+   "day": 56,
+   "host": "C1275",
+   "n_users": 4,
+   "rare_ntlm_users": 2,
+   "host_score": 0.998481,
+   "surprise": 7.28,
+   "accounts": [
+    "U7208@DOM1",
+    "U8219@DOM1"
+   ]
+  },
+  {
+   "day": 57,
+   "host": "C2804",
+   "n_users": 9,
+   "rare_ntlm_users": 4,
+   "host_score": 0.999665,
+   "surprise": 13.22,
+   "accounts": [
+    "U11910@DOM1",
+    "U12070@DOM1",
+    "U1723@DOM1",
+    "U8042@DOM1"
+   ]
+  },
+  {
+   "day": 57,
+   "host": "C3019",
+   "n_users": 3,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999642,
+   "surprise": 12.59,
+   "accounts": [
+    "U1123@DOM1",
+    "U4285@DOM1",
+    "U8599@DOM1"
+   ]
+  },
+  {
+   "day": 57,
+   "host": "C5778",
+   "n_users": 7,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999307,
+   "surprise": 10.08,
+   "accounts": [
+    "U3689@DOM1",
+    "U5192@DOM1",
+    "U6363@DOM1"
+   ]
+  },
+  {
+   "day": 57,
+   "host": "C5821",
+   "n_users": 8,
+   "rare_ntlm_users": 3,
+   "host_score": 0.999285,
+   "surprise": 9.68,
+   "accounts": [
+    "U2411@DOM1",
+    "U6654@DOM1",
+    "U8401@DOM1"
+   ]
+  },
+  {
+   "day": 57,
+   "host": "C627",
+   "n_users": 2,
+   "rare_ntlm_users": 2,
+   "host_score": 0.999218,
+   "surprise": 8.7,
+   "accounts": [
+    "U1723@DOM1",
+    "U8475@DOM1"
+   ]
+  }
+ ]
+}

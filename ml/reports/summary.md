@@ -37,6 +37,14 @@ Bootstrap theo user: trên test, chênh lệch với n_events không phân biệ
 
 Ngưỡng 0.99 tăng recall bằng cách tăng lượng việc; ở cùng lượng việc thì không bắt thêm được.
 
+## Mức user-ngày và tài khoản
+| tập | user-ngày (red) | PR-AUC user-ngày | ROC-AUC user-ngày | alert: user-ngày/ngày | alert: tài khoản bắt | Priority: mục/ngày | Priority: tài khoản bắt | top 10/ngày: tài khoản bắt | top 25/ngày: tài khoản bắt |
+|---|---|---|---|---|---|---|---|---|---|
+| Validation (ngày 8-19) | 9,724 (134) | 0.3054 | 0.9449 | 25.9 | 58/97 | 14.3 | 56/97 | 21/97 | 40/97 |
+| Test (ngày 20-29, đã từng xem) | 9,135 (34) | 0.0348 | 0.9186 | 25.5 | 8/26 | 9.9 | 5/26 | 2/26 | 6/26 |
+
+Điểm user-ngày = điểm cao nhất trong ngày. Tài khoản bắt được = có ít nhất một user-ngày red team được đưa ra.
+
 ## Lượng việc khi vận hành (không có nhãn red team)
 | giai đoạn | alert/ngày | mục Priority/ngày |
 |---|---|---|

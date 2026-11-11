@@ -74,6 +74,10 @@ def edge_features(g: pd.DataFrame) -> pd.DataFrame:
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     g = edge_features(load_edges())
+    full = PROC / "full_user_dst_first.parquet"  # lanl_full_hosts.py: đếm trên toàn bộ LANL, không lấy mẫu
+    if full.exists():
+        ud = pd.read_parquet(full).rename(columns={"dst": "d", "first_win": "win"})
+        g["dst_pop_full"] = count_before(ud, "d", g, "win")
     red = load_df("redteam_subset")
     rk = set(zip(red.user.astype(str), red.src_comp.astype(str), red.dst_comp.astype(str), red.time // 3600))
     g["day"] = g.win // 24
@@ -84,6 +88,8 @@ def main():
     # Hướng "lạ": độ phổ biến thấp là lạ, nên lấy âm
     feats = {"new_pair": v.new_pair, "new_dst_user": v.new_dst_user, "ntlm_ok": v.ntlm_ok, "dst_pop (thấp = lạ)": -v.dst_pop,
              "src_pop (thấp = lạ)": -v.src_pop, "src_new24 (cao = lạ)": v.src_new24}
+    if "dst_pop_full" in v:
+        feats["dst_pop toàn bộ LANL (thấp = lạ)"] = -v.dst_pop_full
     y = v.red.to_numpy()
     rows = []
     for name, x in feats.items():

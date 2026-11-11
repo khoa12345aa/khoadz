@@ -20,3 +20,6 @@ node_modules/
 # kết quả chấm log thật (chứa user/IP lab)
 ml/reports/*_real*
 ml/reports/real_report.md
+# tài khoản web (mật khẩu băm) và nhật ký truy cập
+platform/api/users.json
+platform/api/access.log
