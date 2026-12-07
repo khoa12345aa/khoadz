@@ -84,11 +84,18 @@ Code: `platform/playbook/` (xem README ở đó). Kết quả: `ml/reports/playb
 
 ## Giai đoạn 5. Duyệt hai người và vòng phản hồi IOC (1 ngày)
 
-- [ ] Vai trò: viewer, analyst (điều tra, kết luận, đề xuất hành động), lead (duyệt/từ chối hành động, quản lý IOC, xem kiểm toán), admin (quản trị).
-- [ ] Hành động có tác động (chặn máy, khoá tài khoản) cần lead duyệt; người đề xuất không tự duyệt được.
-- [ ] Lead duyệt "chặn máy nguồn" → máy vào `soc-ioc` → luật IOC bắt mọi hoạt động sau đó từ máy này.
-- [ ] Mọi bước ghi vào `soc-audit`.
+Code: `platform/api/approval.py` (quy trình), các endpoint `/api/soc/*` trong `platform/api/main.py`, `platform/rules/ioc.py`,
+`platform/rules/ioc_replay.py`. Kết quả: `ml/reports/ioc_replay.md`. Giao diện cho các bước này làm ở giai đoạn 6.
+
+- [x] Vai trò: viewer, analyst (điều tra, kết luận, đề xuất hành động), lead (duyệt/từ chối hành động, quản lý IOC, xem kiểm toán), admin (quản trị).
+- [x] Hành động có tác động (chặn máy, khoá tài khoản) cần lead duyệt; người đề xuất hoặc người gửi duyệt không tự duyệt được.
+  Ghi incident kèm kiểm tra phiên bản: hai người duyệt cùng lúc thì một người nhận lỗi 409.
+- [x] Lead duyệt "chặn máy nguồn" → máy vào `soc-ioc` → luật IOC bắt mọi hoạt động sau đó từ máy này (`ioc.py`). Lead thu hồi được IOC.
+- [x] Mọi bước ghi vào `soc-audit` (đề xuất, gửi duyệt, duyệt/từ chối, tạo/thu hồi IOC, kết luận; cả lần tự duyệt bị chặn).
 - **Đo (mô phỏng theo phát lại):** sau khi duyệt IOC, bao nhiêu lần quay lại của kẻ tấn công bị bắt; ghi rõ đây là mô phỏng.
+- **Kết quả (mô phỏng):** validation, lead chỉ duyệt đúng: 1 máy IOC bắt 113/113 tài khoản-ngày red team quay lại
+  (87 không có trong hàng đợi tài khoản), khoảng 4 cảnh báo lành tính/ngày. Nếu lead duyệt mọi đề xuất chặn: 18/19 máy là lành tính,
+  khoảng 2.050 cảnh báo lành tính/ngày, nên bước lead duyệt là cần thiết. Test (đã xem): không máy IOC nào là máy red team.
 
 ## Giai đoạn 6. Bảo mật và giao diện (1–1,5 ngày)
 

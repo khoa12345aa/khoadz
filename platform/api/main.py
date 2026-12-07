@@ -6,7 +6,7 @@
 Cấu hình qua biến môi trường hoặc file .env ở gốc repo: ELASTIC_PASSWORD (bắt buộc), ES_URL,
 ELASTIC_USER, ES_CA_CERT, ALERTS_INDEX, LOGS_INDEX, BASE_DATE, SECURE_COOKIE, AUDIT_STORE (es|file|off).
 Cấu hình đích sau giai đoạn 1 (platform/siem/README.md): ELASTIC_USER=soc_app, LOGS_INDEX=soc-events-lanl, AUDIT_STORE=es.
-Cần đăng nhập (security.py): tạo tài khoản bằng `python security.py add <tên> <viewer|analyst|admin>`.
+Cần đăng nhập (security.py): tạo tài khoản bằng `python security.py add <tên> <viewer|analyst|lead|admin>`.
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import approval as AP
 import evidence as Ev
 import logic as L
 from security import Security
@@ -92,12 +93,14 @@ AUDIT = (A.AuditLog(A.ESStore(es, env("AUDIT_INDEX", "soc-audit")), fallback=HER
 SEC = Security(users_file=Path(env("USERS_FILE", str(HERE / "users.json"))), secure_cookie=env("SECURE_COOKIE", "0") == "1", audit=AUDIT)
 
 
-def audit(action: str, request: Request, target: str | None = None, **detail):
+def audit(action: str, request: Request, target: str | None = None, outcome: str = "success", **detail):
     if AUDIT is not None:
         ip = request.client.host if request.client else None
-        AUDIT.write(action, request.state.user, role=request.state.role, target=target, ip=ip, **detail)
-# Quy tắc quyền: khớp đầu tiên thắng; còn lại cần ít nhất viewer
-SEC.install(app, [("POST", "/api/alerts/status", "analyst"), ("POST", "/api/alerts/", "analyst")])
+        AUDIT.write(action, request.state.user, role=request.state.role, target=target, outcome=outcome, ip=ip, **detail)
+# Quy tắc quyền: khớp đầu tiên thắng; còn lại cần ít nhất viewer. Quy tắc hai người kiểm tra thêm trong approval.py.
+SEC.install(app, [("POST", "/api/alerts/status", "analyst"), ("POST", "/api/alerts/", "analyst"),
+                  ("POST", "/api/soc/approvals/", "lead"), ("POST", "/api/soc/ioc/", "lead"), ("GET", "/api/soc/audit", "lead"),
+                  ("POST", "/api/soc/", "analyst")])
 
 
 @app.exception_handler(TransportError)
@@ -518,6 +521,197 @@ def soc_metrics():
     stat = lambda v: {"n": len(v), "median_hours": round(sorted(v)[len(v) // 2] / 3600, 2) if v else None}  # noqa: E731
     mttd = json.loads(SOC_TIMES.read_text(encoding="utf-8")) if SOC_TIMES.exists() else None
     return {"mtta": stat(ack), "mttr": stat(res), "mttd": mttd}
+
+
+# ---------- Incident, duyệt hai người, IOC (giai đoạn 5) ----------
+SOC_INCIDENTS = env("INCIDENTS_INDEX", "soc-incidents")
+SOC_IOC = env("IOC_INDEX", "soc-ioc")
+REPLAY_BASE = {"lanl": L.parse_ts("2026-10-01T00:00:00Z"), "cert": L.parse_ts("2010-01-01T00:00:00Z")}
+LIST_FIELDS = ["incident_id", "entity", "event", "day", "risk", "status", "verdict", "visible_at", "playbook.kind",
+               "playbook.confidence", "playbook.containment", "actions.status", "actions.impact"]
+
+
+class Note(BaseModel):
+    note: str = Field(default="", max_length=2000)
+    asof: int | None = Field(default=None, ge=0)  # giờ phát lại (giây từ mốc của bộ dữ liệu)
+
+
+class Verdict(Note):
+    value: str
+
+
+class NewAction(Note):
+    type: str
+    target: str = Field(max_length=128)
+
+
+class Decision(Note):
+    decision: str
+
+
+def _now() -> str:
+    return L.iso(datetime.now(timezone.utc))
+
+
+def _replay(inc: dict, asof: int | None) -> str | None:
+    return None if asof is None else L.iso(REPLAY_BASE[inc["event"]["dataset"]] + timedelta(seconds=asof))
+
+
+def _get_incident(incident_id: str) -> tuple[dict, dict]:
+    if not ID_RE.match(incident_id):
+        raise HTTPException(400, "Invalid incident ID")
+    try:
+        r = es.get(index=SOC_INCIDENTS, id=incident_id)
+    except NotFoundError:
+        raise HTTPException(404, "Incident not found") from None
+    return r["_source"], {"if_seq_no": r["_seq_no"], "if_primary_term": r["_primary_term"]}
+
+
+def _save_incident(inc: dict, version: dict):
+    """Ghi lại cả tài liệu, chỉ khi chưa ai sửa từ lúc đọc (chống hai người duyệt cùng lúc)."""
+    try:
+        es.index(index=SOC_INCIDENTS, id=inc["incident_id"], document=inc, refresh="wait_for", **version)
+    except ApiError as e:
+        if getattr(e, "status_code", None) == 409:
+            raise HTTPException(409, "The incident was changed by someone else, reload and try again") from None
+        raise
+
+
+def _workflow(request: Request, step: str, target: str, fn):
+    """Chạy một bước của quy trình; lỗi quy tắc được ghi vào nhật ký kiểm toán."""
+    try:
+        return fn()
+    except AP.Forbidden as e:
+        audit(step, request, target=target, outcome="failure", reason=str(e))
+        raise HTTPException(403, str(e)) from None
+    except AP.Conflict as e:
+        raise HTTPException(409, str(e)) from None
+    except KeyError as e:
+        raise HTTPException(404, str(e.args[0])) from None
+
+
+def _summary(inc: dict) -> dict:
+    acts = inc.get("actions") or []
+    return {**{k: inc.get(k) for k in ("incident_id", "entity", "day", "risk", "status", "verdict", "visible_at")},
+            "dataset": inc["event"]["dataset"], "kind": (inc.get("playbook") or {}).get("kind"),
+            "confidence": (inc.get("playbook") or {}).get("confidence"), "containment": (inc.get("playbook") or {}).get("containment"),
+            "pending": sum(a["status"] == "pending" for a in acts), "proposed_impact": sum(a["status"] == "proposed" and a.get("impact") for a in acts)}
+
+
+@app.get("/api/soc/incidents")
+def soc_incidents(dataset: str = "lanl", day: int | None = Query(default=None, ge=0, le=600), status: str | None = None,
+                  asof: int | None = Query(default=None, ge=0), page: int = Query(default=0, ge=0, le=199)):
+    """Incident của giai đoạn 3; khi phát lại chỉ hiện incident đã hiện ra (visible_at <= giờ phát lại)."""
+    if dataset not in REPLAY_BASE:
+        raise ValueError("dataset must be lanl or cert")
+    if status is not None and status not in AP.INCIDENT_STATUS:
+        raise ValueError(f"status must be one of {AP.INCIDENT_STATUS}")
+    flt = [{"term": {"event.dataset": dataset}}]
+    if day is not None:
+        flt.append({"term": {"day": day}})
+    if status:
+        flt.append({"term": {"status": status}})
+    if asof is not None:
+        flt.append({"range": {"visible_at": {"lte": L.iso(REPLAY_BASE[dataset] + timedelta(seconds=asof))}}})
+    r = es.search(index=SOC_INCIDENTS, query={"bool": {"filter": flt}}, sort=[{"day": "desc"}, {"risk.rank": "asc"}],
+                  from_=page * PAGE, size=PAGE, track_total_hits=True, source=LIST_FIELDS + ["actions.action_id"])
+    return {"total": r["hits"]["total"]["value"], "page": page, "rows": [_summary(x) for x in _sources(r)]}
+
+
+@app.get("/api/soc/incidents/{incident_id}")
+def soc_incident(incident_id: str):
+    return _get_incident(incident_id)[0]
+
+
+@app.post("/api/soc/incidents/{incident_id}/verdict")
+def soc_verdict(incident_id: str, body: Verdict, request: Request):
+    inc, ver = _get_incident(incident_id)
+    new = _workflow(request, "incident_verdict", incident_id, lambda: AP.set_verdict(
+        inc, body.value, request.state.user, request.state.role, _now(), body.note.strip(), _replay(inc, body.asof)))
+    _save_incident(new, ver)
+    audit("incident_verdict", request, target=incident_id, value=body.value, status=new["status"], replay_ts=_replay(inc, body.asof))
+    return _summary(new)
+
+
+@app.post("/api/soc/incidents/{incident_id}/actions")
+def soc_add_action(incident_id: str, body: NewAction, request: Request):
+    inc, ver = _get_incident(incident_id)
+    new, a = _workflow(request, "action_proposed", incident_id, lambda: AP.add_action(
+        inc, body.type, body.target.strip(), request.state.user, request.state.role, _now(), body.note.strip(), _replay(inc, body.asof)))
+    _save_incident(new, ver)
+    audit("action_proposed", request, target=a["action_id"], incident=incident_id, type=a["type"], d3fend=a["d3fend"], object=a["target"])
+    return a
+
+
+@app.post("/api/soc/incidents/{incident_id}/actions/{action_id}/submit")
+def soc_submit(incident_id: str, action_id: str, body: Note, request: Request):
+    inc, ver = _get_incident(incident_id)
+    new, a = _workflow(request, "action_submitted", action_id, lambda: AP.submit(
+        inc, action_id, request.state.user, request.state.role, _now(), body.note.strip(), _replay(inc, body.asof)))
+    _save_incident(new, ver)
+    audit("action_submitted", request, target=action_id, incident=incident_id, type=a["type"], status=a["status"], object=a["target"])
+    return a
+
+
+@app.get("/api/soc/approvals")
+def soc_approvals(dataset: str | None = None):
+    """Hàng đợi duyệt: incident có hành động đang chờ lead."""
+    flt = [{"nested": {"path": "actions", "query": {"term": {"actions.status": "pending"}}}}]
+    if dataset:
+        flt.append({"term": {"event.dataset": dataset}})
+    r = es.search(index=SOC_INCIDENTS, query={"bool": {"filter": flt}}, size=200, sort=[{"day": "asc"}, {"risk.rank": "asc"}])
+    out = []
+    for inc in _sources(r):
+        for a in inc.get("actions") or []:
+            if a["status"] == "pending":
+                out.append({"incident": _summary(inc), "action": a})
+    return {"total": len(out), "rows": out}
+
+
+@app.post("/api/soc/approvals/{incident_id}/{action_id}")
+def soc_decide(incident_id: str, action_id: str, body: Decision, request: Request):
+    inc, ver = _get_incident(incident_id)
+    new, a, ioc = _workflow(request, "action_decided", action_id, lambda: AP.decide(
+        inc, action_id, body.decision, request.state.user, request.state.role, _now(), body.note.strip(), _replay(inc, body.asof)))
+    _save_incident(new, ver)
+    audit("action_" + body.decision, request, target=action_id, incident=incident_id, type=a["type"], object=a["target"],
+          proposed_by=a["proposed"]["by"], submitted_by=(a.get("submitted") or {}).get("by"))
+    if ioc is not None:
+        es.index(index=SOC_IOC, id=ioc["ioc_id"], document=ioc, refresh="wait_for")  # id cố định: ghi lại không tạo bản trùng
+        audit("ioc_created", request, target=ioc["ioc_id"], indicator=ioc["indicator"], incident=incident_id, valid_from=ioc["valid_from"])
+    return {"action": a, "ioc": ioc}
+
+
+@app.get("/api/soc/ioc")
+def soc_ioc_list(active: bool | None = None):
+    q = {"term": {"active": active}} if active is not None else {"match_all": {}}
+    r = es.search(index=SOC_IOC, query=q, size=500, sort=[{"@timestamp": "desc"}])
+    return {"total": len(r["hits"]["hits"]), "rows": _sources(r)}
+
+
+@app.post("/api/soc/ioc/{ioc_id}/revoke")
+def soc_ioc_revoke(ioc_id: str, body: Note, request: Request):
+    if not ID_RE.match(ioc_id):
+        raise HTTPException(400, "Invalid IOC ID")
+    try:
+        r = es.get(index=SOC_IOC, id=ioc_id)
+    except NotFoundError:
+        raise HTTPException(404, "IOC not found") from None
+    new = _workflow(request, "ioc_revoked", ioc_id, lambda: AP.revoke_ioc(r["_source"], request.state.user, request.state.role,
+                                                                          _now(), body.note.strip()))
+    es.index(index=SOC_IOC, id=ioc_id, document=new, refresh="wait_for", if_seq_no=r["_seq_no"], if_primary_term=r["_primary_term"])
+    audit("ioc_revoked", request, target=ioc_id, indicator=new["indicator"], note=body.note.strip())
+    return new
+
+
+@app.get("/api/soc/audit")
+def soc_audit(limit: int = Query(default=200, ge=1, le=2000)):
+    """Nhật ký kiểm toán (lead): các bản ghi mới nhất và kết quả kiểm tra toàn bộ chuỗi băm."""
+    if AUDIT is None:
+        return {"available": False}
+    rows = AUDIT.store.all()
+    problems = A.verify(rows)
+    return {"available": True, "total": len(rows), "chain_ok": not problems, "problems": problems[:20], "rows": rows[-limit:][::-1]}
 
 
 app.mount("/", StaticFiles(directory=HERE.parent / "web", html=True), name="web")

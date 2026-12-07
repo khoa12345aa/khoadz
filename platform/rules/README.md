@@ -39,6 +39,14 @@ $py = "..\..\ml\.venv\Scripts\python.exe"
 & $py -m unittest test_detections
 & $py tune.py                   # -> thresholds.json
 & $py evaluate.py [--push]      # -> ml/reports/rules_eval.md; --push ghi cảnh báo vào soc-alerts
+& $py ioc.py [--push]           # luật IOC trên các máy lead đã duyệt (soc-ioc); --push ghi cảnh báo vào soc-alerts
+& $py ioc_replay.py             # MÔ PHỎNG vòng IOC bằng phát lại -> ml/reports/ioc_replay.md
 ```
+
+## Vòng phản hồi IOC (giai đoạn 5)
+
+Lead duyệt hành động "chặn máy nguồn" trên web → máy được ghi vào `soc-ioc` (có người đề xuất, người duyệt, thời điểm hiệu lực)
+→ `ioc.py` chạy luật `lanl_ioc_source_activity` (ngưỡng cố định 1) trên mọi hoạt động từ máy đó, kể từ ngày đầy đủ đầu tiên
+sau lúc duyệt. Lead thu hồi IOC thì máy không còn bị xét ở lần quét sau.
 
 LANL chạy trên toàn bộ 1,05 tỷ sự kiện (bản gộp theo ngày ở `ml/data/processed/lanl_v2_raw`), không phải mẫu.

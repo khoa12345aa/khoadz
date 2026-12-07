@@ -1,10 +1,11 @@
 """Đăng nhập, phân quyền, chống CSRF, header bảo mật và nhật ký truy cập cho API.
 
 Tài khoản lưu ở platform/api/users.json (không commit), mật khẩu băm bằng scrypt có salt riêng.
-Ba vai trò:
+Bốn vai trò, vai trò sau có mọi quyền của vai trò trước:
   viewer   chỉ xem
-  analyst  xem, đổi trạng thái alert, chạy Agent (khi alert chưa có kết quả)
-  admin    như analyst, thêm chạy lại Agent dù đã có kết quả (tốn phí API)
+  analyst  đổi trạng thái alert, chạy Agent (khi alert chưa có kết quả), kết luận incident, đề xuất và gửi duyệt hành động
+  lead     duyệt/từ chối hành động có tác động (không duyệt hành động do chính mình đề xuất/gửi), quản lý IOC, xem nhật ký kiểm toán
+  admin    như lead, thêm chạy lại Agent dù đã có kết quả (tốn phí API)
 
 Phiên đăng nhập giữ trong bộ nhớ, cookie HttpOnly + SameSite=Strict. Mọi request ghi (POST) phải kèm
 header X-CSRF-Token khớp với phiên. Sai mật khẩu 5 lần trong 5 phút thì khoá tài khoản đó 5 phút.
@@ -12,7 +13,7 @@ Sự kiện đăng nhập, đăng xuất, từ chối quyền được ghi vào 
 (platform/siem/audit.py: index soc-audit hoặc file), hoặc access.log nếu không cấu hình nhật ký kiểm toán.
 
 Tạo tài khoản:
-  python security.py add <tên> <viewer|analyst|admin>     # hỏi mật khẩu, không hiện trên màn hình
+  python security.py add <tên> <viewer|analyst|lead|admin>     # hỏi mật khẩu, không hiện trên màn hình
   python security.py list
 """
 from __future__ import annotations
@@ -35,7 +36,7 @@ from pydantic import BaseModel, Field
 HERE = Path(__file__).resolve().parent
 USERS_FILE = HERE / "users.json"
 ACCESS_LOG = HERE / "access.log"
-ROLES = ("viewer", "analyst", "admin")
+ROLES = ("viewer", "analyst", "lead", "admin")
 RANK = {r: i for i, r in enumerate(ROLES)}
 COOKIE = "ueba_session"
 SESSION_TTL = 8 * 3600

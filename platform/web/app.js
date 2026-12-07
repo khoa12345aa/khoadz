@@ -11,7 +11,7 @@ const PRIORITY_CLS = { high: 'badge-critical', medium: 'badge-medium', low: 'bad
 
 let health = { agent_ready: false, alert_days: [0, 0], analyst: '', role: 'viewer' };
 let me = null; // phiên đăng nhập: { user, role, csrf }
-const ROLE_RANK = { viewer: 0, analyst: 1, admin: 2 };
+const ROLE_RANK = { viewer: 0, analyst: 1, lead: 2, admin: 3 };
 const can = role => !!me && ROLE_RANK[me.role] >= ROLE_RANK[role];
 let routeToken = 0;
 const clock = { t: 0, start: 0, end: 0, playing: false, timer: null };

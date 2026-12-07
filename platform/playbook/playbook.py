@@ -17,7 +17,6 @@ import argparse
 import json
 import os
 import sys
-import uuid
 from pathlib import Path
 
 import numpy as np
@@ -28,44 +27,23 @@ ROOT = HERE.parents[1]
 PROC = ROOT / "ml" / "data" / "processed"
 REPORTS = ROOT / "ml" / "reports"
 INCIDENTS = PROC / "risk_incidents_v3.jsonl"
-D3FEND = json.loads((HERE / "d3fend_map.json").read_text(encoding="utf-8"))["map"]
+PLAYBOOKS = PROC / "playbooks_v3.jsonl"  # incident + playbook + actions, cho phát lại IOC (giai đoạn 5); ngoài repo
 sys.path.insert(0, str(ROOT / "platform" / "rules"))
+sys.path.insert(0, str(HERE))
+import actions as A  # noqa: E402
+from actions import ACTIONS, D3FEND, check_actions  # noqa: E402,F401
 import datasets as D  # noqa: E402
 import engine as E  # noqa: E402
 
-NS = uuid.UUID("5d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d")
 BENIGN_MAX = 0.10
 MAX_ACTION_TARGETS = 10
 
-# loại hành động -> (kỹ thuật ATT&CK, kỹ thuật D3FEND, có tác động, mô tả)
-ACTIONS = {
-    "block_host": ("T1021", "D3-NTF", True, "Chặn lưu lượng mạng của máy nguồn"),
-    "revoke_credentials": ("T1550", "D3-CR", True, "Thu hồi thông tin xác thực (vé Kerberos, hash) của tài khoản"),
-    "lock_account": ("T1078", "D3-AL", True, "Khoá tài khoản"),
-    "restrict_usb": ("T1052.001", "D3-IOPR", True, "Chặn cổng USB trên máy của nhân viên"),
-    "block_outbound": ("T1567", "D3-OTF", True, "Lọc lưu lượng ra ngoài tới domain hiếm"),
-    "filter_email": ("T1114", "D3-EF", True, "Lọc email kèm tệp gửi ra ngoài công ty"),
-    "monitor_account": ("T1078", "D3-DAM", False, "Theo dõi hoạt động của tài khoản"),
-    "monitor_host": ("T1021", "D3-CAA", False, "Theo dõi các kết nối từ máy"),
-}
 LANL_BASE_TECH = ["T1021", "T1078", "T1550"]
 CERT_BASE_TECH = ["T1078", "T1052.001", "T1567", "T1114"]
 
 
-def check_actions(actions: list[dict]) -> None:
-    """Mã D3FEND của mỗi hành động phải nằm trong ánh xạ chính thức của kỹ thuật ATT&CK gắn với nó."""
-    for a in actions:
-        ids = {d["id"] for d in D3FEND.get(a["attack"], [])}
-        if a["d3fend"] not in ids:
-            raise ValueError(f"{a['type']}: {a['d3fend']} không nằm trong ánh xạ D3FEND của {a['attack']}")
-
-
 def action(inc: dict, kind: str, target: str, note: str) -> dict:
-    attack, d3, impact, label = ACTIONS[kind]
-    return {"action_id": str(uuid.uuid5(NS, f"{inc['incident_id']}|{kind}|{target}")), "type": kind, "target": target,
-            "attack": attack, "d3fend": d3, "d3fend_label": next(d["label"] for d in D3FEND[attack] if d["id"] == d3),
-            "impact": impact, "status": "proposed", "description": label,
-            "proposed": {"by": "playbook", "at": inc["visible_at"], "note": note}}
+    return A.action(inc["incident_id"], kind, target, note, by="playbook", at=inc["visible_at"])
 
 
 def techniques(inc: dict, rules: dict, base: list[str]) -> list[str]:
@@ -217,6 +195,9 @@ def main():
                       "d3fend_checked": len(acts)}
     (REPORTS / "playbook_eval.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     write_report(res)
+    with PLAYBOOKS.open("w", encoding="utf-8") as f:
+        for i in incs:
+            f.write(json.dumps({**i, **out[i["incident_id"]]}, ensure_ascii=False) + "\n")
     if a.push:
         push(incs, out)
 
