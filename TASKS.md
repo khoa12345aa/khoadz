@@ -30,7 +30,7 @@ lưu dữ liệu LANL + alert. Log Win/Linux trong ELK là của project endpoin
 - [x] Tool: log trong cửa sổ, lịch sử user, baseline user/peer, alert cũ của user (bộ nhớ), tra MITRE
 - [x] Output `agent_analysis` đúng schema, ghi ngược vào `alerts-ueba`
 
-## 5. API + Web (thay cho Kibana dashboard, theo thiết kế `SIEM LANL.html`)
+## 5. API + Web (thay cho Kibana dashboard, theo bản phác giao diện, không đưa vào repo)
 
 - [x] FastAPI `platform/api`: dashboard, list/chi tiết alert, đổi trạng thái (có nhật ký), tra log, trace phiên
 - [x] Web `platform/web`: Dashboard, Alert, Chi tiết, Xử lý, Tra log + Trace
