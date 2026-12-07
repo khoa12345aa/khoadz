@@ -404,6 +404,21 @@ function initClock() {
   byId('clkEnd').addEventListener('click', () => { stopClock(); setClock(clock.end); });
   drawClock();
 }
+async function renderCert(tok) {
+  const d = await api('cert');
+  if (tok !== routeToken) return;
+  if (!d.available) { view.innerHTML = '<div class="panel state">Run ml/src/cert_eval2.py to produce CERT results.</div>'; return; }
+  const tbl = (cols, rows) => `<div class="tbl" style="--cols:${cols.length}"><div class="tr head" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(c => `<span>${esc(c)}</span>`).join('')}</div>${rows.map(r => `<div class="tr" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(c => `<span style="white-space:normal">${esc(r[c] ?? '')}</span>`).join('')}</div>`).join('')}</div>`;
+  const selCols = ['ứng viên', 'PR-AUC validation', 'ROC-AUC validation', 'ghi chú'];
+  const testCols = ['mô hình', 'PR-AUC', 'ROC-AUC', 'lift', 'alert/ngày', 'insider bắt ở ngưỡng', 'top 2/ngày', 'top 5/ngày'];
+  const [g, lo, hi] = d.gain_val;
+  view.innerHTML = `<div class="chips" style="gap:12px"><h1 style="font-size:20px">Insider threat (CERT r4.2)</h1></div>
+    <section class="panel"><div class="panel-h"><h2>About this dataset</h2></div><div class="panel-b prose">
+      1,000 simulated employees, 5 log sources (logon, USB, file, email, web), 70 insiders in 3 scenarios. Unsupervised: labels are only used to choose the model on validation and to evaluate.
+      Only aggregate metrics are shown (dataset licence). Test days (from 2010-09-01) have been looked at before, so treat them as optimistic.</div></section>
+    <section class="panel"><div class="panel-h"><h2>Model selected on validation: ${esc(d.selected)}</h2><span class="sub">Gain over the previous model: ${dec(g, 4)} PR-AUC, 95% CI [${dec(lo, 4)}, ${dec(hi, 4)}]</span></div><div class="panel-b">${tbl(selCols, d.selection)}</div></section>
+    <section class="panel"><div class="panel-h"><h2>Test results (seen)</h2><span class="sub">KB1 USB + upload after hours · KB2 slow data theft before leaving · KB3 disgruntled admin</span></div><div class="panel-b">${tbl(testCols, d.test)}</div></section>`;
+}
 async function route() {
   const tok = ++routeToken;
   hideTip();
@@ -423,6 +438,7 @@ async function route() {
     else if (name === 'alerts') { applyAlertParams(search); await renderAlerts(tok); }
     else if (name === 'alert' && parts[1]) await renderInvestigate(tok, parts[1]);
     else if (name === 'logs') { applyLogParams(search); await renderLogs(tok); }
+    else if (name === 'cert') await renderCert(tok);
     else view.innerHTML = '<div class="panel state">Page not found.</div>';
   } catch (e) { if (tok === routeToken) showError(e); }
 }

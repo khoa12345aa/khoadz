@@ -435,6 +435,16 @@ def trace(alert: str):
 
 SOC_TIMES = ROOT / "ml" / "reports" / "soc_times.json"
 INCIDENTS = ROOT / "ml" / "reports" / "incidents.json"
+CERT_RESULTS = ROOT / "ml" / "reports" / "cert2.json"
+
+
+@app.get("/api/cert")
+def cert_results():
+    """Kết quả CERT r4.2 (ml/src/cert_eval2.py). Chỉ chỉ số tổng hợp, không có user hay sự kiện (giấy phép CERT)."""
+    if not CERT_RESULTS.exists():
+        return {"available": False}
+    d = json.loads(CERT_RESULTS.read_text(encoding="utf-8"))
+    return {"available": True, "selected": d["selected"], "gain_val": d["gain_val"], "selection": d["selection"], "test": d["test"]}
 
 
 @app.get("/api/incidents")
