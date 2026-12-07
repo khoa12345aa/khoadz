@@ -56,11 +56,17 @@ Code: `platform/rules/` (xem README ở đó). Kết quả: `ml/reports/rules_ev
 
 ## Giai đoạn 3. Điểm rủi ro luật + ML và gộp cảnh báo (0,5–1 ngày)
 
-- [ ] Điểm luật = trọng số theo mức độ × hệ số độ ồn (luật bắn nhiều ở train bị giảm, luật hiếm được tăng).
-- [ ] R(ngày) = R(hôm trước) × decay + Σ điểm luật + điểm ML; tham số chọn trên validation.
-- [ ] Hàng đợi: LANL 25 tài khoản + 5 máy/ngày; CERT 5 nhân viên/ngày.
-- [ ] Gộp cảnh báo lặp (cùng luật, cùng thực thể, cùng máy, cùng ngày → một dòng ×N).
+Code: `platform/risk/` (xem README ở đó). Kết quả: `ml/reports/risk_v3.md`.
+
+- [x] Điểm luật = trọng số theo mức độ × hệ số độ ồn (luật bắn nhiều ở train bị giảm, luật hiếm được tăng).
+- [x] R(ngày) = R(hôm trước) × decay + Σ điểm luật + điểm ML; tham số chọn trên validation.
+- [x] Hàng đợi: LANL 25 tài khoản + 5 máy/ngày; CERT 5 nhân viên/ngày. Incident ghi vào `soc-incidents` (3.270 incident, có `alert_ids` trỏ tới `soc-alerts`).
+- [x] Gộp cảnh báo lặp (cùng luật, cùng thực thể, cùng ngày → tính điểm một lần, ghi số lần ×N).
 - **Đo:** chỉ luật / chỉ ML / luật + ML / bỏ hệ số độ ồn, trên validation; test ghi là đã xem.
+- **Kết quả:** LANL gộp (25 tài khoản + tài khoản của 5 máy nguồn), luật + ML: validation 94/97 tài khoản với 44,8 tài khoản/ngày
+  (mốc cũ chỉ ML: 94/97 với 47/ngày); test (đã xem) 16/26 (mốc cũ 12/26). Phần tăng đến từ hàng đợi máy nguồn.
+  Hàng đợi tài khoản riêng và CERT (12/25 insider trên validation): luật không thêm được gì so với chỉ ML.
+  Hệ số độ ồn không đổi kết quả đo được.
 
 ## Giai đoạn 4. Playbook điều tra và D3FEND (1,5–2 ngày)
 

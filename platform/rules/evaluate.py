@@ -22,29 +22,13 @@ import pandas as pd
 import datasets as D
 import engine as E
 import labels
+from run import run_all
 
 HERE = Path(__file__).resolve().parent
 REPORTS = HERE.parents[1] / "ml" / "reports"
 NS = uuid.UUID("0b7d6a52-3c1e-4e0f-9a8b-7c6d5e4f3a21")
 LANL_BASE = datetime(2026, 10, 1, tzinfo=timezone.utc)
 CERT_BASE = datetime(2010, 1, 1, tzinfo=timezone.utc)
-
-
-def run_all(rules: dict[str, E.Rule]) -> dict[str, pd.DataFrame]:
-    """Cảnh báo của mọi luật trên toàn bộ ngày đánh giá (train, validation, test) theo từng sản phẩm."""
-    out = {}
-    for product in ("lanl", "cert"):
-        rs = [r for r in rules.values() if r.logsource["product"] == product]
-        frames = D.load(product, {r.logsource["service"] for r in rs})
-        sp = D.SPLITS[product]
-        span = (sp["train"][0], sp["test"][1])
-        parts = []
-        for r in rs:
-            a = E.alerts(r, frames[r.logsource["service"]], span, ioc=set())
-            a["entity_type"] = r.entity
-            parts.append(a)
-        out[product] = pd.concat(parts, ignore_index=True)
-    return out
 
 
 def split_of(day: int, sp: dict) -> str | None:

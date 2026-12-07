@@ -1,0 +1,338 @@
+{
+  "lanl_user": {
+    "rules": {
+      "params": {
+        "decay": 0.85,
+        "ml_weight": 0,
+        "ml_floor": 0.99,
+        "rule_scale": 1.0
+      },
+      "val": {
+        "entities": 9,
+        "bad_entities": 97,
+        "entity_days": 15,
+        "bad_entity_days": 134,
+        "listed_per_day": 25.0
+      },
+      "test": {
+        "entities": 3,
+        "bad_entities": 26,
+        "entity_days": 7,
+        "bad_entity_days": 34,
+        "listed_per_day": 25.0
+      }
+    },
+    "ml": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 20,
+        "ml_floor": 0.99,
+        "rule_scale": 0.0
+      },
+      "val": {
+        "entities": 24,
+        "bad_entities": 97,
+        "entity_days": 32,
+        "bad_entity_days": 134,
+        "listed_per_day": 25.0
+      },
+      "test": {
+        "entities": 4,
+        "bad_entities": 26,
+        "entity_days": 9,
+        "bad_entity_days": 34,
+        "listed_per_day": 25.0
+      }
+    },
+    "rules_ml": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 160,
+        "ml_floor": 0.99,
+        "rule_scale": 0.1
+      },
+      "val": {
+        "entities": 24,
+        "bad_entities": 97,
+        "entity_days": 32,
+        "bad_entity_days": 134,
+        "listed_per_day": 25.0
+      },
+      "test": {
+        "entities": 4,
+        "bad_entities": 26,
+        "entity_days": 9,
+        "bad_entity_days": 34,
+        "listed_per_day": 25.0
+      }
+    },
+    "rules_ml_flat": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 160,
+        "ml_floor": 0.99,
+        "rule_scale": 0.1
+      },
+      "val": {
+        "entities": 24,
+        "bad_entities": 97,
+        "entity_days": 32,
+        "bad_entity_days": 134,
+        "listed_per_day": 25.0
+      },
+      "test": {
+        "entities": 4,
+        "bad_entities": 26,
+        "entity_days": 9,
+        "bad_entity_days": 34,
+        "listed_per_day": 25.0
+      }
+    }
+  },
+  "lanl_host": {
+    "rules": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 0,
+        "ml_floor": 0.99,
+        "rule_scale": 1.0
+      },
+      "val": {
+        "entities": 1,
+        "bad_entities": 3,
+        "entity_days": 5,
+        "bad_entity_days": 11,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 1,
+        "bad_entities": 2,
+        "entity_days": 2,
+        "bad_entity_days": 10,
+        "listed_per_day": 5.0
+      }
+    },
+    "ml": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 20,
+        "ml_floor": 0.99,
+        "rule_scale": 0.0
+      },
+      "val": {
+        "entities": 1,
+        "bad_entities": 3,
+        "entity_days": 3,
+        "bad_entity_days": 11,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 0,
+        "bad_entities": 2,
+        "entity_days": 0,
+        "bad_entity_days": 10,
+        "listed_per_day": 5.0
+      }
+    },
+    "rules_ml": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 20,
+        "ml_floor": 0.95,
+        "rule_scale": 0.25
+      },
+      "val": {
+        "entities": 1,
+        "bad_entities": 3,
+        "entity_days": 5,
+        "bad_entity_days": 11,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 1,
+        "bad_entities": 2,
+        "entity_days": 4,
+        "bad_entity_days": 10,
+        "listed_per_day": 5.0
+      }
+    },
+    "rules_ml_flat": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 20,
+        "ml_floor": 0.95,
+        "rule_scale": 0.25
+      },
+      "val": {
+        "entities": 1,
+        "bad_entities": 3,
+        "entity_days": 5,
+        "bad_entity_days": 11,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 1,
+        "bad_entities": 2,
+        "entity_days": 4,
+        "bad_entity_days": 10,
+        "listed_per_day": 5.0
+      }
+    }
+  },
+  "cert_user": {
+    "rules": {
+      "params": {
+        "decay": 0.85,
+        "ml_weight": 0,
+        "ml_floor": 0.99,
+        "rule_scale": 1.0
+      },
+      "val": {
+        "entities": 10,
+        "bad_entities": 25,
+        "entity_days": 21,
+        "bad_entity_days": 309,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 24,
+        "bad_entities": 54,
+        "entity_days": 47,
+        "bad_entity_days": 634,
+        "listed_per_day": 5.0
+      }
+    },
+    "ml": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 20,
+        "ml_floor": 0.99,
+        "rule_scale": 0.0
+      },
+      "val": {
+        "entities": 12,
+        "bad_entities": 25,
+        "entity_days": 33,
+        "bad_entity_days": 309,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 27,
+        "bad_entities": 54,
+        "entity_days": 59,
+        "bad_entity_days": 634,
+        "listed_per_day": 5.0
+      }
+    },
+    "rules_ml": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 20,
+        "ml_floor": 0.99,
+        "rule_scale": 0.1
+      },
+      "val": {
+        "entities": 12,
+        "bad_entities": 25,
+        "entity_days": 33,
+        "bad_entity_days": 309,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 27,
+        "bad_entities": 54,
+        "entity_days": 59,
+        "bad_entity_days": 634,
+        "listed_per_day": 5.0
+      }
+    },
+    "rules_ml_flat": {
+      "params": {
+        "decay": 0.5,
+        "ml_weight": 20,
+        "ml_floor": 0.99,
+        "rule_scale": 0.1
+      },
+      "val": {
+        "entities": 12,
+        "bad_entities": 25,
+        "entity_days": 33,
+        "bad_entity_days": 309,
+        "listed_per_day": 5.0
+      },
+      "test": {
+        "entities": 27,
+        "bad_entities": 54,
+        "entity_days": 59,
+        "bad_entity_days": 634,
+        "listed_per_day": 5.0
+      }
+    }
+  },
+  "lanl_combined": {
+    "rules": {
+      "val": {
+        "entities": 94,
+        "bad_entities": 97,
+        "entity_days": 106,
+        "bad_entity_days": 134,
+        "listed_per_day": 33.4
+      },
+      "test": {
+        "entities": 13,
+        "bad_entities": 26,
+        "entity_days": 17,
+        "bad_entity_days": 34,
+        "listed_per_day": 26.4
+      }
+    },
+    "ml": {
+      "val": {
+        "entities": 48,
+        "bad_entities": 97,
+        "entity_days": 58,
+        "bad_entity_days": 134,
+        "listed_per_day": 41.2
+      },
+      "test": {
+        "entities": 4,
+        "bad_entities": 26,
+        "entity_days": 9,
+        "bad_entity_days": 34,
+        "listed_per_day": 38.9
+      }
+    },
+    "rules_ml": {
+      "val": {
+        "entities": 94,
+        "bad_entities": 97,
+        "entity_days": 114,
+        "bad_entity_days": 134,
+        "listed_per_day": 44.8
+      },
+      "test": {
+        "entities": 16,
+        "bad_entities": 26,
+        "entity_days": 21,
+        "bad_entity_days": 34,
+        "listed_per_day": 38.3
+      }
+    },
+    "rules_ml_flat": {
+      "val": {
+        "entities": 94,
+        "bad_entities": 97,
+        "entity_days": 114,
+        "bad_entity_days": 134,
+        "listed_per_day": 44.7
+      },
+      "test": {
+        "entities": 16,
+        "bad_entities": 26,
+        "entity_days": 21,
+        "bad_entity_days": 34,
+        "listed_per_day": 38.3
+      }
+    }
+  }
+}
