@@ -11,9 +11,9 @@ Lập ngày 07/12/2026. Làm trên nhánh local `feat/soc-expansion`, mỗi giai
 
 ## Giai đoạn 0. Dọn repo (0,5 giờ)
 
-- [ ] Commit các thay đổi đang dở (trang CERT trên web, bản Word tiến độ, PLAN_v2, FROZEN_v2*), sau khi xem nội dung từng file.
-- [ ] Gắn tag: `v1-frozen` (bed7bf5), `v1-clean-tests`, `v2-frozen`.
-- [ ] Tạo nhánh `feat/soc-expansion`.
+- [x] Commit các thay đổi đang dở (trang CERT trên web, bản Word tiến độ, PLAN_v2, FROZEN_v2*), sau khi xem nội dung từng file.
+- [x] Gắn tag: `v1-frozen` (bed7bf5), `v1-clean-tests`, `v2-frozen`.
+- [x] Tạo nhánh `feat/soc-expansion`.
 - [ ] Quyết định giữ hay bỏ `SIEM LANL.html`.
 
 ## Giai đoạn 1. Nền SIEM (1 ngày)
