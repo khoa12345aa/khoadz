@@ -5,3 +5,24 @@
 ml/FROZEN.sha256 -text
 ml/freeze_proof/** -text
 ml/FROZEN_inject.sha256 -text
+# File đã được băm và đóng dấu thời gian (FROZEN*.sha256): giữ nguyên byte, không đổi xuống dòng
+ml/FROZEN_v2.md -text
+ml/PLAN_v2.md -text
+ml/FROZEN_v2*.sha256 -text
+ml/reports/incidents.json -text
+ml/src/cert_clean_test.py -text
+ml/src/cert_eval.py -text
+ml/src/cert_eval2.py -text
+ml/src/cert_load.py -text
+ml/src/common.py -text
+ml/src/features.py -text
+ml/src/inject_eval.py -text
+ml/src/lanl_full_userday.py -text
+ml/src/lanl_pivot.py -text
+ml/src/lanl_userday_model.py -text
+ml/src/lanl_userday_v2.py -text
+ml/src/models.py -text
+ml/src/rarity.py -text
+ml/src/risk_incidents.py -text
+ml/src/train.py -text
+ml/src/v2_*.py -text
