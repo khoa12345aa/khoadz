@@ -1,0 +1,54 @@
+title: First Use of Removable Media by an Employee
+id: c1f53f5f-11b2-5852-809e-25b6a90a9767
+name: cert_first_usb_use_events
+status: experimental
+description: An employee connects a USB device for the first time since the start
+  of the logs.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.exfiltration
+- attack.t1052.001
+logsource:
+  product: cert
+  service: device
+detection:
+  selection:
+    event.action: usb-connect
+  condition: selection
+falsepositives:
+- New hardware issued to the employee
+level: medium
+---
+title: First Use of Removable Media by an Employee
+id: b571a281-3c99-524e-b3fd-445eda743cee
+name: cert_first_usb_use
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - cert_first_usb_use_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

@@ -1,0 +1,60 @@
+title: Service or Batch Logon to New Host
+id: 055d2840-f7d6-5745-b550-9b1e86cdb4e8
+name: lanl_new_service_batch_logon_events
+status: experimental
+description: A user account performs a Service or Batch logon (service install, scheduled
+  task) on a host for the first time.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.execution
+- attack.persistence
+- attack.t1053.005
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    lanl.logon_type:
+    - Service
+    - Batch
+  condition: selection
+falsepositives:
+- Deployment of a new scheduled job
+level: medium
+---
+title: Service or Batch Logon to New Host
+id: bfa4ae59-6996-5ade-bdeb-7c49b4131ab4
+name: lanl_new_service_batch_logon
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - lanl_new_service_batch_logon_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+  - destination.address
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

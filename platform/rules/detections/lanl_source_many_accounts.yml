@@ -1,0 +1,64 @@
+title: Many Accounts From One Source Host
+id: 4f88f9ac-8a31-5afc-997b-3c8ac04c09f7
+name: lanl_source_many_accounts_events
+status: experimental
+description: One source host authenticates remotely with many different user accounts
+  in one day (credential reuse after dumping).
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.t1550
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+  condition: selection
+falsepositives:
+- Terminal servers, jump hosts, shared lab machines
+level: high
+---
+title: Many Accounts From One Source Host
+id: 35ef963a-b477-5107-ab8d-c4aabadc2055
+name: lanl_source_many_accounts
+status: experimental
+correlation:
+  type: value_count
+  rules:
+  - lanl_source_many_accounts_events
+  group-by:
+  - source.address
+  timespan: 1d
+  condition:
+    field: user.name
+    gte: auto
+  soc_entity: source.address
+level: high
+tuning:
+  candidates:
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 12
+  - 15
+  - 20
+  - 25
+  - 30
+  - 40
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

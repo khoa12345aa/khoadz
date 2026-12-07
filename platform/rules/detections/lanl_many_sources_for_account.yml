@@ -1,0 +1,63 @@
+title: Account Used From Many Source Hosts
+id: 19748192-96e7-55c7-a52a-5cf33c952e2c
+name: lanl_many_sources_for_account_events
+status: experimental
+description: One account authenticates from many different source hosts in one day.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.defense_evasion
+- attack.t1078
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+  condition: selection
+falsepositives:
+- Roaming user or virtual desktop pool
+level: medium
+---
+title: Account Used From Many Source Hosts
+id: 109cf666-b0f8-52db-a812-e5a722f5416c
+name: lanl_many_sources_for_account
+status: experimental
+correlation:
+  type: value_count
+  rules:
+  - lanl_many_sources_for_account_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    field: source.address
+    gte: auto
+  soc_entity: user.name
+level: medium
+tuning:
+  candidates:
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 12
+  - 15
+  - 20
+  - 25
+  - 30
+  - 40
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

@@ -1,0 +1,61 @@
+title: Many Failed Logons for an Account
+id: 53fbbc50-7e87-5623-b90e-281af6849e94
+name: lanl_failed_logons_account_events
+status: experimental
+description: A user account has many failed authentications in one day.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.credential_access
+- attack.t1110
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: failure
+    soc.account_type: user
+  condition: selection
+falsepositives:
+- Expired or recently changed password cached on a device
+level: medium
+---
+title: Many Failed Logons for an Account
+id: 5820b4d3-3ec8-5f84-8cc3-8a9d46aba81f
+name: lanl_failed_logons_account
+status: experimental
+correlation:
+  type: event_count
+  rules:
+  - lanl_failed_logons_account_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  - 1000
+  - 2000
+  - 5000
+  - 10000
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

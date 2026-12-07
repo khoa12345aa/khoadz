@@ -1,0 +1,62 @@
+title: Removable Media Connected Off-Hours
+id: 5d93123e-97da-5ff9-b60d-3648d15b79d6
+name: cert_usb_off_hours_events
+status: experimental
+description: USB devices connected outside working hours (before 7h, after 19h or
+  weekend).
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.exfiltration
+- attack.t1052.001
+logsource:
+  product: cert
+  service: device
+detection:
+  selection:
+    event.action: usb-connect
+    soc.off_hours: true
+  condition: selection
+falsepositives:
+- Shift workers
+level: medium
+---
+title: Removable Media Connected Off-Hours
+id: b2665b3e-1f59-5363-83e8-85df3d762b43
+name: cert_usb_off_hours
+status: experimental
+correlation:
+  type: event_count
+  rules:
+  - cert_usb_off_hours_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  - 1000
+  - 2000
+  - 5000
+  - 10000
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

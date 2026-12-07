@@ -1,0 +1,55 @@
+title: First Off-Hours Logon by an Employee
+id: ebf6e28e-d882-5e66-b20d-94d19dbeb0ee
+name: cert_first_off_hours_logon_events
+status: experimental
+description: An employee logs on outside working hours for the first time since the
+  start of the logs.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.initial_access
+- attack.t1078
+logsource:
+  product: cert
+  service: logon
+detection:
+  selection:
+    event.action: logon
+    soc.off_hours: true
+  condition: selection
+falsepositives:
+- Deadline or on-call work
+level: low
+---
+title: First Off-Hours Logon by an Employee
+id: 110f23cb-fdb5-5173-ad8d-a5e390ec0c32
+name: cert_first_off_hours_logon
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - cert_first_off_hours_logon_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+level: low
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

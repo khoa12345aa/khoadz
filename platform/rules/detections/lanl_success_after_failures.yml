@@ -1,0 +1,70 @@
+title: Successful Logon After Repeated Failures
+id: e91f6e21-856a-5e84-adab-b87ab7d41923
+name: lanl_success_after_failures_events
+status: experimental
+description: Failures followed by a success for the same account and host pair on
+  the same day.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.credential_access
+- attack.t1110.001
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: failure
+    soc.account_type: user
+  success:
+    event.outcome: success
+    soc.account_type: user
+  condition: selection
+falsepositives:
+- User mistyping the password several times
+level: high
+---
+title: Successful Logon After Repeated Failures
+id: 79a8a872-8c8e-5ece-a164-ea041736873b
+name: lanl_success_after_failures
+status: experimental
+correlation:
+  type: event_count
+  rules:
+  - lanl_success_after_failures_events
+  group-by:
+  - user.name
+  - source.address
+  - destination.address
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  with:
+    detection: success
+    min: 1
+level: high
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  - 1000
+  - 2000
+  - 5000
+  - 10000
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

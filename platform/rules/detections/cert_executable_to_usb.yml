@@ -1,0 +1,71 @@
+title: Executable Copied to Removable Media
+id: a4fe7321-02ad-52a6-8966-bbbb589e8b19
+name: cert_executable_to_usb_events
+status: experimental
+description: Executable or script files copied to removable media.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.initial_access
+- attack.t1091
+logsource:
+  product: cert
+  service: file
+detection:
+  selection:
+    event.action: file-copy-removable
+    file.extension:
+    - exe
+    - dll
+    - bat
+    - ps1
+    - vbs
+    - msi
+    - scr
+    - com
+    - js
+  condition: selection
+falsepositives:
+- IT staff carrying installers
+level: high
+---
+title: Executable Copied to Removable Media
+id: f666cba6-685e-5e0c-8f8d-b4fe118386f5
+name: cert_executable_to_usb
+status: experimental
+correlation:
+  type: event_count
+  rules:
+  - cert_executable_to_usb_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+level: high
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  - 1000
+  - 2000
+  - 5000
+  - 10000
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

@@ -1,0 +1,65 @@
+title: NTLM on a Host Pair Previously Used Without NTLM
+id: 1f2ddb1f-e22b-5226-b852-df7d6ef4320d
+name: lanl_ntlm_on_known_pair_events
+status: experimental
+description: An account uses NTLM on a host pair it has used before, but never with
+  NTLM (authentication downgrade).
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.defense_evasion
+- attack.lateral_movement
+- attack.t1550.002
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    lanl.auth_type: NTLM
+    soc.remote: true
+  condition: selection
+falsepositives:
+- Kerberos failure falling back to NTLM
+level: high
+---
+title: NTLM on a Host Pair Previously Used Without NTLM
+id: 08611aca-223a-5ad5-8ecd-9c7afdb55fc5
+name: lanl_ntlm_on_known_pair
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - lanl_ntlm_on_known_pair_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+  - source.address
+  - destination.address
+  - lanl.auth_type
+  known:
+  - user.name
+  - source.address
+  - destination.address
+level: high
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

@@ -1,0 +1,61 @@
+title: First NTLM Network Logon on a Host Pair
+id: 18c18083-9246-505d-b4fc-f196e8df604b
+name: lanl_new_ntlm_network_logon_events
+status: experimental
+description: An account logs on over the network with NTLM on a source/destination
+  pair it has never used before.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.t1550.002
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    soc.remote: true
+  condition: selection
+falsepositives:
+- Legacy application that only supports NTLM
+- New workstation assigned to the user
+level: high
+---
+title: First NTLM Network Logon on a Host Pair
+id: 363f92c7-80d9-541c-b380-070baa7fb34c
+name: lanl_new_ntlm_network_logon
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - lanl_new_ntlm_network_logon_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+  - source.address
+  - destination.address
+level: high
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

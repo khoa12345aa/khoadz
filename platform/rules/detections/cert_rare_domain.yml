@@ -1,0 +1,63 @@
+title: Access to Rarely Visited Web Domains
+id: 19be3f9f-b9fb-5ce5-906b-cc64988819d0
+name: cert_rare_domain_events
+status: experimental
+description: An employee visits web domains that at most one employee visited during
+  the training period.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.exfiltration
+- attack.t1567
+logsource:
+  product: cert
+  service: http
+detection:
+  selection:
+    event.action: http-request
+    soc.domain_users_train|lte: 1
+  condition: selection
+falsepositives:
+- Niche but legitimate research sites
+level: medium
+---
+title: Access to Rarely Visited Web Domains
+id: d9560d8a-48dc-5ca1-8f47-6a56d0507170
+name: cert_rare_domain
+status: experimental
+correlation:
+  type: value_count
+  rules:
+  - cert_rare_domain_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    field: url.domain
+    gte: auto
+  soc_entity: user.name
+level: medium
+tuning:
+  candidates:
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 12
+  - 15
+  - 20
+  - 25
+  - 30
+  - 40
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

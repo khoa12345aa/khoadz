@@ -1,0 +1,425 @@
+{
+  "_meta": {
+    "chosen_on": "train only, alert volume, no labels",
+    "generated": "2026-12-07"
+  },
+  "lanl_failed_logons_account": {
+    "threshold": 500,
+    "train_alerts_per_day": 1.5,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 16,
+    "allowlist": [
+      "0535bbb51085df38",
+      "09524400958083aa",
+      "44c5627de7187fc3",
+      "4c70ee927561e73d",
+      "6d814a7bf2af3a25",
+      "795625f22755b57b",
+      "7a9ab583672ac2b1",
+      "95c585b09d884ede",
+      "bcbb1ca2911567c3",
+      "bcef59307cbbdc24",
+      "bf4f3b631506d784",
+      "c981b2b69c31c67e",
+      "cc87287326e984a3",
+      "db1c2dfe44f8ddd2",
+      "de9a8be926480fa7",
+      "f7a8a488141b3ed8"
+    ]
+  },
+  "lanl_many_destinations": {
+    "threshold": 40,
+    "train_alerts_per_day": 0.833,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 4,
+    "allowlist": [
+      "17062d8ca9c6e625",
+      "5857ed23ef76fd6b",
+      "beb8380bcc635121",
+      "c0de50a12162dc23"
+    ]
+  },
+  "lanl_many_sources_for_account": {
+    "threshold": 15,
+    "train_alerts_per_day": 2.5,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 7,
+    "allowlist": [
+      "0d6171204dd4ad5b",
+      "8f8c5204258f0ae2",
+      "9338cce5f74718ce",
+      "97cee728cfdb5a04",
+      "9f851ab1b2a8a6b3",
+      "bebd891db69939bf",
+      "ec58d4a673841364"
+    ]
+  },
+  "lanl_new_credentials_logon": {
+    "threshold": 1,
+    "train_alerts_per_day": 1.167,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 0,
+    "allowlist": []
+  },
+  "lanl_new_destination_burst": {
+    "threshold": 20,
+    "train_alerts_per_day": 0.333,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 0,
+    "allowlist": []
+  },
+  "lanl_new_identity_switch": {
+    "threshold": 3,
+    "train_alerts_per_day": 2.0,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 5,
+    "allowlist": [
+      "1da1551b0b71d28a",
+      "6c75e7fd0698931c",
+      "72c4199336fcbf83",
+      "7abb240a97e4cc77",
+      "cd400cae0950d2f0"
+    ]
+  },
+  "lanl_new_ntlm_network_logon": {
+    "threshold": 15,
+    "train_alerts_per_day": 1.5,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 2,
+    "allowlist": [
+      "0d6171204dd4ad5b",
+      "c0de50a12162dc23"
+    ]
+  },
+  "lanl_new_remote_interactive": {
+    "threshold": 5,
+    "train_alerts_per_day": 2.0,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 0,
+    "allowlist": []
+  },
+  "lanl_new_service_batch_logon": {
+    "threshold": 2,
+    "train_alerts_per_day": 1.833,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 0,
+    "allowlist": []
+  },
+  "lanl_new_source_for_account": {
+    "threshold": 15,
+    "train_alerts_per_day": 0.167,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 1,
+    "allowlist": [
+      "0d6171204dd4ad5b"
+    ]
+  },
+  "lanl_ntlm_on_known_pair": {
+    "threshold": 6,
+    "train_alerts_per_day": 3.0,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 0,
+    "allowlist": []
+  },
+  "lanl_password_spray_hourly": {
+    "threshold": 10,
+    "train_alerts_per_day": 0.667,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 8,
+    "allowlist": [
+      "0516881606674fcc",
+      "0c4182ba722d348e",
+      "1130d0a426bc0600",
+      "2bd0aefae06bc3f7",
+      "40ea1db630a2f098",
+      "6cac3f7daf56d5fe",
+      "8626b42747ba1a7a",
+      "a0d5ee181a5b3d57"
+    ]
+  },
+  "lanl_password_spray_source": {
+    "threshold": 6,
+    "train_alerts_per_day": 2.167,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 34,
+    "allowlist": [
+      "0516881606674fcc",
+      "06cee6963c49b98f",
+      "0c4182ba722d348e",
+      "1130d0a426bc0600",
+      "1e984d6bb67126dc",
+      "2171bb27b05d70c7",
+      "2bd0aefae06bc3f7",
+      "32225ce7f16e2728",
+      "33af2ee27e2e6c97",
+      "40ea1db630a2f098",
+      "46b0638a31d519c8",
+      "51b6267fb4d6fba1",
+      "6cac3f7daf56d5fe",
+      "72d851525589ea1f",
+      "7fd9077ce5d3f5bf",
+      "8626b42747ba1a7a",
+      "8869e9cdd7e0b5dd",
+      "925eb512567e5e6a",
+      "957451ff1b8a42cc",
+      "9e01530d48ca3d29",
+      "9ebe6ed8d73cebc6",
+      "a0d5ee181a5b3d57",
+      "a42641a3a9874407",
+      "a7be45125f1e9eda",
+      "a7f03e4ea32ca855",
+      "b3b8b6c63c5b4f22",
+      "b7d6b9fa38d6c5cd",
+      "c189bb6418cbbb09",
+      "c72da500e56aabe1",
+      "ceb9a9a4a2b80ea5",
+      "de8af61906fb9116",
+      "e13a16a72c230bee",
+      "f6c0a04d9e02775f",
+      "f8cfb2fbc9f993d3"
+    ]
+  },
+  "lanl_source_many_accounts": {
+    "threshold": 15,
+    "train_alerts_per_day": 2.5,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 34,
+    "allowlist": [
+      "06cee6963c49b98f",
+      "0b26a516eda54498",
+      "0d26b2444fa60285",
+      "2171bb27b05d70c7",
+      "2f527dbbd854072d",
+      "32225ce7f16e2728",
+      "33af2ee27e2e6c97",
+      "355842e0fde668c1",
+      "46b0638a31d519c8",
+      "51982b2c89c7ddc2",
+      "55a3914374473b94",
+      "72d851525589ea1f",
+      "7fd9077ce5d3f5bf",
+      "87a1dcc59959ff37",
+      "8869e9cdd7e0b5dd",
+      "8890771d6ccf9046",
+      "925eb512567e5e6a",
+      "957451ff1b8a42cc",
+      "9b4a2512e9af1284",
+      "9ebe6ed8d73cebc6",
+      "a42641a3a9874407",
+      "a7be45125f1e9eda",
+      "a7f03e4ea32ca855",
+      "aebe887116cb99d0",
+      "b3b8b6c63c5b4f22",
+      "c0d0fdf60b558b68",
+      "c189bb6418cbbb09",
+      "c72da500e56aabe1",
+      "c96dd5a2eda05f65",
+      "d96cbf87b93b6a6c",
+      "de8af61906fb9116",
+      "f67bdb368cd6254b",
+      "f6c0a04d9e02775f",
+      "f8cfb2fbc9f993d3"
+    ]
+  },
+  "lanl_success_after_failures": {
+    "threshold": 50,
+    "train_alerts_per_day": 2.833,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      2,
+      7
+    ],
+    "allowlist_min_days": 3,
+    "allowlist_size": 7,
+    "allowlist": [
+      "0d1516f6c42450ae",
+      "1f7f99e0cd2dc7e9",
+      "3326d7ce706ee480",
+      "7abb240a97e4cc77",
+      "95c585b09d884ede",
+      "bcef59307cbbdc24",
+      "cc87287326e984a3"
+    ]
+  },
+  "cert_email_external_attachment": {
+    "threshold": 8,
+    "train_alerts_per_day": 1.517,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  },
+  "cert_executable_to_usb": {
+    "threshold": 2,
+    "train_alerts_per_day": 0.377,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  },
+  "cert_first_off_hours_logon": {
+    "threshold": 1,
+    "train_alerts_per_day": 0.172,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  },
+  "cert_first_usb_use": {
+    "threshold": 1,
+    "train_alerts_per_day": 0.013,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  },
+  "cert_many_files_to_usb": {
+    "threshold": 30,
+    "train_alerts_per_day": 0.828,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  },
+  "cert_new_host_logon": {
+    "threshold": 5,
+    "train_alerts_per_day": 2.079,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  },
+  "cert_rare_domain": {
+    "threshold": 2,
+    "train_alerts_per_day": 0.007,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  },
+  "cert_usb_off_hours": {
+    "threshold": 5,
+    "train_alerts_per_day": 1.702,
+    "over_budget": false,
+    "budget": 3,
+    "train_days": [
+      30,
+      180
+    ],
+    "allowlist_min_days": 76,
+    "allowlist_size": 0
+  }
+}

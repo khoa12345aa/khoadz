@@ -1,0 +1,54 @@
+title: Logon to Computers Not Used Before
+id: 1e9783bb-a140-5991-8ee1-001b2b8aeba8
+name: cert_new_host_logon_events
+status: experimental
+description: An employee logs on to computers they have never used before.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.t1078
+logsource:
+  product: cert
+  service: logon
+detection:
+  selection:
+    event.action: logon
+  condition: selection
+falsepositives:
+- Hot-desking, shared meeting room computers
+level: medium
+---
+title: Logon to Computers Not Used Before
+id: 722cb29a-bcb3-5077-a31f-e405a4dcd0de
+name: cert_new_host_logon
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - cert_new_host_logon_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+  - host.name
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

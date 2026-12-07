@@ -1,0 +1,58 @@
+title: Burst of New Destination Hosts
+id: 0c2396b9-9f9d-581d-b1d3-e5b9a1438dd0
+name: lanl_new_destination_burst_events
+status: experimental
+description: An account logs on to several destination hosts it has never accessed
+  before, in one day.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.t1021
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    lanl.auth_orient: LogOn
+    soc.remote: true
+  condition: selection
+falsepositives:
+- User starting work on a new project or server group
+level: medium
+---
+title: Burst of New Destination Hosts
+id: b7d62cfd-20d7-5382-a782-edc7e9551815
+name: lanl_new_destination_burst
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - lanl_new_destination_burst_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+  - destination.address
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

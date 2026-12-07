@@ -1,0 +1,64 @@
+title: Account Logs On to Many Hosts
+id: cad73a3e-66c9-5a1c-9b97-0495c5ec2009
+name: lanl_many_destinations_events
+status: experimental
+description: An account successfully logs on to many different remote hosts in one
+  day.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.t1021
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+  condition: selection
+falsepositives:
+- Administrators and service owners touching many servers
+level: medium
+---
+title: Account Logs On to Many Hosts
+id: 2aa40984-e407-57c7-8ad8-5b55c5054d6c
+name: lanl_many_destinations
+status: experimental
+correlation:
+  type: value_count
+  rules:
+  - lanl_many_destinations_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    field: destination.address
+    gte: auto
+  soc_entity: user.name
+level: medium
+tuning:
+  candidates:
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 12
+  - 15
+  - 20
+  - 25
+  - 30
+  - 40
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

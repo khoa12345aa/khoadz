@@ -36,16 +36,23 @@ Làm trên ELK có sẵn (máy Ubuntu), chỉ thêm index và tài khoản, khô
 
 ## Giai đoạn 2. Luật Sigma và luật tương quan (1–1,5 ngày)
 
-- [ ] Mở rộng từ 6 lên khoảng 20 luật YAML, mỗi luật gắn mã MITRE ATT&CK:
-  - LANL, luật nền: đăng nhập sai nhiều lần, thành công sau nhiều lần sai, NTLM qua mạng, máy đích mới, ngoài giờ từ máy nguồn mới;
-  - LANL, luật tương quan theo cửa sổ thời gian: một tài khoản tới nhiều máy, một máy nguồn có nhiều tài khoản thất bại (rải mật khẩu), một máy nguồn có nhiều tài khoản lạ;
-  - CERT: USB ngoài giờ, chép nhiều file ra USB, truy cập domain hiếm, email kèm tệp ra ngoài công ty, tải file thực thi;
-  - IOC: hoạt động từ máy đã xác nhận là của kẻ tấn công (dùng ở giai đoạn 5).
-- [ ] Engine Python đánh giá luật offline (hỗ trợ đếm theo cửa sổ, nhóm theo trường).
-- [ ] Ngưỡng chọn **chỉ theo lưu lượng cảnh báo ở giai đoạn train** (ví dụ ≤ 3 cảnh báo/ngày/luật), không dùng nhãn.
-- [ ] Test case cho từng luật (dương và âm).
+Code: `platform/rules/` (xem README ở đó). Kết quả: `ml/reports/rules_eval.md`.
+
+- [x] 24 luật Sigma v2 (luật cơ sở + luật tương quan) trong `detections/`, mỗi luật gắn mã MITRE ATT&CK:
+  - LANL (16): đăng nhập sai nhiều lần, thành công sau nhiều lần sai, NTLM trên cặp máy mới, NTLM trên cặp máy cũ, nhiều máy đích mới,
+    máy nguồn mới, RDP / NewCredentials / Service-Batch tới máy mới, đóng vai tài khoản khác; tương quan: một tài khoản tới nhiều máy,
+    một tài khoản từ nhiều máy, một máy nguồn nhiều tài khoản, rải mật khẩu theo ngày và theo giờ; IOC;
+  - CERT (8): USB ngoài giờ, lần đầu dùng USB, chép nhiều file ra USB, chép file thực thi ra USB, email kèm tệp ra ngoài,
+    domain hiếm, đăng nhập máy lạ, lần đầu đăng nhập ngoài giờ.
+  - Bỏ "ngoài giờ từ máy nguồn mới" của LANL: bản gộp toàn bộ log theo ngày không có giờ của từng sự kiện thành công.
+- [x] Engine Python (`engine.py`): event_count, value_count, new_terms (kiểu Elastic), điều kiện kèm (`with`), cửa sổ 1 ngày / 1 giờ.
+- [x] Ngưỡng chọn **chỉ theo lưu lượng cảnh báo ở train** (≤ 3 cảnh báo/ngày/luật) kèm allowlist thực thể lặp lại ≥ 50% số ngày train; không dùng nhãn.
+- [x] Test dương và âm cho từng luật (`test_detections.py`, 48 trường hợp).
+- [x] Cảnh báo của luật ghi vào `soc-alerts` (3.243 cảnh báo).
 - [ ] Tuỳ chọn: chuyển luật sang ES|QL bằng pySigma để chạy trong Kibana Detection Engine.
-- **Đo trên validation:** số cảnh báo/ngày, precision và recall của từng luật, số tài khoản/insider bắt được khi chỉ dùng luật.
+- **Đo trên validation** (`ml/reports/rules_eval.md`): chỉ dùng luật, LANL bắt 11/97 tài khoản red team (14/134 tài khoản-ngày) với
+  khoảng 17 tài khoản-ngày/ngày, và 2/3 máy nguồn red team; CERT bắt 7/25 insider với khoảng 4,5 cảnh báo/ngày.
+  Test (đã xem): LANL 2/26 tài khoản, 1/2 máy nguồn; CERT 14/54 insider.
 
 ## Giai đoạn 3. Điểm rủi ro luật + ML và gộp cảnh báo (0,5–1 ngày)
 

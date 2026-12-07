@@ -1,0 +1,40 @@
+title: Activity From a Confirmed Attacker Host (IOC)
+id: a834acd3-1c1c-54df-a455-55f05dc45065
+name: lanl_ioc_source_activity_events
+status: experimental
+description: Any authentication from a source host that a lead has approved as an
+  indicator of compromise (index soc-ioc).
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.t1021
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    source.address|ioc: true
+  condition: selection
+falsepositives:
+- IOC entered by mistake (check the approval record)
+level: critical
+---
+title: Activity From a Confirmed Attacker Host (IOC)
+id: dc2462dd-d95b-50f1-8486-04830514307e
+name: lanl_ioc_source_activity
+status: experimental
+correlation:
+  type: event_count
+  rules:
+  - lanl_ioc_source_activity_events
+  group-by:
+  - source.address
+  - user.name
+  timespan: 1d
+  condition:
+    gte: 1
+  soc_entity: source.address
+level: critical
+description: 'Threshold fixed at 1: any activity from an approved IOC host is alerted.
+  IOCs come from phase 5.'

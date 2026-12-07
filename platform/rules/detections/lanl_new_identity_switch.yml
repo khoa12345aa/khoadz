@@ -1,0 +1,57 @@
+title: Account Acting as Another User Account
+id: 8aa5d6ab-547a-5e0e-9abb-f5c13db43f21
+name: lanl_new_identity_switch_events
+status: experimental
+description: An account authenticates as a different user account (not a machine or
+  service identity) for the first time.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.privilege_escalation
+- attack.t1078
+logsource:
+  product: lanl
+  service: identity
+detection:
+  selection:
+    soc.identity_change: true
+    soc.account_type: user
+    soc.target_account_type: user
+  condition: selection
+falsepositives:
+- Shared or delegated accounts
+level: high
+---
+title: Account Acting as Another User Account
+id: 7d0a0784-1392-56cd-bd2d-d06a883adfb9
+name: lanl_new_identity_switch
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - lanl_new_identity_switch_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+  - user.target.name
+level: high
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

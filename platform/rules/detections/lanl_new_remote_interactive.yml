@@ -1,0 +1,57 @@
+title: First Remote Interactive (RDP) Logon to a Host
+id: 6ef48f14-0f6f-5f9b-962a-5ab752569427
+name: lanl_new_remote_interactive_events
+status: experimental
+description: An account opens a RemoteInteractive (RDP) session to a host for the
+  first time.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.lateral_movement
+- attack.t1021.001
+logsource:
+  product: lanl
+  service: auth
+detection:
+  selection:
+    event.outcome: success
+    soc.account_type: user
+    lanl.logon_type: RemoteInteractive
+  condition: selection
+falsepositives:
+- Helpdesk support sessions
+level: medium
+---
+title: First Remote Interactive (RDP) Logon to a Host
+id: db70f416-f92e-5dfc-94ba-d74934597728
+name: lanl_new_remote_interactive
+status: experimental
+correlation:
+  type: new_terms
+  rules:
+  - lanl_new_remote_interactive_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+  fields:
+  - user.name
+  - destination.address
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

@@ -1,0 +1,61 @@
+title: Many Files Copied to Removable Media
+id: c6a4cc4a-4a08-57a7-9d5c-06b7bff0825b
+name: cert_many_files_to_usb_events
+status: experimental
+description: An employee copies many files to removable media in one day.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.collection
+- attack.exfiltration
+- attack.t1052.001
+logsource:
+  product: cert
+  service: file
+detection:
+  selection:
+    event.action: file-copy-removable
+  condition: selection
+falsepositives:
+- Backups to external drives
+level: medium
+---
+title: Many Files Copied to Removable Media
+id: a7de2759-0585-5d9f-b154-be8fac7ffb98
+name: cert_many_files_to_usb
+status: experimental
+correlation:
+  type: event_count
+  rules:
+  - cert_many_files_to_usb_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  - 1000
+  - 2000
+  - 5000
+  - 10000
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

@@ -1,0 +1,61 @@
+title: Emails With Attachments to External Recipients
+id: 5659b720-de71-5d50-b1b5-32d8f75923df
+name: cert_email_external_attachment_events
+status: experimental
+description: An employee sends emails with attachments to recipients outside the company.
+author: SOC-UEBA
+date: '2026-12-08'
+tags:
+- attack.exfiltration
+- attack.t1048.003
+logsource:
+  product: cert
+  service: email
+detection:
+  selection:
+    event.action: email-send
+    soc.external_with_attachment: true
+  condition: selection
+falsepositives:
+- Sales and partner communication
+level: medium
+---
+title: Emails With Attachments to External Recipients
+id: e4c5703b-34e6-5fdc-811f-f51608e47a95
+name: cert_email_external_attachment
+status: experimental
+correlation:
+  type: event_count
+  rules:
+  - cert_email_external_attachment_events
+  group-by:
+  - user.name
+  timespan: 1d
+  condition:
+    gte: auto
+  soc_entity: user.name
+level: medium
+tuning:
+  candidates:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 8
+  - 10
+  - 15
+  - 20
+  - 30
+  - 50
+  - 75
+  - 100
+  - 150
+  - 200
+  - 300
+  - 500
+  - 1000
+  - 2000
+  - 5000
+  - 10000
+  max_alerts_per_day: 3
+  allowlist_min_share: 0.5

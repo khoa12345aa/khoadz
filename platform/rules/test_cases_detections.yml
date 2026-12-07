@@ -1,0 +1,1185 @@
+# Test dương/âm cho từng luật trong detections/ (dữ liệu giả lập). Ngưỡng test cố định trong từng case,
+# không phụ thuộc ngưỡng đã chọn trên train. Dòng không ghi `day` là ngày 5 (LANL) hoặc 200 (CERT).
+lanl_failed_logons_account:
+  threshold: 5
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 5
+  no_match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 4
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 50
+lanl_success_after_failures:
+  threshold: 3
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 3
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 10
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C9
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_password_spray_source:
+  threshold: 4
+  match:
+  - day: 5
+    user.name: U0@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U2@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U3@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U0@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U2@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U10@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U11@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U12@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U13@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U14@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_password_spray_hourly:
+  threshold: 3
+  match:
+  - day: 5
+    user.name: U0@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+    hour: 9
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+    hour: 9
+  - day: 5
+    user.name: U2@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+    hour: 9
+  no_match:
+  - day: 5
+    user.name: U0@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+    hour: 9
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+    hour: 10
+  - day: 5
+    user.name: U2@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+    hour: 11
+lanl_new_ntlm_network_logon:
+  threshold: 1
+  match:
+  - day: 1
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C3
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 1
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C4
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_ntlm_on_known_pair:
+  threshold: 1
+  match:
+  - day: 1
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C7
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 1
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: NTLM
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_new_destination_burst:
+  threshold: 3
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C100
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C101
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C102
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 1
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C100
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C100
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C101
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C102
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_many_destinations:
+  threshold: 4
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C0
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C1
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C3
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C0
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C1
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C0
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: false
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C1
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: false
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: false
+    n: 1
+lanl_many_sources_for_account:
+  threshold: 3
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C50
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C51
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C52
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C50
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C51
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_source_many_accounts:
+  threshold: 3
+  match:
+  - day: 5
+    user.name: U0@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U2@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U0@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U5@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U6@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U7@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U8@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: failure
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_new_source_for_account:
+  threshold: 2
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C70
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C71
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 2
+    user.name: U1@DOM1
+    source.address: C70
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C70
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C71
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_new_credentials_logon:
+  threshold: 1
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: NewCredentials
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 1
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: NewCredentials
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: NewCredentials
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_new_service_batch_logon:
+  threshold: 1
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Batch
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 1
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Service
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Service
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C8
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Interactive
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_new_remote_interactive:
+  threshold: 1
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: RemoteInteractive
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 0
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: RemoteInteractive
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C1
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: RemoteInteractive
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+lanl_new_identity_switch:
+  threshold: 1
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    user.target.name: U2@DOM1
+    soc.identity_change: true
+    soc.account_type: user
+    soc.target_account_type: user
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U1@DOM1
+    user.target.name: SYSTEM@C1
+    soc.identity_change: true
+    soc.account_type: user
+    soc.target_account_type: service
+    n: 1
+lanl_ioc_source_activity:
+  threshold: 1
+  ioc:
+  - C666
+  match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C666
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+  no_match:
+  - day: 5
+    user.name: U1@DOM1
+    source.address: C667
+    destination.address: C2
+    lanl.auth_type: Kerberos
+    lanl.logon_type: Network
+    lanl.auth_orient: LogOn
+    event.outcome: success
+    soc.account_type: user
+    soc.remote: true
+    n: 1
+cert_usb_off_hours:
+  threshold: 2
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: true
+    n: 2
+    event.action: usb-connect
+  no_match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 5
+    event.action: usb-connect
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: true
+    n: 5
+    event.action: usb-disconnect
+cert_first_usb_use:
+  threshold: 1
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: usb-connect
+  no_match:
+  - day: 100
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: usb-connect
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: usb-connect
+cert_many_files_to_usb:
+  threshold: 10
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 10
+    event.action: file-copy-removable
+    file.extension: doc
+  no_match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 9
+    event.action: file-copy-removable
+    file.extension: doc
+cert_executable_to_usb:
+  threshold: 1
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: file-copy-removable
+    file.extension: exe
+  no_match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 20
+    event.action: file-copy-removable
+    file.extension: pdf
+cert_email_external_attachment:
+  threshold: 2
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 2
+    event.action: email-send
+    soc.external_with_attachment: true
+  no_match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 20
+    event.action: email-send
+    soc.external_with_attachment: false
+cert_rare_domain:
+  threshold: 2
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: http-request
+    url.domain: a.org
+    soc.domain_users_train: 0
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: http-request
+    url.domain: b.org
+    soc.domain_users_train: 1
+  no_match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 50
+    event.action: http-request
+    url.domain: a.org
+    soc.domain_users_train: 0
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: http-request
+    url.domain: c.org
+    soc.domain_users_train: 300
+cert_new_host_logon:
+  threshold: 1
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0002
+    soc.off_hours: false
+    n: 1
+    event.action: logon
+  no_match:
+  - day: 100
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: logon
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: logon
+cert_first_off_hours_logon:
+  threshold: 1
+  match:
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: true
+    n: 1
+    event.action: logon
+  no_match:
+  - day: 100
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: true
+    n: 1
+    event.action: logon
+  - day: 200
+    user.name: AAA0001
+    host.name: PC-0001
+    soc.off_hours: true
+    n: 1
+    event.action: logon
+  - day: 200
+    user.name: AAA0002
+    host.name: PC-0001
+    soc.off_hours: false
+    n: 1
+    event.action: logon
