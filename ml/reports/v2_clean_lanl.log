@@ -1,0 +1,24 @@
+Lần chạy trước bị ngắt do mất điện ngày 16/11/2026 sau bước derive, trước khi chấm (chưa in kết quả nào). Chạy lại bước score từ đầu.
+  [v1_orig] điểm user-ngày xong sau 337s
+  [orig_d57_k0_s0_j0] chấm xong 428s
+  [v1_test_batch00] điểm user-ngày xong sau 434s
+  [test_batch00_d57_k0_s0_j0] chấm xong 499s
+lượt batch00: v1 1, v2 10 / 103
+  [v1_test_batch01] điểm user-ngày xong sau 432s
+  [test_batch01_d57_k0_s0_j0] chấm xong 354s
+lượt batch01: v1 0, v2 0 / 17
+                                                                                      n  v1  v2
+sample                                                                                         
+evtx__Credential_Access__CA_4624_4625_LogonType2_LogonProc_chrome                    10   0   0
+evtx__Credential_Access__kerberos_pwd_spray_4771                                     10   0   9
+evtx__Credential_Access__remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC       10   1   1
+evtx__Credential_Access__remote_sam_registry_access_via_backup_operator_priv         10   0   0
+evtx__Credential_Access__tutto_malseclogon                                           10   0   0
+evtx__Lateral_Movement__ImpersonateUser-via local Pass The Hash Sysmon and Security  10   0   0
+evtx__Lateral_Movement__LM_4624_mimikatz_sekurlsa_pth_source_machine                 10   0   0
+evtx__Lateral_Movement__LM_ScheduledTask_ATSVC_target_host                           10   0   0
+evtx__Lateral_Movement__LM_WMI_4624_4688_TargetHost                                  10   0   0
+evtx__Lateral_Movement__remote task update 4624 4702 same logonid                    10   0   0
+otrf__empire_psremoting_stager                                                       10   0   0
+otrf__empire_smbexec_dcerpc_smb_svcctl                                               10   0   0
+Tổng v1 1/120, v2 10/120; McNemar: v2 hơn 9, v1 hơn 0, p = 0.001953; red team {'v1 val': '94/97', 'v2 val': '95/97', 'v1 test đã xem': '12/26', 'v2 test đã xem': '12/26'}

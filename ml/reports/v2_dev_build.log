@@ -1,0 +1,26 @@
+1380 dòng chèn trên 22 ngày; ngày kiểm tra tái lập: 8
+  kiểm tra tái lập ngày 8: base KHỚP, edge KHỚP
+  định nghĩa full_user_src_day: ('remote', 'all', 'ntlm_ok')
+ngày 8: 12,985 user, 119,529 cạnh (có chèn), 152,503,721 dòng đọc, 122s
+ngày 9: 10,042 user, 90,710 cạnh (có chèn), 171,212,021 dòng đọc, 157s
+ngày 10: 5,577 user, 46,681 cạnh (có chèn), 184,998,709 dòng đọc, 171s
+ngày 11: 5,476 user, 49,505 cạnh (có chèn), 199,678,756 dòng đọc, 188s
+ngày 12: 12,854 user, 119,967 cạnh (có chèn), 219,111,613 dòng đọc, 215s
+ngày 13: 12,707 user, 121,226 cạnh (có chèn), 239,506,987 dòng đọc, 242s
+ngày 14: 12,809 user, 136,369 cạnh (có chèn), 259,889,870 dòng đọc, 278s
+ngày 15: 12,736 user, 117,972 cạnh (có chèn), 278,381,417 dòng đọc, 310s
+ngày 16: 9,586 user, 88,316 cạnh (có chèn), 293,950,049 dòng đọc, 337s
+ngày 17: 5,350 user, 44,160 cạnh (có chèn), 307,550,331 dòng đọc, 354s
+ngày 18: 5,163 user, 46,066 cạnh (có chèn), 321,149,208 dòng đọc, 366s
+ngày 19: 5,522 user, 44,385 cạnh (có chèn), 333,777,148 dòng đọc, 378s
+ngày 20: 12,802 user, 117,929 cạnh (có chèn), 352,246,387 dòng đọc, 401s
+ngày 21: 12,867 user, 120,685 cạnh (có chèn), 371,686,210 dòng đọc, 424s
+ngày 22: 12,740 user, 119,719 cạnh (có chèn), 389,187,306 dòng đọc, 444s
+ngày 23: 10,064 user, 90,755 cạnh (có chèn), 405,693,089 dòng đọc, 459s
+ngày 24: 5,591 user, 47,684 cạnh (có chèn), 419,270,627 dòng đọc, 470s
+ngày 25: 5,527 user, 49,762 cạnh (có chèn), 432,846,827 dòng đọc, 481s
+ngày 26: 12,768 user, 117,616 cạnh (có chèn), 452,272,885 dòng đọc, 501s
+ngày 27: 12,581 user, 119,318 cạnh (có chèn), 471,692,902 dòng đọc, 520s
+ngày 28: 12,652 user, 122,158 cạnh (có chèn), 490,146,744 dòng đọc, 537s
+ngày 29: 12,789 user, 119,067 cạnh (có chèn), 509,559,543 dòng đọc, 557s
+Xong build: 558s. Dữ liệu chèn: E:\SOC-UEBA\soc-ueba\ml\data\processed\lanl_daily_dev_inject, E:\SOC-UEBA\soc-ueba\ml\data\processed\v2_dev\full_user_src_day.parquet

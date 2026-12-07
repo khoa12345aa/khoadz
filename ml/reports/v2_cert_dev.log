@@ -1,0 +1,44 @@
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:128: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  f["activity"] = f[v1_counts].sum(axis=1)
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:141: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_s=s[t])
+{'mô hình': 'v1 (V3 AE) [106 feature]', 'PR-AUC': 0.0275, 'ROC-AUC': 0.825, 'alert/ngày': 6.0, 'bắt ở ngưỡng': '32/83', 'top 2/ngày': '24/83 (KB1 15/21, KB2 2/26, KB3 7/7, KB4 0/29)', 'top 5/ngày': '29/83 (KB1 19/21, KB2 3/26, KB3 7/7, KB4 0/29)'} 323s
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:141: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_s=s[t])
+{'mô hình': 'v2 {"extra": true, "cusum": true, "zlong": true} [174 feature]', 'PR-AUC': 0.1784, 'ROC-AUC': 0.9086, 'alert/ngày': 10.2, 'bắt ở ngưỡng': '58/83', 'top 2/ngày': '48/83 (KB1 11/21, KB2 1/26, KB3 7/7, KB4 29/29)', 'top 5/ngày': '54/83 (KB1 16/21, KB2 2/26, KB3 7/7, KB4 29/29)'} 658s
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:161: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_a=sc[list(sc)[1]][t], _b=sc[list(sc)[0]][t], _c=f.activity[t].to_numpy())
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:161: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_a=sc[list(sc)[1]][t], _b=sc[list(sc)[0]][t], _c=f.activity[t].to_numpy())
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:161: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_a=sc[list(sc)[1]][t], _b=sc[list(sc)[0]][t], _c=f.activity[t].to_numpy())
+## r5.2 — đủ cải tiến
+| mô hình | PR-AUC | ROC-AUC | alert/ngày | bắt ở ngưỡng | top 2/ngày | top 5/ngày |
+|---|---|---|---|---|---|---|
+| v1 (V3 AE) [106 feature] | 0.0275 | 0.825 | 6.0 | 32/83 | 24/83 (KB1 15/21, KB2 2/26, KB3 7/7, KB4 0/29) | 29/83 (KB1 19/21, KB2 3/26, KB3 7/7, KB4 0/29) |
+| v2 {"extra": true, "cusum": true, "zlong": true} [174 feature] | 0.1784 | 0.9086 | 10.2 | 58/83 | 48/83 (KB1 11/21, KB2 1/26, KB3 7/7, KB4 29/29) | 54/83 (KB1 16/21, KB2 2/26, KB3 7/7, KB4 29/29) |
+
+v2 − v1: (0.1508, np.float64(0.1011), np.float64(0.2073)); v2 − baseline hoạt động: (0.1735, np.float64(0.1225), np.float64(0.2397))
+
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:128: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  f["activity"] = f[v1_counts].sum(axis=1)
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:141: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_s=s[t])
+{'mô hình': 'v1 (V3 AE) [106 feature]', 'PR-AUC': 0.046, 'ROC-AUC': 0.8615, 'alert/ngày': 2.1, 'bắt ở ngưỡng': '27/52', 'top 2/ngày': '27/52 (KB1 21/22, KB2 1/25, KB3 5/5)', 'top 5/ngày': '29/52 (KB1 21/22, KB2 3/25, KB3 5/5)'} 162s
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:141: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_s=s[t])
+{'mô hình': 'v2 {"extra": true, "cusum": true, "zlong": true} [174 feature]', 'PR-AUC': 0.0371, 'ROC-AUC': 0.8613, 'alert/ngày': 1.8, 'bắt ở ngưỡng': '23/52', 'top 2/ngày': '22/52 (KB1 17/22, KB2 0/25, KB3 5/5)', 'top 5/ngày': '29/52 (KB1 21/22, KB2 3/25, KB3 5/5)'} 310s
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:161: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_a=sc[list(sc)[1]][t], _b=sc[list(sc)[0]][t], _c=f.activity[t].to_numpy())
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:161: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_a=sc[list(sc)[1]][t], _b=sc[list(sc)[0]][t], _c=f.activity[t].to_numpy())
+E:\SOC-UEBA\soc-ueba\ml\src\v2_cert.py:161: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  d = f[t].assign(_a=sc[list(sc)[1]][t], _b=sc[list(sc)[0]][t], _c=f.activity[t].to_numpy())
+## r4.2 — đủ cải tiến
+| mô hình | PR-AUC | ROC-AUC | alert/ngày | bắt ở ngưỡng | top 2/ngày | top 5/ngày |
+|---|---|---|---|---|---|---|
+| v1 (V3 AE) [106 feature] | 0.046 | 0.8615 | 2.1 | 27/52 | 27/52 (KB1 21/22, KB2 1/25, KB3 5/5) | 29/52 (KB1 21/22, KB2 3/25, KB3 5/5) |
+| v2 {"extra": true, "cusum": true, "zlong": true} [174 feature] | 0.0371 | 0.8613 | 1.8 | 23/52 | 22/52 (KB1 17/22, KB2 0/25, KB3 5/5) | 29/52 (KB1 21/22, KB2 3/25, KB3 5/5) |
+
+v2 − v1: (-0.009, np.float64(-0.0198), np.float64(-0.0018)); v2 − baseline hoạt động: (0.0302, np.float64(0.0167), np.float64(0.0549))
+

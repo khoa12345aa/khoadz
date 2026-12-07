@@ -1,0 +1,101 @@
+{
+ "tag": "test",
+ "cfg": {
+  "kerb": false,
+  "selfdev": false,
+  "jump": null,
+  "spray": true,
+  "spray_k": "hour",
+  "hq": "rr",
+  "floor": 0.99,
+  "power": 1.0,
+  "w": 20.0,
+  "decay": 0.5
+ },
+ "n": 120,
+ "v1": 1,
+ "v2": 10,
+ "n10": 9,
+ "n01": 0,
+ "p": 0.001953125,
+ "red": {
+  "v1 val": "94/97",
+  "v2 val": "95/97",
+  "v1 test đã xem": "12/26",
+  "v2 test đã xem": "12/26"
+ },
+ "per_sample": [
+  {
+   "sample": "evtx__Credential_Access__CA_4624_4625_LogonType2_LogonProc_chrome",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "evtx__Credential_Access__kerberos_pwd_spray_4771",
+   "n": 10,
+   "v1": 0,
+   "v2": 9
+  },
+  {
+   "sample": "evtx__Credential_Access__remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC",
+   "n": 10,
+   "v1": 1,
+   "v2": 1
+  },
+  {
+   "sample": "evtx__Credential_Access__remote_sam_registry_access_via_backup_operator_priv",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "evtx__Credential_Access__tutto_malseclogon",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "evtx__Lateral_Movement__ImpersonateUser-via local Pass The Hash Sysmon and Security",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "evtx__Lateral_Movement__LM_4624_mimikatz_sekurlsa_pth_source_machine",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "evtx__Lateral_Movement__LM_ScheduledTask_ATSVC_target_host",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "evtx__Lateral_Movement__LM_WMI_4624_4688_TargetHost",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "evtx__Lateral_Movement__remote task update 4624 4702 same logonid",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "otrf__empire_psremoting_stager",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  },
+  {
+   "sample": "otrf__empire_smbexec_dcerpc_smb_svcctl",
+   "n": 10,
+   "v1": 0,
+   "v2": 0
+  }
+ ]
+}

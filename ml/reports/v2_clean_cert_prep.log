@@ -1,0 +1,116 @@
+total 97687584
+drwxr-xr-x 1 LENOVO 197121           0 May 22  2013 .
+drwxr-xr-x 1 LENOVO 197121           0 Nov 15 23:03 ..
+drwxr-xr-x 1 LENOVO 197121           0 May 31  2012 LDAP
+-rw-r--r-- 1 LENOVO 197121     1077698 Jun  2  2012 decoy_file.csv
+-rw-r--r-- 1 LENOVO 197121   139541381 Jun  8  2012 device.csv
+-rw-r--r-- 1 LENOVO 197121  8084765283 Jun  8  2012 email.csv
+-rw-r--r-- 1 LENOVO 197121  1331296612 Jun  8  2012 file.csv
+-rw-r--r-- 1 LENOVO 197121 90233360621 Jun  9  2012 http.csv
+-r--r--r-- 1 LENOVO 197121        3923 Jun  8  2012 license-exactdata.txt
+-rw-r--r-- 1 LENOVO 197121      185273 Jun  8  2012 license-wikipedia.txt
+-rw-r--r-- 1 LENOVO 197121   241640758 May 31  2012 logon.csv
+-rw-r--r-- 1 LENOVO 197121      178740 May 31  2012 psychometric.csv
+-rw-r--r-- 1 LENOVO 197121        6492 Jun  8  2012 readme.txt
+logon: từ 2010-01-02 đến 2011-06-01, 4000 user
+logon/device/file/email xong, 136s
+  http: 1,734,557 dòng, 11s
+  http: 3,470,459 dòng, 20s
+  http: 5,204,863 dòng, 29s
+  http: 6,939,670 dòng, 38s
+  http: 8,675,240 dòng, 47s
+  http: 10,409,370 dòng, 55s
+  http: 12,145,282 dòng, 64s
+  http: 13,880,704 dòng, 73s
+  http: 15,615,266 dòng, 81s
+  http: 17,351,917 dòng, 90s
+  http: 19,088,470 dòng, 99s
+  http: 20,825,580 dòng, 107s
+  http: 22,562,429 dòng, 116s
+  http: 24,298,057 dòng, 125s
+  http: 26,037,584 dòng, 134s
+  http: 27,773,411 dòng, 143s
+  http: 29,511,190 dòng, 151s
+  http: 31,248,250 dòng, 160s
+  http: 32,987,355 dòng, 168s
+  http: 34,727,080 dòng, 177s
+  http: 36,466,708 dòng, 185s
+  http: 38,206,614 dòng, 194s
+  http: 39,945,857 dòng, 202s
+  http: 41,686,586 dòng, 211s
+  http: 43,425,988 dòng, 220s
+  http: 45,164,992 dòng, 228s
+  http: 46,902,432 dòng, 237s
+  http: 48,641,475 dòng, 245s
+  http: 50,382,346 dòng, 254s
+  http: 52,122,047 dòng, 263s
+  http: 53,862,474 dòng, 272s
+  http: 55,603,826 dòng, 281s
+  http: 57,343,529 dòng, 290s
+  http: 59,085,437 dòng, 298s
+  http: 60,826,508 dòng, 307s
+  http: 62,568,533 dòng, 316s
+  http: 64,311,353 dòng, 324s
+  http: 66,052,105 dòng, 333s
+  http: 67,795,210 dòng, 342s
+  http: 69,538,006 dòng, 351s
+  http: 71,280,752 dòng, 359s
+  http: 73,023,133 dòng, 367s
+  http: 74,768,587 dòng, 376s
+  http: 76,512,566 dòng, 385s
+  http: 78,255,318 dòng, 394s
+  http: 79,998,713 dòng, 403s
+  http: 81,741,486 dòng, 411s
+  http: 83,483,844 dòng, 420s
+  http: 85,226,064 dòng, 429s
+  http: 86,969,824 dòng, 437s
+  http: 88,712,740 dòng, 446s
+  http: 90,457,537 dòng, 455s
+  http: 92,202,178 dòng, 463s
+  http: 93,945,376 dòng, 472s
+  http: 95,688,186 dòng, 481s
+  http: 97,432,558 dòng, 490s
+  http: 99,175,996 dòng, 499s
+  http: 100,920,321 dòng, 507s
+  http: 102,664,366 dòng, 516s
+  http: 104,410,724 dòng, 525s
+  http: 106,156,510 dòng, 534s
+  http: 107,899,617 dòng, 543s
+  http: 109,644,403 dòng, 551s
+  http: 111,388,743 dòng, 560s
+  http: 113,134,377 dòng, 569s
+  http: 114,880,463 dòng, 577s
+  http: 116,625,349 dòng, 584s
+  http xong: 117,025,216 dòng, 480 domain, 671s
+Xong: 1,394,010 user-ngày, 838s -> E:\SOC-UEBA\soc-ueba\ml\data\processed\cert_user_day_r62_nolabel.parquet
+  logon/file xong 83s
+Xong extra r6.2: 1,393,209 user-ngày, 157s
+1,394,010 user-ngày, 4000 user, từ 2010-01-02 đến 2011-06-01
+Trước 2010-09-01: 679,036 user-ngày; từ 2010-09-01: 714,974
+                        mean         max
+n_logon                 1.40        10.0
+n_logon_off             0.13         9.0
+n_pc                    1.12         7.0
+n_logon_other_pc        0.12         6.0
+x_logon_weekend         0.03         9.0
+n_usb                   0.56        10.0
+n_usb_off               0.04        10.0
+n_file                  0.42        58.0
+n_file_off              0.03        54.0
+n_file_ext              0.17         6.0
+n_file_exe              0.01        13.0
+x_file_zip              0.03        14.0
+x_file_doc              0.22        20.0
+n_email                 2.75        23.0
+n_email_off             0.07        18.0
+n_email_rec             6.33        76.0
+n_email_ext             2.29        45.0
+n_attach                1.23        48.0
+email_bytes       1175223.71  48628206.0
+n_http                 83.95       380.0
+n_http_off              2.30       307.0
+n_domain               24.06        82.0
+n_rare_domain           0.06        62.0
+x_new_domain            0.49        69.0
+Nhãn: 48 user-ngày độc hại của 5 insider; khớp 44, không có dòng đặc trưng 4 -> E:\SOC-UEBA\soc-ueba\ml\data\processed\cert_user_day_r62.parquet
+chain exit=0

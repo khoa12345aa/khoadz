@@ -1,0 +1,30 @@
+  [dev_d29_k0_s0_j0] chấm xong 255s
+[tắt hết (= v1)] {"kerb": false, "selfdev": false, "jump": null, "spray": false, "floor": 0.99, "power": 1.0, "w": 20.0, "decay": 0.5}
+  red team val 94/97, test đã xem 12/26
+  chèn: tune 0/74 | check 0/66 | đã có sẵn 1 | user 0 máy 1 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '0/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}
+[chỉ điểm mềm 0.9^2] {"kerb": false, "selfdev": false, "jump": null, "spray": false, "floor": 0.9, "power": 2, "w": 20.0, "decay": 0.5}
+  red team val 95/97, test đã xem 11/26
+  chèn: tune 0/74 | check 0/66 | đã có sẵn 1 | user 0 máy 1 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '0/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}
+[spray] {"kerb": false, "selfdev": false, "jump": null, "spray": true, "floor": 0.99, "power": 1.0, "w": 20.0, "decay": 0.5}
+  red team val 95/97, test đã xem 12/26
+  chèn: tune 3/74 | check 3/66 | đã có sẵn 1 | user 0 máy 7 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '6/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}
+  [orig_d29_k1_s0_j0] chấm xong 200s
+  [dev_d29_k1_s0_j0] chấm xong 178s
+[kerb] {"kerb": true, "selfdev": false, "jump": null, "spray": false, "floor": 0.99, "power": 1.0, "w": 20.0, "decay": 0.5}
+  red team val 94/97, test đã xem 11/26
+  chèn: tune 0/74 | check 0/66 | đã có sẵn 1 | user 0 máy 1 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '0/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}
+  [orig_d29_k0_s1_j0] chấm xong 101s
+  [dev_d29_k0_s1_j0] chấm xong 106s
+[selfdev] {"kerb": false, "selfdev": true, "jump": null, "spray": false, "floor": 0.99, "power": 1.0, "w": 20.0, "decay": 0.5}
+  red team val 95/97, test đã xem 9/26
+  chèn: tune 0/74 | check 0/66 | đã có sẵn 1 | user 0 máy 1 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '0/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}
+  [orig_d29_k0_s0_jmax] chấm xong 117s
+  [dev_d29_k0_s0_jmax] chấm xong 127s
+[jump max] {"kerb": false, "selfdev": false, "jump": "max", "spray": false, "floor": 0.99, "power": 1.0, "w": 20.0, "decay": 0.5}
+  red team val 94/97, test đã xem 12/26
+  chèn: tune 0/74 | check 0/66 | đã có sẵn 1 | user 0 máy 1 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '0/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}
+  [orig_d29_k1_s1_j0] chấm xong 133s
+  [dev_d29_k1_s1_j0] chấm xong 133s
+[kerb+selfdev+spray, mềm] {"kerb": true, "selfdev": true, "jump": null, "spray": true, "floor": 0.9, "power": 2, "w": 20.0, "decay": 0.5}
+  red team val 96/97, test đã xem 11/26
+  chèn: tune 3/74 | check 3/66 | đã có sẵn 1 | user 0 máy 7 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '6/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}

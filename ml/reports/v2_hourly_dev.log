@@ -1,0 +1,12 @@
+Xong: 1,051,430,459 dòng đọc, 3,985,982 sự kiện của 140 nạn nhân, 1052s
+chấm xong 69s
+                     bat   n  diem_tv_chen  diem_tv_goc
+sample                                                 
+overpass_the_hash      0  20         0.695        0.699
+pass_the_ticket        0  20         0.746        0.580
+psexec                 0  20         0.946        0.480
+psremoting_covenant    0  20         0.930        0.511
+purplesharp_ad         0  20         0.986        0.463
+wmi_covenant           0  20         0.935        0.644
+wmi_empire             0  20         0.916        0.436
+Tổng: 0/140

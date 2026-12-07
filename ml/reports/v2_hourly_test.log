@@ -1,0 +1,17 @@
+Xong: 1,051,430,459 dòng đọc, 5,997,452 sự kiện của 120 nạn nhân, 522s
+chấm xong 58s
+                                                                                     bat   n  diem_tv_chen  diem_tv_goc
+sample                                                                                                                 
+evtx__Credential_Access__CA_4624_4625_LogonType2_LogonProc_chrome                      0  10         0.859        0.704
+evtx__Credential_Access__kerberos_pwd_spray_4771                                       0  10         0.868        0.690
+evtx__Credential_Access__remote_pwd_reset_rpc_mimikatz_postzerologon_target_DC         0  10         0.892        0.502
+evtx__Credential_Access__remote_sam_registry_access_via_backup_operator_priv           0  10         0.934        0.731
+evtx__Credential_Access__tutto_malseclogon                                             0  10         0.603        0.497
+evtx__Lateral_Movement__ImpersonateUser-via local Pass The Hash Sysmon and Security    0  10         0.845        0.628
+evtx__Lateral_Movement__LM_4624_mimikatz_sekurlsa_pth_source_machine                   0  10         0.689        0.673
+evtx__Lateral_Movement__LM_ScheduledTask_ATSVC_target_host                             0  10         0.914        0.712
+evtx__Lateral_Movement__LM_WMI_4624_4688_TargetHost                                    0  10         0.932        0.731
+evtx__Lateral_Movement__remote task update 4624 4702 same logonid                      0  10         0.920        0.591
+otrf__empire_psremoting_stager                                                         0  10         0.932        0.672
+otrf__empire_smbexec_dcerpc_smb_svcctl                                                 0  10         0.933        0.492
+Tổng: 0/120

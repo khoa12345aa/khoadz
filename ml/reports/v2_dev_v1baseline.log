@@ -1,0 +1,4 @@
+  [v1_goc] điểm user-ngày xong sau 327s
+  [v1_dev] điểm user-ngày xong sau 412s
+[v1 đã khoá] red team val 94/97, test đã xem 12/26
+  chèn: tune 0/74 | check 0/66 | đã có sẵn 1 | user 0 máy 1 | {'overpass_the_hash': '0/20', 'pass_the_ticket': '0/20', 'psexec': '0/20', 'psremoting_covenant': '0/20', 'purplesharp_ad': '0/20', 'wmi_covenant': '0/20', 'wmi_empire': '0/20'}

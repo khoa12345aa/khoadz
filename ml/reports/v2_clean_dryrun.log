@@ -1,0 +1,13 @@
+  [v1_orig] điểm user-ngày xong sau 455s
+  [v1_dev] điểm user-ngày xong sau 471s
+lượt inject_dev: v1 0, v2 15 / 140
+                      n  v1  v2
+sample                         
+overpass_the_hash    20   0   0
+pass_the_ticket      20   0   0
+psexec               20   0   0
+psremoting_covenant  20   0   0
+purplesharp_ad       20   0  15
+wmi_covenant         20   0   0
+wmi_empire           20   0   0
+Tổng v1 0/140, v2 15/140; McNemar: v2 hơn 15, v1 hơn 0, p = 3.052e-05; red team {'v1 val': '94/97', 'v2 val': '95/97', 'v1 test đã xem': '12/26', 'v2 test đã xem': '12/26'}
