@@ -1,4 +1,5 @@
-"""Nhãn đánh giá: chỉ evaluate.py dùng. tune.py, engine.py và datasets.py không import file này.
+"""Nhãn đánh giá: chỉ để đo và chọn tham số trên validation (rules/evaluate.py, risk/risk.py, playbook/playbook.py).
+tune.py, engine.py, run.py, datasets.py và phần dựng chuỗi / dòng thời gian không import file này.
 
 LANL: redteam.txt.gz (thời điểm, tài khoản, máy nguồn, máy đích) -> (tài khoản, ngày) và (máy nguồn, ngày) của red team.
 CERT r4.2: answers/r4.2-*/ (từng sự kiện độc hại của insider) -> (nhân viên, ngày) độc hại.
@@ -26,6 +27,13 @@ def lanl() -> dict[str, set]:
             users.add((user, d))
             srcs.add((src, d))
     return {"user.name": users, "source.address": srcs}
+
+
+def lanl_events() -> pd.DataFrame:
+    """Từng sự kiện red team (user, src, dst, day): để đo chuỗi của playbook (giai đoạn 4)."""
+    df = pd.read_csv(RAW / "redteam.txt.gz", header=None, names=["time", "user", "src", "dst"])
+    df["day"] = df["time"] // 86400
+    return df.drop(columns="time")
 
 
 def cert() -> dict[str, set]:

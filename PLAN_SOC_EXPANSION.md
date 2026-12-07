@@ -70,12 +70,17 @@ Code: `platform/risk/` (xem README ở đó). Kết quả: `ml/reports/risk_v3.m
 
 ## Giai đoạn 4. Playbook điều tra và D3FEND (1,5–2 ngày)
 
-- [ ] LANL: dựng chuỗi trên đồ thị đăng nhập từ một incident — máy nguồn đáng ngờ, các tài khoản liên quan, các máy bị chạm tới, bán kính ảnh hưởng. Độ tin cậy so với các chuỗi gặp ở train; chỉ đề xuất chặn khi vượt ngưỡng (chọn trên validation).
-- [ ] CERT: dòng thời gian nội gián theo pha (Truy cập → Chuẩn bị → Cài đặt → Đưa dữ liệu ra ngoài), đánh dấu bước mới so với 30 ngày trước của chính nhân viên.
-- [ ] Chỉ dùng dữ liệu tới ngày của incident; không đọc nhãn.
-- [ ] MITRE D3FEND: tải bảng ánh xạ ATT&CK → D3FEND chính thức một lần, lưu trong repo; mỗi hành động đề xuất gắn mã D3FEND; kiểm tra tự động mã có nằm trong ánh xạ.
-- [ ] Playbook **không tự thực thi**; chỉ đề xuất.
+Code: `platform/playbook/` (xem README ở đó). Kết quả: `ml/reports/playbook_eval.md`.
+
+- [x] LANL: dựng chuỗi trên đồ thị đăng nhập từ một incident — máy nguồn đáng ngờ, các tài khoản liên quan, các máy bị chạm tới, bán kính ảnh hưởng. Độ tin cậy so với các chuỗi gặp ở train; chỉ đề xuất chặn khi vượt ngưỡng (chọn trên validation).
+- [x] CERT: dòng thời gian nội gián theo pha (Truy cập → Chuẩn bị → Cài đặt → Đưa dữ liệu ra), đánh dấu bước mới so với 30 ngày trước của chính nhân viên.
+- [x] Chỉ dùng dữ liệu tới ngày của incident; không đọc nhãn.
+- [x] MITRE D3FEND: tải bảng ánh xạ ATT&CK → D3FEND chính thức một lần, lưu trong repo; mỗi hành động đề xuất gắn mã D3FEND; kiểm tra tự động mã có nằm trong ánh xạ.
+- [x] Playbook **không tự thực thi**; chỉ đề xuất. Playbook và 5.889 hành động đề xuất ghi vào 3.270 incident trong `soc-incidents`.
 - **Đo:** tỉ lệ tài khoản liên quan tìm đúng, tỉ lệ incident lành tính bị đề xuất chặn (validation).
+- **Kết quả:** LANL validation: chuỗi có precision tài khoản 0,75, recall 0,77; đề xuất chặn 20/37 incident độc hại, 7,4% incident lành tính.
+  Test (đã xem): 0/13 incident độc hại được đề xuất chặn, recall tài khoản 0,03 — không tổng quát.
+  CERT: đề xuất chặn khi đủ 4 pha có bước mới; validation 10/33 incident độc hại (6,9% lành tính), test (đã xem) 27/59 (3,2%).
 
 ## Giai đoạn 5. Duyệt hai người và vòng phản hồi IOC (1 ngày)
 

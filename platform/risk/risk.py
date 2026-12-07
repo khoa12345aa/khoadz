@@ -14,7 +14,8 @@ Tham số chọn trên validation theo số thực thể độc hại bắt đư
 riêng cho từng cách so sánh: chỉ luật / chỉ ML / luật + ML / luật + ML bỏ hệ số độ ồn. Test ghi là đã xem.
 Nhãn chỉ dùng trong evaluate() để đo.
 
-  python risk.py [--push]      -> ml/reports/risk_v3.md, risk_v3.json; --push ghi incident vào soc-incidents
+  python risk.py [--push]      -> ml/reports/risk_v3.md, risk_v3.json, ml/data/processed/risk_incidents_v3.jsonl;
+                                --push ghi incident vào soc-incidents
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PROC = ROOT / "ml" / "data" / "processed"
 REPORTS = ROOT / "ml" / "reports"
+INCIDENTS = PROC / "risk_incidents_v3.jsonl"
 sys.path.insert(0, str(ROOT / "platform" / "rules"))
 import datasets as D  # noqa: E402
 import engine as E  # noqa: E402
@@ -185,8 +187,12 @@ def main():
     res["lanl_combined"] = combo
     (REPORTS / "risk_v3.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     write_report(res)
+    docs = incidents(chosen, rules, tuned, alerts, ml)
+    with INCIDENTS.open("w", encoding="utf-8") as f:  # cho playbook (giai đoạn 4); ngoài repo vì có mã nhân viên CERT
+        for d in docs:
+            f.write(json.dumps(d, ensure_ascii=False, default=str) + "\n")
     if a.push:
-        push(chosen, rules, tuned, alerts, ml)
+        push(docs)
 
 
 def write_report(res: dict):
@@ -240,43 +246,47 @@ def write_report(res: dict):
     print("\n".join(L))
 
 
-def push(chosen, rules, tuned, alerts, ml):
-    """Ghi hàng đợi của cách "luật + ML" vào soc-incidents (tài khoản soc_pipeline)."""
+def incidents(chosen, rules, tuned, alerts, ml) -> list[dict]:
+    """Incident của cách "luật + ML" (mọi ngày, mọi hàng đợi), dạng tài liệu của soc-incidents."""
+    out = []
+    for target, (product, etype) in TARGETS.items():
+        params, q = chosen[(target, "rules_ml")]
+        al = alerts[product][alerts[product]["entity_type"] == etype]
+        rp = rule_points(al, rules, tuned, True, params["rule_scale"]).set_index(["entity", "day"])
+        hours = al["hour"] if "hour" in al.columns else pd.Series([None] * len(al), index=al.index)
+        aids = {}
+        for rule, ent, d, hr in zip(al["rule"], al["entity"], al["day"], hours):
+            hr = int(hr) if pd.notna(hr) else None
+            aids.setdefault((ent, int(d)), []).append(str(uuid.uuid5(ALERT_NS, f"{rule}|{ent}|{d}|{hr}")))
+        mls = ml[target].set_index(["entity", "day"])["score"]
+        base = BASES[product]
+        kind = "user" if etype == "user.name" else "host"
+        for r in q.itertuples(index=False):
+            day = int(r.day)
+            iid = str(uuid.uuid5(NS, f"{product}|{kind}|{r.entity}|{day}"))
+            info = rp.loc[(r.entity, day)] if (r.entity, day) in rp.index else None
+            out.append({
+                "@timestamp": (base + timedelta(days=day)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "visible_at": (base + timedelta(days=day + 1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "incident_id": iid, "entity": {"type": kind, "id": str(r.entity)}, "event": {"dataset": product},
+                "day": day, "risk": {"score": round(float(r.risk), 3), "rank": int(r.rank)}, "status": "new",
+                "alert_ids": sorted(set(aids.get((r.entity, day), []))),
+                "contributors": {"rules": list(info["rules"]) if info is not None else [],
+                                 "rule_alerts": int(info["n_alerts"]) if info is not None else 0,
+                                 "ml_score": float(mls.get((r.entity, day), 0.0)) if (r.entity, day) in mls.index else None},
+                "params": params})
+    return out
+
+
+def push(docs: list[dict]):
+    """Ghi incident vào soc-incidents (tài khoản soc_pipeline)."""
     sys.path.insert(0, str(ROOT / "platform" / "siem"))
     from elasticsearch.helpers import bulk
     from setup_siem import connect
 
     es = connect("soc_pipeline", os.environ["SOC_PIPELINE_PASSWORD"])
-
-    def docs():
-        for target, (product, etype) in TARGETS.items():
-            params, q = chosen[(target, "rules_ml")]
-            al = alerts[product][alerts[product]["entity_type"] == etype]
-            rp = rule_points(al, rules, tuned, True, params["rule_scale"]).set_index(["entity", "day"])
-            hours = al["hour"] if "hour" in al.columns else pd.Series([None] * len(al), index=al.index)
-            aids = {}
-            for rule, ent, d, hr in zip(al["rule"], al["entity"], al["day"], hours):
-                hr = int(hr) if pd.notna(hr) else None
-                aids.setdefault((ent, int(d)), []).append(str(uuid.uuid5(ALERT_NS, f"{rule}|{ent}|{d}|{hr}")))
-            mls = ml[target].set_index(["entity", "day"])["score"]
-            base = BASES[product]
-            kind = "user" if etype == "user.name" else "host"
-            for r in q.itertuples(index=False):
-                day = int(r.day)
-                iid = str(uuid.uuid5(NS, f"{product}|{kind}|{r.entity}|{day}"))
-                info = rp.loc[(r.entity, day)] if (r.entity, day) in rp.index else None
-                yield {"_index": "soc-incidents", "_id": iid, "_source": {
-                    "@timestamp": (base + timedelta(days=day)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "visible_at": (base + timedelta(days=day + 1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "incident_id": iid, "entity": {"type": kind, "id": str(r.entity)}, "event": {"dataset": product},
-                    "day": day, "risk": {"score": round(float(r.risk), 3), "rank": int(r.rank)}, "status": "new",
-                    "alert_ids": sorted(set(aids.get((r.entity, day), []))),
-                    "contributors": {"rules": list(info["rules"]) if info is not None else [],
-                                     "rule_alerts": int(info["n_alerts"]) if info is not None else 0,
-                                     "ml_score": float(mls.get((r.entity, day), 0.0)) if (r.entity, day) in mls.index else None},
-                    "params": params}}
-
-    ok, errors = bulk(es.options(request_timeout=180), docs(), chunk_size=2000, raise_on_error=False)
+    ops = ({"_index": "soc-incidents", "_id": d["incident_id"], "_source": d} for d in docs)
+    ok, errors = bulk(es.options(request_timeout=180), ops, chunk_size=2000, raise_on_error=False)
     print(f"pushed {ok} incidents to soc-incidents, {len(errors)} errors")
 
 

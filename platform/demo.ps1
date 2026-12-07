@@ -45,7 +45,7 @@ foreach ($index in $indices) {
 Write-Host "[2/3] Kiểm thử logic (không tốn phí API)" -ForegroundColor Cyan
 # unittest in kết quả ra stderr, PowerShell 5.1 coi đó là lỗi nếu đang ở chế độ Stop
 $ErrorActionPreference = "Continue"
-foreach ($test in (Join-Path $api "test_logic.py"), (Join-Path $api "test_security.py"), (Join-Path $PSScriptRoot "agent\test_agent.py"), (Join-Path $PSScriptRoot "siem\test_siem.py"), (Join-Path $PSScriptRoot "rules\test_detections.py"), (Join-Path $PSScriptRoot "risk\test_risk.py")) {
+foreach ($test in (Join-Path $api "test_logic.py"), (Join-Path $api "test_security.py"), (Join-Path $PSScriptRoot "agent\test_agent.py"), (Join-Path $PSScriptRoot "siem\test_siem.py"), (Join-Path $PSScriptRoot "rules\test_detections.py"), (Join-Path $PSScriptRoot "risk\test_risk.py"), (Join-Path $PSScriptRoot "playbook\test_playbook.py")) {
     & $python $test *> $null
     if ($LASTEXITCODE -ne 0) { Write-Host "      Không đạt: $test" -ForegroundColor Red; exit 1 }
     Write-Host "      Đạt: $(Split-Path $test -Leaf)"

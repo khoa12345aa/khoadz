@@ -1,0 +1,79 @@
+{
+  "lanl": {
+    "threshold": 0.98,
+    "grid": [
+      0.9,
+      0.95,
+      0.98,
+      0.99,
+      0.995,
+      0.999,
+      1.01
+    ],
+    "val": {
+      "incidents": 360,
+      "bad_incidents": 37,
+      "bad_contained": 20,
+      "benign_contained": 24,
+      "benign_contained_rate": 0.0743,
+      "chain": {
+        "bad_incidents_with_pivot": 33,
+        "pivot_is_red_source": 19,
+        "account_precision": 0.752,
+        "account_recall": 0.773,
+        "hop1_recall": 0.328
+      }
+    },
+    "test": {
+      "incidents": 300,
+      "bad_incidents": 13,
+      "bad_contained": 0,
+      "benign_contained": 23,
+      "benign_contained_rate": 0.0801,
+      "chain": {
+        "bad_incidents_with_pivot": 8,
+        "pivot_is_red_source": 4,
+        "account_precision": 0.55,
+        "account_recall": 0.026,
+        "hop1_recall": 0.021
+      }
+    }
+  },
+  "cert": {
+    "threshold": 4,
+    "grid": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "val": {
+      "incidents": 310,
+      "bad_incidents": 33,
+      "bad_contained": 10,
+      "benign_contained": 19,
+      "benign_contained_rate": 0.0686
+    },
+    "test": {
+      "incidents": 1365,
+      "bad_incidents": 59,
+      "bad_contained": 27,
+      "benign_contained": 42,
+      "benign_contained_rate": 0.0322
+    }
+  },
+  "actions": {
+    "total": 5889,
+    "by_type": {
+      "monitor_account": 3904,
+      "revoke_credentials": 1110,
+      "monitor_host": 469,
+      "block_host": 112,
+      "restrict_usb": 98,
+      "block_outbound": 98,
+      "lock_account": 98
+    },
+    "d3fend_checked": 5889
+  }
+}
