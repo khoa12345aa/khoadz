@@ -1,0 +1,27 @@
+logon: từ 2010-01-02 đến 2011-06-02, 2000 user
+logon/device/file/email xong, 187s
+  http: 2,627,494 dòng, 15s
+  http: 5,255,175 dòng, 28s
+  http: 7,882,432 dòng, 41s
+  http: 10,509,522 dòng, 54s
+  http: 13,135,873 dòng, 68s
+  http: 15,762,290 dòng, 82s
+  http: 18,388,051 dòng, 95s
+  http: 21,013,361 dòng, 101s
+  http: 23,638,757 dòng, 107s
+  http: 26,263,762 dòng, 113s
+  http: 28,888,121 dòng, 119s
+  http: 31,512,730 dòng, 125s
+  http: 34,136,850 dòng, 130s
+  http: 36,760,835 dòng, 139s
+  http: 39,384,216 dòng, 152s
+  http: 42,007,693 dòng, 165s
+  http: 44,631,325 dòng, 178s
+  http: 47,254,113 dòng, 191s
+  http: 49,877,607 dòng, 204s
+  http: 52,499,856 dòng, 218s
+  http: 55,122,721 dòng, 231s
+  http: 57,745,448 dòng, 242s
+  http xong: 58,960,449 dòng, 471 domain, 279s
+Xong: 692,645 user-ngày, 482s -> E:\SOC-UEBA\soc-ueba\ml\data\processed\cert_user_day_r52.parquet
+exit=0

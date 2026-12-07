@@ -1,0 +1,21 @@
+{
+  "model": "V3 AE",
+  "result": {
+    "tập": "test sạch r5.2 (từ 2010-09-01)",
+    "user-ngày (insider)": "353,009 (933)",
+    "PR-AUC": 0.0275,
+    "ROC-AUC": 0.825,
+    "tỉ lệ cơ sở": "0.264%",
+    "lift": "10.4x",
+    "alert/ngày": 6.0,
+    "insider bắt ở ngưỡng": "32/83",
+    "top 2/ngày": "24/83 (KB1 15/21, KB2 2/26, KB3 7/7, KB4 0/29)",
+    "top 5/ngày": "29/83 (KB1 19/21, KB2 3/26, KB3 7/7, KB4 0/29)"
+  },
+  "boot": [
+    0.0226,
+    0.0113,
+    0.0462
+  ],
+  "passed": true
+}
