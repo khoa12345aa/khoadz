@@ -1,0 +1,175 @@
+{
+  "index_patterns": [
+    "soc-events-cert*"
+  ],
+  "priority": 300,
+  "_meta": {
+    "description": "Sự kiện CERT (logon, USB, file, email, web) chuẩn hoá ECS. Chỉ nạp trên máy local (giấy phép CERT). Không chứa nhãn insider, không chứa nội dung."
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "30s"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "ecs": {
+          "properties": {
+            "version": {
+              "type": "keyword"
+            }
+          }
+        },
+        "event": {
+          "properties": {
+            "kind": {
+              "type": "keyword"
+            },
+            "category": {
+              "type": "keyword"
+            },
+            "type": {
+              "type": "keyword"
+            },
+            "action": {
+              "type": "keyword"
+            },
+            "outcome": {
+              "type": "keyword"
+            },
+            "dataset": {
+              "type": "keyword"
+            },
+            "module": {
+              "type": "keyword"
+            },
+            "id": {
+              "type": "keyword"
+            }
+          }
+        },
+        "related": {
+          "properties": {
+            "user": {
+              "type": "keyword"
+            },
+            "hosts": {
+              "type": "keyword"
+            }
+          }
+        },
+        "user": {
+          "properties": {
+            "name": {
+              "type": "keyword"
+            }
+          }
+        },
+        "host": {
+          "properties": {
+            "name": {
+              "type": "keyword"
+            }
+          }
+        },
+        "file": {
+          "properties": {
+            "name": {
+              "type": "keyword"
+            },
+            "extension": {
+              "type": "keyword"
+            }
+          }
+        },
+        "email": {
+          "properties": {
+            "from": {
+              "properties": {
+                "address": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "to": {
+              "properties": {
+                "address": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "cc": {
+              "properties": {
+                "address": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "bcc": {
+              "properties": {
+                "address": {
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "url": {
+          "properties": {
+            "full": {
+              "type": "keyword",
+              "ignore_above": 4096
+            },
+            "domain": {
+              "type": "keyword"
+            }
+          }
+        },
+        "cert": {
+          "properties": {
+            "email": {
+              "properties": {
+                "size": {
+                  "type": "long"
+                },
+                "attachment_count": {
+                  "type": "short"
+                }
+              }
+            }
+          }
+        },
+        "soc": {
+          "properties": {
+            "off_hours": {
+              "type": "boolean"
+            },
+            "hour": {
+              "type": "byte"
+            },
+            "weekday": {
+              "type": "byte"
+            },
+            "recipients": {
+              "type": "short"
+            },
+            "external_recipients": {
+              "type": "short"
+            },
+            "external_with_attachment": {
+              "type": "boolean"
+            },
+            "domain_users_train": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  }
+}

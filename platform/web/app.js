@@ -297,7 +297,7 @@ async function renderInvestigate(tok, id) {
 
 /* ---------- Tra log ---------- */
 const lg = { q: '', filters: [], day: null, h1: 0, h2: 24, page: 0, open: -1, editing: null, edVals: [], edOp: 'is' };
-const LOG_FIELD_NAMES = ['user', 'dst_user', 'src_comp', 'dst_comp', 'auth_type', 'logon_type', 'auth_orient', 'success', 'redteam'];
+const LOG_FIELD_NAMES = ['user', 'dst_user', 'src_comp', 'dst_comp', 'auth_type', 'logon_type', 'auth_orient', 'success'];
 const logQuery = () => ({ q: lg.q, f: lg.filters.filter(x => !x.neg).map(x => `${x.f}:${x.v}`), nf: lg.filters.filter(x => x.neg).map(x => `${x.f}:${x.v}`), day: lg.day, h1: lg.day === null ? undefined : lg.h1, h2: lg.day === null ? undefined : lg.h2, asof: clock.t });
 function timeControls() {
   const hours = (sel, from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i).map(h => `<option value="${h}" ${h === sel ? 'selected' : ''}>${pad(h)}:00</option>`).join('');

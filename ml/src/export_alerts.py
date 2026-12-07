@@ -94,8 +94,11 @@ def push_es(alerts, url, index):
         from elasticsearch import Elasticsearch, helpers
     except ImportError:
         raise SystemExit("pip install elasticsearch  (đã có trong requirements.txt)")
-    es = Elasticsearch(url, basic_auth=("elastic", env("ELASTIC_PASSWORD", "changeme")),
-                       verify_certs=False)
+    # tài khoản soc_pipeline (platform/siem) nếu đã tạo, không thì elastic; kiểm tra TLS khi có ES_CA_CERT
+    pw = env("SOC_PIPELINE_PASSWORD")
+    auth = ("soc_pipeline", pw) if pw else ("elastic", env("ELASTIC_PASSWORD", "changeme"))
+    ca = env("ES_CA_CERT")
+    es = Elasticsearch(url, basic_auth=auth, **({"ca_certs": ca} if ca else {"verify_certs": False, "ssl_show_warn": False}))
     ok, _ = helpers.bulk(es, ({"_index": index, "_id": a["alert_id"], "_source": a} for a in alerts))
     print(f"  đẩy {ok} alert vào {url}/{index}")
 

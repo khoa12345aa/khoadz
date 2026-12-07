@@ -18,21 +18,21 @@ Lập ngày 07/12/2026. Làm trên nhánh local `feat/soc-expansion`, mỗi giai
 
 ## Giai đoạn 1. Nền SIEM (1 ngày)
 
-- [ ] Elasticsearch: tạo vai trò và tài khoản quyền tối thiểu
-  - `soc_pipeline`: ghi `soc-events-*`, `soc-alerts`, `soc-incidents`;
-  - `soc_app`: đọc mọi index, ghi trạng thái/kết luận vào `soc-incidents`, chỉ **tạo mới** (create_doc) trong `soc-audit`, ghi `soc-ioc`;
+Làm trên ELK có sẵn (máy Ubuntu), chỉ thêm index và tài khoản, không sửa index cũ. Code: `platform/siem/` (xem README ở đó).
+
+- [x] Vai trò và tài khoản quyền tối thiểu (`platform/siem/roles.py`), giấy phép basic nên không dùng field-level security:
+  - `soc_pipeline`: log chỉ tạo mới (không ghi đè, không xoá); ghi alert/incident; không chạm `soc-audit`;
+  - `soc_app`: đọc index SOC, ghi trạng thái alert/incident và IOC, chỉ **tạo mới** trong `soc-audit`, không đọc `lanl-auth` (có nhãn);
   - `elastic` chỉ dùng khi cài đặt.
-- [ ] Bật kiểm tra chứng chỉ (xuất CA của Elasticsearch, đặt `ES_CA_CERT`).
-- [ ] Index mới và mapping:
-  - `soc-events-lanl`, `soc-events-cert` (log đã chuẩn hoá ECS);
-  - `soc-alerts` (cảnh báo từ luật và ML);
-  - `soc-incidents` (incident, playbook, kết luận analyst, lượt duyệt lead);
-  - `soc-ioc` (máy bị chặn);
-  - `soc-audit` (nhật ký kiểm toán, chỉ ghi thêm).
-- [ ] Chuẩn hoá ECS: `user.name`, `source.host`, `destination.host`, `event.dataset`, `event.outcome`, `event.action`…; làm giàu: loại tài khoản, nguồn khác đích, ngoài giờ, độ phổ biến domain (CERT).
-- [ ] Nạp CERT r4.2 vào `soc-events-cert` **chỉ trên máy local** (giấy phép).
-- [ ] Chuyển nhật ký truy cập và nhật ký quyết định từ file/alert sang `soc-audit`.
+- [x] Kiểm tra chứng chỉ TLS bằng CA của Elasticsearch (`ES_CA_CERT`); CA lạ bị từ chối.
+- [x] Index mới và mapping (`platform/siem/templates/`): `soc-events-lanl`, `soc-events-cert` (strict), `soc-alerts`, `soc-incidents`, `soc-ioc`, `soc-audit` (strict).
+- [x] Chuẩn hoá ECS (`ecs.py`): `user.name`, `user.target.name`, `source.address`, `destination.address`, `event.dataset/action/outcome`…; làm giàu: loại tài khoản, đăng nhập từ xa, đổi danh tính, ngoài giờ (cùng định nghĩa với phần ML), người nhận ngoài công ty, độ phổ biến domain (CERT, đếm trên train). Không có nhãn trong log.
+- [x] Nạp LANL: 27.948.565 sự kiện, khớp `lanl-auth`.
+- [x] Nạp CERT r4.2 (logon, USB, file, email; không gồm nội dung) vào `soc-events-cert` **chỉ trên máy local**. Log web (14,5 GB) chưa nạp.
+- [x] Nhật ký kiểm toán (`audit.py`): đăng nhập, từ chối quyền, đổi trạng thái alert, chạy Agent ghi vào `soc-audit`, nối chuỗi băm SHA-256.
+- [x] Web/Agent đọc log qua bảng ánh xạ trường; trang Log search không còn lọc được theo nhãn red team.
 - **Xong khi:** web chạy bằng `soc_app`; thử ghi đè hoặc xoá trong `soc-audit` bị từ chối; test tự động đạt.
+  Kết quả: `ml/reports/siem_verify.md` (kiểm tra quyền trên ES thật), `ml/reports/siem_compare.md` (80/80 alert cho kết quả giống hệt giữa index cũ và index ECS).
 
 ## Giai đoạn 2. Luật Sigma và luật tương quan (1–1,5 ngày)
 

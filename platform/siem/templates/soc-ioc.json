@@ -1,0 +1,57 @@
+{
+  "index_patterns": [
+    "soc-ioc"
+  ],
+  "priority": 300,
+  "_meta": {
+    "description": "IOC đã được lead duyệt (máy hoặc tài khoản của kẻ tấn công), dùng cho luật IOC."
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "ioc_id": {
+          "type": "keyword"
+        },
+        "indicator": {
+          "properties": {
+            "type": {
+              "type": "keyword"
+            },
+            "value": {
+              "type": "keyword"
+            }
+          }
+        },
+        "incident_id": {
+          "type": "keyword"
+        },
+        "action_id": {
+          "type": "keyword"
+        },
+        "approved_by": {
+          "type": "keyword"
+        },
+        "proposed_by": {
+          "type": "keyword"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "valid_from": {
+          "type": "date"
+        },
+        "note": {
+          "type": "text"
+        }
+      }
+    }
+  }
+}

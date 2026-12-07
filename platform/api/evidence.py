@@ -76,10 +76,11 @@ def build_evidence(events: list[dict], history: dict, user: str, truncated: bool
 def edge_history(es, logs_index: str, user: str, before: int, pages: int = 30) -> dict:
     """Số lần theo kiểu xác thực của từng cặp máy trước mốc `before`, tối đa 30.000 tổ hợp."""
     hist, after = {}, None
-    query = {"bool": {"filter": [{"term": {"user": user}}, {"range": {"time": {"lt": before}}}]}}
+    F = L.LF
+    query = {"bool": {"filter": [{"term": {F["user"]: user}}, {"range": {F["time"]: {"lt": before}}}]}}
     for _ in range(pages):
-        comp = {"size": 1000, "sources": [{"s": {"terms": {"field": "src_comp"}}}, {"d": {"terms": {"field": "dst_comp"}}},
-                                          {"a": {"terms": {"field": "auth_type"}}}]}
+        comp = {"size": 1000, "sources": [{"s": {"terms": {"field": F["src_comp"]}}}, {"d": {"terms": {"field": F["dst_comp"]}}},
+                                          {"a": {"terms": {"field": F["auth_type"]}}}]}
         if after:
             comp["after"] = after
         c = es.search(index=logs_index, size=0, query=query, aggs={"e": {"composite": comp}})["aggregations"]["e"]
@@ -93,7 +94,9 @@ def edge_history(es, logs_index: str, user: str, before: int, pages: int = 30) -
 
 def fetch_evidence(es, logs_index: str, alert: dict, base, k: int = PRIORITY_K) -> dict:
     start = L.window_start(alert["timestamp"], base)
-    query = {"bool": {"filter": [{"term": {"user": alert["user"]}}, {"range": {"time": {"gte": start, "lt": start + 3600}}}]}}
-    r = es.search(index=logs_index, query=query, sort=[{"time": "asc"}], size=10000, track_total_hits=True, source_excludes=["redteam"])
+    F = L.LF
+    query = {"bool": {"filter": [{"term": {F["user"]: alert["user"]}}, {"range": {F["time"]: {"gte": start, "lt": start + 3600}}}]}}
+    r = es.search(index=logs_index, query=query, sort=[{F["time"]: "asc"}], size=10000, track_total_hits=True,
+                  source_excludes=list(L.LABEL_FIELDS))
     total = r["hits"]["total"]["value"]
-    return build_evidence([h["_source"] for h in r["hits"]["hits"]], edge_history(es, logs_index, alert["user"], start), alert["user"], total > 10000, k)
+    return build_evidence([L.flat(h["_source"]) for h in r["hits"]["hits"]], edge_history(es, logs_index, alert["user"], start), alert["user"], total > 10000, k)

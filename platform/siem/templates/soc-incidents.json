@@ -1,0 +1,137 @@
+{
+  "index_patterns": [
+    "soc-incidents"
+  ],
+  "priority": 300,
+  "_meta": {
+    "description": "Incident: điểm rủi ro, playbook, kết luận analyst, hành động đề xuất và lượt duyệt của lead."
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "dynamic": "false",
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "incident_id": {
+          "type": "keyword"
+        },
+        "visible_at": {
+          "type": "date"
+        },
+        "entity": {
+          "properties": {
+            "type": {
+              "type": "keyword"
+            },
+            "id": {
+              "type": "keyword"
+            }
+          }
+        },
+        "event": {
+          "properties": {
+            "dataset": {
+              "type": "keyword"
+            }
+          }
+        },
+        "day": {
+          "type": "integer"
+        },
+        "risk": {
+          "properties": {
+            "score": {
+              "type": "float"
+            },
+            "rank": {
+              "type": "integer"
+            }
+          }
+        },
+        "alert_ids": {
+          "type": "keyword"
+        },
+        "status": {
+          "type": "keyword"
+        },
+        "assignee": {
+          "type": "keyword"
+        },
+        "verdict": {
+          "properties": {
+            "value": {
+              "type": "keyword"
+            },
+            "by": {
+              "type": "keyword"
+            },
+            "at": {
+              "type": "date"
+            },
+            "note": {
+              "type": "text"
+            }
+          }
+        },
+        "playbook": {
+          "type": "object",
+          "enabled": false
+        },
+        "actions": {
+          "type": "nested",
+          "properties": {
+            "action_id": {
+              "type": "keyword"
+            },
+            "type": {
+              "type": "keyword"
+            },
+            "target": {
+              "type": "keyword"
+            },
+            "d3fend": {
+              "type": "keyword"
+            },
+            "status": {
+              "type": "keyword"
+            },
+            "proposed": {
+              "properties": {
+                "by": {
+                  "type": "keyword"
+                },
+                "at": {
+                  "type": "date"
+                },
+                "note": {
+                  "type": "text"
+                }
+              }
+            },
+            "decision": {
+              "properties": {
+                "value": {
+                  "type": "keyword"
+                },
+                "by": {
+                  "type": "keyword"
+                },
+                "at": {
+                  "type": "date"
+                },
+                "note": {
+                  "type": "text"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

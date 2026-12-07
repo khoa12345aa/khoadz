@@ -23,5 +23,9 @@ ml/reports/real_report.md
 # tài khoản web (mật khẩu băm) và nhật ký truy cập
 platform/api/users.json
 platform/api/access.log
+platform/api/audit.jsonl
+platform/api/audit_fallback.jsonl
 # bản phác giao diện (1,1 MB, chỉ giữ trên máy)
 SIEM LANL.html
+# chứng chỉ CA của Elasticsearch trong lab (lấy từ máy Ubuntu)
+platform/siem/certs/

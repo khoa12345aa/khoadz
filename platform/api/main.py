@@ -4,7 +4,8 @@
   ../../ml/.venv/Scripts/uvicorn main:app --port 8000
 
 Cấu hình qua biến môi trường hoặc file .env ở gốc repo: ELASTIC_PASSWORD (bắt buộc), ES_URL,
-ELASTIC_USER, ES_CA_CERT, ALERTS_INDEX, LOGS_INDEX, BASE_DATE, SECURE_COOKIE.
+ELASTIC_USER, ES_CA_CERT, ALERTS_INDEX, LOGS_INDEX, BASE_DATE, SECURE_COOKIE, AUDIT_STORE (es|file|off).
+Cấu hình đích sau giai đoạn 1 (platform/siem/README.md): ELASTIC_USER=soc_app, LOGS_INDEX=soc-events-lanl, AUDIT_STORE=es.
 Cần đăng nhập (security.py): tạo tài khoản bằng `python security.py add <tên> <viewer|analyst|admin>`.
 """
 from __future__ import annotations
@@ -32,6 +33,8 @@ from security import Security
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE.parent / "siem"))
+import audit as A  # noqa: E402
 
 
 def env(key: str, default: str | None = None) -> str | None:
@@ -45,15 +48,19 @@ def env(key: str, default: str | None = None) -> str | None:
     return default
 
 
-password = env("ELASTIC_PASSWORD")
+es_user = env("ELASTIC_USER", "elastic")
+pw_var = "SOC_APP_PASSWORD" if es_user == "soc_app" else "ELASTIC_PASSWORD"
+password = env(pw_var)
 if not password:
-    raise SystemExit("Missing ELASTIC_PASSWORD (environment variable or .env at the repo root)")
+    raise SystemExit(f"Missing {pw_var} (environment variable or .env at the repo root)")
 ca = env("ES_CA_CERT")
 es = Elasticsearch(env("ES_URL", "https://192.168.157.134:9200"),
-                   basic_auth=(env("ELASTIC_USER", "elastic"), password),
+                   basic_auth=(es_user, password),
                    ca_certs=ca, verify_certs=bool(ca), ssl_show_warn=False, request_timeout=60)
 ALERTS = env("ALERTS_INDEX", "alerts-ueba")
 LOGS = env("LOGS_INDEX", "lanl-auth")
+L.use_schema(L.schema_for(LOGS))
+F = L.LF  # khoá logic -> tên trường log trong ES
 BASE = L.parse_ts(env("BASE_DATE", "2026-10-01T00:00:00Z"))
 ID_RE = re.compile(r"^[0-9a-f-]{36}$")
 PAGE = 50
@@ -77,7 +84,18 @@ if env("LLM_API_KEY"):  # chưa có key thì web vẫn chạy, chỉ khoá nút 
 _running, _running_lock = set(), threading.Lock()
 
 app = FastAPI(title="SOC UEBA API", docs_url=None, redoc_url=None, openapi_url=None)
-SEC = Security(users_file=Path(env("USERS_FILE", str(HERE / "users.json"))), secure_cookie=env("SECURE_COOKIE", "0") == "1")
+_store = env("AUDIT_STORE", "file")
+if _store not in ("es", "file", "off"):
+    raise SystemExit("AUDIT_STORE must be es, file or off")
+AUDIT = (A.AuditLog(A.ESStore(es, env("AUDIT_INDEX", "soc-audit")), fallback=HERE / "audit_fallback.jsonl") if _store == "es"
+         else A.AuditLog(A.FileStore(HERE / "audit.jsonl")) if _store == "file" else None)
+SEC = Security(users_file=Path(env("USERS_FILE", str(HERE / "users.json"))), secure_cookie=env("SECURE_COOKIE", "0") == "1", audit=AUDIT)
+
+
+def audit(action: str, request: Request, target: str | None = None, **detail):
+    if AUDIT is not None:
+        ip = request.client.host if request.client else None
+        AUDIT.write(action, request.state.user, role=request.state.role, target=target, ip=ip, **detail)
 # Quy tắc quyền: khớp đầu tiên thắng; còn lại cần ít nhất viewer
 SEC.install(app, [("POST", "/api/alerts/status", "analyst"), ("POST", "/api/alerts/", "analyst")])
 
@@ -115,6 +133,11 @@ def _get_alert(alert_id: str) -> dict:
 
 def _sources(r: dict) -> list[dict]:
     return [h["_source"] for h in r["hits"]["hits"]]
+
+
+def _logs(r: dict) -> list[dict]:
+    """Sự kiện log về dạng phẳng theo khoá logic, không có trường nhãn."""
+    return [L.flat(h["_source"]) for h in r["hits"]["hits"]]
 
 
 def _terms(agg: dict) -> dict:
@@ -248,13 +271,13 @@ def alert_detail(alert_id: str):
     row = L.to_row(a, RULES, BASE)
     start = L.window_start(a["timestamp"], BASE)
     d = row["day"]
-    q = {"term": {"user": a["user"]}}
+    q = {"term": {F["user"]: a["user"]}}
     hist = es.search(index=LOGS, size=0, query=q, aggs={
-        "w": {"filter": {"range": {"day": {"gte": max(0, d - 13), "lte": d}}},
-              "aggs": {"d": {"terms": {"field": "day", "size": 20}}}}})["aggregations"]["w"]["d"]
+        "w": {"filter": {"range": {F["day"]: {"gte": max(0, d - 13), "lte": d}}},
+              "aggs": {"d": {"terms": {"field": F["day"], "size": 20}}}}})["aggregations"]["w"]["d"]
     counts = {b["key"]: b["doc_count"] for b in hist["buckets"]}
-    window = {"bool": {"filter": [q, {"range": {"time": {"gte": start, "lt": start + 3600}}}]}}
-    ev = es.search(index=LOGS, query=window, sort=[{"time": "desc"}], size=8, track_total_hits=True)
+    window = {"bool": {"filter": [q, {"range": {F["time"]: {"gte": start, "lt": start + 3600}}}]}}
+    ev = es.search(index=LOGS, query=window, sort=[{F["time"]: "desc"}], size=8, track_total_hits=True)
     table, source = L.feature_table(a, BASELINE)
     rule = RULES.get(a.get("rule_id") or "")
     return {
@@ -262,7 +285,7 @@ def alert_detail(alert_id: str):
         "features": a["features"], "is_human_prob": a.get("is_human_prob"),
         "table": table, "baseline_source": source,
         "history": [{"day": x, "n": counts.get(x, 0)} for x in range(max(0, d - 13), d + 1)],
-        "events": _sources(ev), "events_total": ev["hits"]["total"]["value"],
+        "events": _logs(ev), "events_total": ev["hits"]["total"]["value"],
         "rule": {"id": a["rule_id"], "title": rule["title"], "description": rule["description"],
                  "falsepositives": rule.get("falsepositives", [])} if rule else None,
         "evidence": Ev.fetch_evidence(es, LOGS, a, BASE),
@@ -309,6 +332,9 @@ def change_status(body: StatusChange, request: Request):
         except NotFoundError:
             raise HTTPException(404, f"Alert not found: {alert_id}") from None
         changed += r["result"] == "updated"
+        if r["result"] == "updated":
+            audit("alert_status", request, target=alert_id, status=body.status, note=body.note.strip() or None,
+                  replay_ts=None if body.asof is None else L.iso(BASE + timedelta(seconds=body.asof)))
     es.indices.refresh(index=ALERTS)
     return {"changed": changed}
 
@@ -351,6 +377,8 @@ def run_agent(alert_id: str, body: AgentRequest, request: Request):
     note = f"{x['summary']} (confidence {x['confidence']})"
     es.update(index=ALERTS, id=alert_id, refresh=True,
               script={"lang": "painless", "source": AGENT_SCRIPT, "params": {"analysis": x, "run": run, "note": note, "by": request.state.user}})
+    audit("agent_run", request, target=alert_id, forced=body.force, confidence=x.get("confidence"),
+          recommended_action=x.get("recommended_action"), model=run.get("model"), tokens=run.get("tokens"), queries=len(run.get("queries") or []))
     return {"cached": False, "agent_analysis": x, "agent_run": run}
 
 
@@ -358,11 +386,11 @@ def _log_query(q, pos, neg, day, h1, h2, skip=None, asof=None) -> dict:
     must, must_not = L.filter_clauses(pos, neg, L.LOG_FIELDS, skip)
     must += L.text_clauses(q, L.LOG_TEXT_FIELDS)
     if asof is not None:
-        must.append({"range": {"time": {"lt": asof}}})
+        must.append({"range": {F["time"]: {"lt": asof}}})
     if day is not None:
         if not 0 <= h1 < h2 <= 24:
             raise ValueError("Invalid hour range")
-        must.append({"range": {"time": {"gte": day * 86400 + h1 * 3600, "lt": day * 86400 + h2 * 3600}}})
+        must.append({"range": {F["time"]: {"gte": day * 86400 + h1 * 3600, "lt": day * 86400 + h2 * 3600}}})
     return {"bool": {"must": must, "must_not": must_not}}
 
 
@@ -382,15 +410,15 @@ def logs_search(q: str | None = None, f: list[str] = Query(default=[]), nf: list
     pos, neg = L.split_pairs(f), L.split_pairs(nf)
     query = _log_query(q, pos, neg, day, h1, h2, asof=asof)
     step, lo, hi = _hist_spec(day, h1, h2)
-    aggs = {"h": {"histogram": {"field": "time", "interval": step, "min_doc_count": 0,
+    aggs = {"h": {"histogram": {"field": F["time"], "interval": step, "min_doc_count": 0,
                                 "extended_bounds": {"min": lo, "max": hi}}}}
     for k, field in L.LOG_FIELDS.items():
-        if k not in ("success", "redteam"):
+        if k != "success":
             aggs["c_" + k] = {"cardinality": {"field": field}}
-    r = es.search(index=LOGS, query=query, sort=[{"time": "desc"}], from_=page * PAGE, size=PAGE,
-                  track_total_hits=True, aggs=aggs)
+    r = es.search(index=LOGS, query=query, sort=[{F["time"]: "desc"}], from_=page * PAGE, size=PAGE,
+                  track_total_hits=True, aggs=aggs, source_excludes=list(L.LABEL_FIELDS))
     a = r["aggregations"]
-    return {"total": r["hits"]["total"]["value"], "page": page, "size": PAGE, "rows": _sources(r), "step": step,
+    return {"total": r["hits"]["total"]["value"], "page": page, "size": PAGE, "rows": _logs(r), "step": step,
             "histogram": [{"t": b["key"], "n": b["doc_count"]} for b in a["h"]["buckets"]],
             "distinct": {k[2:]: v["value"] for k, v in a.items() if k.startswith("c_")}}
 
@@ -409,9 +437,9 @@ def log_values(field: str, q: str | None = None, f: list[str] = Query(default=[]
 def _seen_edges(user: str, before: int) -> set:
     """Các cặp src→dst user đã dùng trước cửa sổ, tối đa 20.000 cặp."""
     seen, after = set(), None
-    query = {"bool": {"filter": [{"term": {"user": user}}, {"range": {"time": {"lt": before}}}]}}
+    query = {"bool": {"filter": [{"term": {F["user"]: user}}, {"range": {F["time"]: {"lt": before}}}]}}
     for _ in range(20):
-        comp = {"size": 1000, "sources": [{"s": {"terms": {"field": "src_comp"}}}, {"d": {"terms": {"field": "dst_comp"}}}]}
+        comp = {"size": 1000, "sources": [{"s": {"terms": {"field": F["src_comp"]}}}, {"d": {"terms": {"field": F["dst_comp"]}}}]}
         if after:
             comp["after"] = after
         c = es.search(index=LOGS, size=0, query=query, aggs={"e": {"composite": comp}})["aggregations"]["e"]
@@ -426,9 +454,10 @@ def _seen_edges(user: str, before: int) -> set:
 def trace(alert: str):
     a = _get_alert(alert)
     start = L.window_start(a["timestamp"], BASE)
-    query ={"bool": {"filter": [{"term": {"user": a["user"]}}, {"range": {"time": {"gte": start, "lt": start + 3600}}}]}}
-    r = es.search(index=LOGS, query=query, sort=[{"time": "asc"}], size=10000, track_total_hits=True)
-    out = L.build_trace(_sources(r), _seen_edges(a["user"], start), a["user"])
+    query = {"bool": {"filter": [{"term": {F["user"]: a["user"]}}, {"range": {F["time"]: {"gte": start, "lt": start + 3600}}}]}}
+    r = es.search(index=LOGS, query=query, sort=[{F["time"]: "asc"}], size=10000, track_total_hits=True,
+                  source_excludes=list(L.LABEL_FIELDS))
+    out = L.build_trace(_logs(r), _seen_edges(a["user"], start), a["user"])
     out.update(alert=L.to_row(a, RULES, BASE), events=r["hits"]["total"]["value"], truncated=r["hits"]["total"]["value"] > 10000)
     return out
 

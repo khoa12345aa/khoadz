@@ -1,0 +1,150 @@
+{
+  "index_patterns": [
+    "soc-events-lanl*"
+  ],
+  "priority": 300,
+  "_meta": {
+    "description": "Sự kiện xác thực LANL chuẩn hoá ECS (platform/siem/ecs.py). Không chứa nhãn red team."
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "30s"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "ecs": {
+          "properties": {
+            "version": {
+              "type": "keyword"
+            }
+          }
+        },
+        "event": {
+          "properties": {
+            "kind": {
+              "type": "keyword"
+            },
+            "category": {
+              "type": "keyword"
+            },
+            "type": {
+              "type": "keyword"
+            },
+            "action": {
+              "type": "keyword"
+            },
+            "outcome": {
+              "type": "keyword"
+            },
+            "dataset": {
+              "type": "keyword"
+            },
+            "module": {
+              "type": "keyword"
+            },
+            "id": {
+              "type": "keyword"
+            }
+          }
+        },
+        "related": {
+          "properties": {
+            "user": {
+              "type": "keyword"
+            },
+            "hosts": {
+              "type": "keyword"
+            }
+          }
+        },
+        "user": {
+          "properties": {
+            "name": {
+              "type": "keyword"
+            },
+            "id": {
+              "type": "keyword"
+            },
+            "domain": {
+              "type": "keyword"
+            },
+            "target": {
+              "properties": {
+                "name": {
+                  "type": "keyword"
+                },
+                "id": {
+                  "type": "keyword"
+                },
+                "domain": {
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "source": {
+          "properties": {
+            "address": {
+              "type": "keyword"
+            }
+          }
+        },
+        "destination": {
+          "properties": {
+            "address": {
+              "type": "keyword"
+            }
+          }
+        },
+        "lanl": {
+          "properties": {
+            "time": {
+              "type": "long"
+            },
+            "day": {
+              "type": "integer"
+            },
+            "auth_type": {
+              "type": "keyword"
+            },
+            "logon_type": {
+              "type": "keyword"
+            },
+            "auth_orient": {
+              "type": "keyword"
+            },
+            "success": {
+              "type": "boolean"
+            }
+          }
+        },
+        "soc": {
+          "properties": {
+            "account_type": {
+              "type": "keyword"
+            },
+            "remote": {
+              "type": "boolean"
+            },
+            "identity_change": {
+              "type": "boolean"
+            },
+            "off_hours": {
+              "type": "boolean"
+            },
+            "hour": {
+              "type": "byte"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "index_patterns": [
+    "soc-audit"
+  ],
+  "priority": 300,
+  "_meta": {
+    "description": "Nhật ký kiểm toán, chỉ ghi thêm. Mỗi bản ghi nối chuỗi băm với bản trước (platform/siem/audit.py)."
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "seq": {
+          "type": "long"
+        },
+        "actor": {
+          "type": "keyword"
+        },
+        "role": {
+          "type": "keyword"
+        },
+        "action": {
+          "type": "keyword"
+        },
+        "target": {
+          "type": "keyword"
+        },
+        "outcome": {
+          "type": "keyword"
+        },
+        "source": {
+          "properties": {
+            "ip": {
+              "type": "keyword"
+            }
+          }
+        },
+        "detail": {
+          "type": "object",
+          "enabled": false
+        },
+        "prev_hash": {
+          "type": "keyword"
+        },
+        "hash": {
+          "type": "keyword"
+        }
+      }
+    }
+  }
+}

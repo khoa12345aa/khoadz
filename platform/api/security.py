@@ -8,7 +8,8 @@ Ba vai trò:
 
 Phiên đăng nhập giữ trong bộ nhớ, cookie HttpOnly + SameSite=Strict. Mọi request ghi (POST) phải kèm
 header X-CSRF-Token khớp với phiên. Sai mật khẩu 5 lần trong 5 phút thì khoá tài khoản đó 5 phút.
-Sự kiện đăng nhập, đăng xuất, từ chối quyền được ghi thêm (không sửa, không xoá) vào access.log.
+Sự kiện đăng nhập, đăng xuất, từ chối quyền được ghi vào nhật ký kiểm toán chỉ ghi thêm, nối chuỗi băm
+(platform/siem/audit.py: index soc-audit hoặc file), hoặc access.log nếu không cấu hình nhật ký kiểm toán.
 
 Tạo tài khoản:
   python security.py add <tên> <viewer|analyst|admin>     # hỏi mật khẩu, không hiện trên màn hình
@@ -65,8 +66,9 @@ def verify_password(password: str, rec: dict) -> bool:
 
 
 class Security:
-    def __init__(self, users_file: Path = USERS_FILE, access_log: Path = ACCESS_LOG, secure_cookie: bool = False):
+    def __init__(self, users_file: Path = USERS_FILE, access_log: Path = ACCESS_LOG, secure_cookie: bool = False, audit=None):
         self.users_file, self.access_log, self.secure_cookie = Path(users_file), Path(access_log), secure_cookie
+        self.audit = audit  # AuditLog (platform/siem/audit.py) hoặc None
         self.sessions: dict[str, dict] = {}
         self.fails: dict[str, list[float]] = {}
         self.locked: dict[str, float] = {}
@@ -78,6 +80,11 @@ class Security:
         return json.loads(self.users_file.read_text(encoding="utf-8")) if self.users_file.exists() else {}
 
     def log(self, event: str, user: str, request: Request | None = None, **extra):
+        ip = request.client.host if request and request.client else None
+        if self.audit is not None:
+            outcome = "failure" if event in ("login_failed", "login_locked", "forbidden", "csrf_rejected") else "success"
+            self.audit.write(event, user, role=extra.pop("role", None), target=extra.pop("path", None), outcome=outcome, ip=ip, **extra)
+            return
         rec = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "event": event, "user": user,
                "ip": request.client.host if request and request.client else None, **extra}
         with self.lock, self.access_log.open("a", encoding="utf-8") as f:

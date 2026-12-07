@@ -10,13 +10,61 @@ DECIDED = ("approved", "rejected")
 
 ALERT_FIELDS = {"severity": "severity", "status": "status", "tactic": "mitre.tactic",
                 "rule": "rule_id", "user": "user", "priority": "priority"}
-LOG_FIELDS = {"user": "user", "dst_user": "dst_user", "src_comp": "src_comp", "dst_comp": "dst_comp",
-              "auth_type": "auth_type", "logon_type": "logon_type", "auth_orient": "auth_orient",
-              "success": "success", "redteam": "redteam"}
+# Tên trường log: khoá logic (dùng trong code và trên web) -> tên trường trong Elasticsearch.
+# "legacy": index lanl-auth cũ (phẳng). "ecs": index soc-events-lanl (platform/siem/ecs.py).
+# Nhãn red team không bao giờ là trường log: index ECS không có nhãn, index cũ thì bị lọc bỏ khi đọc.
+LOG_KEYS = ("user", "dst_user", "src_comp", "dst_comp", "auth_type", "logon_type", "auth_orient", "success", "time", "day")
+SCHEMAS = {
+    "legacy": {k: k for k in LOG_KEYS},
+    "ecs": {"user": "user.name", "dst_user": "user.target.name", "src_comp": "source.address",
+            "dst_comp": "destination.address", "auth_type": "lanl.auth_type", "logon_type": "lanl.logon_type",
+            "auth_orient": "lanl.auth_orient", "success": "lanl.success", "time": "lanl.time", "day": "lanl.day"},
+}
+LF: dict = {}          # bảng đang dùng, đổi bằng use_schema()
+LOG_FIELDS: dict = {}  # các trường lọc được trên web
+LOG_TEXT_FIELDS: tuple = ()
+LABEL_FIELDS = ("redteam",)
+
+
+def use_schema(name: str) -> None:
+    global LOG_TEXT_FIELDS
+    if name not in SCHEMAS:
+        raise ValueError(f"unknown log schema: {name}")
+    LF.clear()
+    LF.update(SCHEMAS[name])
+    LF["_schema"] = name
+    LOG_FIELDS.clear()
+    LOG_FIELDS.update({k: LF[k] for k in LOG_KEYS if k not in ("time", "day")})
+    LOG_TEXT_FIELDS = tuple(LF[k] for k in ("user", "dst_user", "src_comp", "dst_comp", "auth_type", "logon_type", "auth_orient"))
+
+
+def schema_for(index: str) -> str:
+    return "ecs" if index.startswith("soc-events") else "legacy"
+
+
+use_schema("legacy")
+
+
+def _get(doc: dict, path: str):
+    for part in path.split("."):
+        if not isinstance(doc, dict) or part not in doc:
+            return None
+        doc = doc[part]
+    return doc
+
+
+def flat(doc: dict) -> dict:
+    """Một sự kiện log (_source) về dạng phẳng theo khoá logic; luôn bỏ trường nhãn."""
+    if LF["_schema"] == "legacy":
+        return {k: v for k, v in doc.items() if k not in LABEL_FIELDS}
+    out = {k: _get(doc, LF[k]) for k in LOG_KEYS}
+    out["@timestamp"] = doc.get("@timestamp")
+    return out
+
+
 # Giá trị đại diện cho "trường chưa có" trong alert
 MISSING = {"status": "new", "rule": "(none)"}
 ALERT_TEXT_FIELDS = ("alert_id", "user", "src_host", "dst_host", "rule_id", "mitre.technique_id")
-LOG_TEXT_FIELDS = ("user", "dst_user", "src_comp", "dst_comp", "auth_type", "logon_type", "auth_orient")
 
 
 def parse_ts(ts: str) -> datetime:

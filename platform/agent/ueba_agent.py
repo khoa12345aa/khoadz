@@ -80,7 +80,8 @@ class AuditedES:
     def search(self, index, **kw):
         q = kw.get("query") or {}
         ranges = [f["range"] for f in q.get("bool", {}).get("filter", []) if "range" in f]
-        upper = next((r["time"]["lt"] for r in ranges if "time" in r), None) if index == self.logs else next((r["timestamp"]["lt"] for r in ranges if "timestamp" in r), None)
+        tf = L.LF["time"]
+        upper = next((r[tf]["lt"] for r in ranges if tf in r), None) if index == self.logs else next((r["timestamp"]["lt"] for r in ranges if "timestamp" in r), None)
         limit = self.max_time if index == self.logs else self.max_ts
         if upper is None or upper > limit or "redteam" in json.dumps(q) or "redteam" in json.dumps(kw.get("aggs") or {}):
             raise ValueError(f"query violates limits: index={index}, upper={upper}")
@@ -99,7 +100,7 @@ class Investigation:
         self.start = L.window_start(alert["timestamp"], base)
         self.a, self.logs, self.alerts, self.baseline, self.mitre, self.base = alert, logs_index, alerts_index, baseline, mitre, base
         self.es = AuditedES(es, logs_index, self.start + 3600, alerts_index, alert["timestamp"])
-        self.user = {"term": {"user": alert["user"]}}
+        self.user = {"term": {L.LF["user"]: alert["user"]}}
 
     def get_evidence(self) -> dict:
         r = Ev.fetch_evidence(self.es, self.logs, self.a, self.base)
@@ -107,13 +108,14 @@ class Investigation:
         return r
 
     def get_window_summary(self) -> dict:
-        q = {"bool": {"filter": [self.user, {"range": {"time": {"gte": self.start, "lt": self.start + 3600}}}]}}
+        F = L.LF
+        q = {"bool": {"filter": [self.user, {"range": {F["time"]: {"gte": self.start, "lt": self.start + 3600}}}]}}
         a = self.es.search(index=self.logs, size=0, query=q, track_total_hits=True, aggs={
-            "auth": {"terms": {"field": "auth_type", "size": 6}}, "logon": {"terms": {"field": "logon_type", "size": 6}},
-            "orient": {"terms": {"field": "auth_orient", "size": 6}}, "src": {"terms": {"field": "src_comp", "size": 5}},
-            "dst": {"terms": {"field": "dst_comp", "size": 8}}, "dst_user": {"terms": {"field": "dst_user", "size": 5}},
-            "fail": {"filter": {"term": {"success": False}}, "aggs": {"dst": {"terms": {"field": "dst_comp", "size": 5}}}},
-            "n_src": {"cardinality": {"field": "src_comp"}}, "n_dst": {"cardinality": {"field": "dst_comp"}}})
+            "auth": {"terms": {"field": F["auth_type"], "size": 6}}, "logon": {"terms": {"field": F["logon_type"], "size": 6}},
+            "orient": {"terms": {"field": F["auth_orient"], "size": 6}}, "src": {"terms": {"field": F["src_comp"], "size": 5}},
+            "dst": {"terms": {"field": F["dst_comp"], "size": 8}}, "dst_user": {"terms": {"field": F["dst_user"], "size": 5}},
+            "fail": {"filter": {"term": {F["success"]: False}}, "aggs": {"dst": {"terms": {"field": F["dst_comp"], "size": 5}}}},
+            "n_src": {"cardinality": {"field": F["src_comp"]}}, "n_dst": {"cardinality": {"field": F["dst_comp"]}}})
         x = a["aggregations"]
         return {"events": a["hits"]["total"]["value"], "failures": x["fail"]["doc_count"], "failed_on_dst": _terms(x["fail"]["dst"]),
                 "auth_type": _terms(x["auth"]), "logon_type": _terms(x["logon"]), "orientation": _terms(x["orient"]),
@@ -122,14 +124,15 @@ class Investigation:
 
     def get_user_history(self, days: int = 7) -> dict:
         days = max(1, min(int(days), 14))
-        q = {"bool": {"filter": [self.user, {"range": {"time": {"gte": max(0, self.start - days * 86400), "lt": self.start}}}]}}
-        host = {"bool": {"filter": [self.user, {"range": {"time": {"lt": self.start}}}]}}
+        F = L.LF
+        q = {"bool": {"filter": [self.user, {"range": {F["time"]: {"gte": max(0, self.start - days * 86400), "lt": self.start}}}]}}
+        host = {"bool": {"filter": [self.user, {"range": {F["time"]: {"lt": self.start}}}]}}
         a = self.es.search(index=self.logs, size=0, query=q, aggs={
-            "days": {"terms": {"field": "day", "size": 15, "order": {"_key": "asc"}}, "aggs": {"fail": {"filter": {"term": {"success": False}}}}},
-            "dst": {"terms": {"field": "dst_comp", "size": 8}}, "n_dst": {"cardinality": {"field": "dst_comp"}}})["aggregations"]
+            "days": {"terms": {"field": F["day"], "size": 15, "order": {"_key": "asc"}}, "aggs": {"fail": {"filter": {"term": {F["success"]: False}}}}},
+            "dst": {"terms": {"field": F["dst_comp"], "size": 8}}, "n_dst": {"cardinality": {"field": F["dst_comp"]}}})["aggregations"]
         seen = self.es.search(index=self.logs, size=0, query=host, aggs={
-            "src": {"filter": {"term": {"src_comp": self.a.get("src_host") or ""}}},
-            "dst": {"filter": {"term": {"dst_comp": self.a.get("dst_host") or ""}}}})["aggregations"]
+            "src": {"filter": {"term": {F["src_comp"]: self.a.get("src_host") or ""}}},
+            "dst": {"filter": {"term": {F["dst_comp"]: self.a.get("dst_host") or ""}}}})["aggregations"]
         return {"lookback_days": days,
                 "note": f"Only data before the alert hour is counted, so the last day D{self.start // 86400} is partial and excludes the alert hour.",
                 "daily": [{"day": b["key"], "events": b["doc_count"], "failures": b["fail"]["doc_count"]} for b in a["days"]["buckets"]],
