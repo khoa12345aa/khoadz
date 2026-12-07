@@ -131,6 +131,12 @@ function metricsHtml(m) {
     ['MTTA', h(m.mtta.median_hours), `Median, alert → first analyst action (replay time, ${m.mtta.n} alerts)`],
     ['MTTR', h(m.mttr.median_hours), `Median, alert → final decision (replay time, ${m.mttr.n} alerts)`],
   ];
+  const ti = m.mttd_incident && m.mttd_incident.test, ri = m.incident;
+  if (ti) rows.push(['MTTD·i', h(ti.lanl_account.median_hours), `Incident level, LANL account: first red team event → incident visible (test, ${ti.lanl_account.detected}/${ti.lanl_account.total}); CERT insider ${h(ti.cert_insider.median_hours)} (${ti.cert_insider.detected}/${ti.cert_insider.total})`]);
+  if (ri) rows.push(
+    ['MTTA·i', h(ri.mtta.median_hours), `Incident visible → first analyst step (replay time, ${ri.mtta.n} incidents)`],
+    ['MTTR·i', h(ri.mttr.median_hours), `Incident visible → verdict, closed (replay time, ${ri.mttr.n} incidents)`],
+    ['Lead', h(ri.approval_wait.median_hours), `Submitted → lead decision (replay time, ${ri.approval_wait.n} actions)`]);
   return `<section class="panel"><div class="panel-h"><h2>SOC response times</h2></div><div class="u-display-flex u-flex-direction-column u-gap-8px panel-b">${rows.map(r => `<div class="u-display-flex u-gap-10px u-align-items-baseline"><b class="u-min-width-52px mono">${r[0]}</b><b class="u-min-width-56px u-color-accent-2 mono">${r[1]}</b><span class="sub">${esc(r[2])}</span></div>`).join('')}</div></section>`;
 }
 async function renderDashboard(tok) {

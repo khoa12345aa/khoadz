@@ -128,6 +128,39 @@ def set_verdict(inc: dict, value: str, actor: str, role: str, at: str, note: str
     return inc
 
 
+def _ts(x: str | None) -> float | None:
+    from datetime import datetime
+    return datetime.fromisoformat(x.replace("Z", "+00:00")).timestamp() if x else None
+
+
+def response_times(incidents: list[dict]) -> dict:
+    """MTTA, MTTR, thời gian chờ lead, theo giờ phát lại (replay_at), mốc là lúc incident hiện ra (visible_at).
+    MTTA: tới bước đầu tiên của người (gửi duyệt, xác nhận, đề xuất, kết luận). MTTR: tới lúc kết luận của incident đã đóng.
+    Chờ lead: từ lúc analyst gửi duyệt tới lúc lead quyết định. Bước không có replay_at (làm ngoài chế độ phát lại) không được tính."""
+    ack, res, wait = [], [], []
+    for inc in incidents:
+        t0 = _ts(inc.get("visible_at"))
+        steps = [_ts(h.get("replay_at")) for a in inc.get("actions") or [] for h in a.get("history") or []
+                 if h.get("by") != "playbook" and h.get("replay_at")]
+        v = inc.get("verdict") or {}
+        if v.get("replay_at"):
+            steps.append(_ts(v["replay_at"]))
+        if t0 is not None and steps:
+            ack.append(max(0.0, min(steps) - t0))
+        if t0 is not None and inc.get("status") == "closed" and v.get("replay_at"):
+            res.append(max(0.0, _ts(v["replay_at"]) - t0))
+        for a in inc.get("actions") or []:
+            h = {x["step"]: x for x in a.get("history") or [] if x.get("replay_at")}
+            if "submitted" in h and (h.get("approved") or h.get("rejected")):
+                d = h.get("approved") or h.get("rejected")
+                wait.append(max(0.0, _ts(d["replay_at"]) - _ts(h["submitted"]["replay_at"])))
+
+    def stat(v):
+        v = sorted(v)
+        return {"n": len(v), "median_hours": round(v[len(v) // 2] / 3600, 2) if v else None}
+    return {"mtta": stat(ack), "mttr": stat(res), "approval_wait": stat(wait)}
+
+
 def revoke_ioc(ioc: dict, actor: str, role: str, at: str, note: str) -> dict:
     _need(role, "lead")
     if not ioc.get("active"):

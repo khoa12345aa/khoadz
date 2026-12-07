@@ -1,0 +1,56 @@
+{
+  "val": {
+    "lanl_user_day": {
+      "detected": 111,
+      "total": 134,
+      "median_hours": 10.75,
+      "p90_hours": 14.48
+    },
+    "lanl_account": {
+      "detected": 95,
+      "total": 97,
+      "median_hours": 10.14,
+      "p90_hours": 14.32
+    },
+    "cert_insider": {
+      "detected": 13,
+      "total": 25,
+      "median_hours": 14.28,
+      "p90_hours": 688.14
+    }
+  },
+  "test": {
+    "lanl_user_day": {
+      "detected": 11,
+      "total": 34,
+      "median_hours": 9.78,
+      "p90_hours": 15.53
+    },
+    "lanl_account": {
+      "detected": 7,
+      "total": 26,
+      "median_hours": 10.13,
+      "p90_hours": 56.68
+    },
+    "cert_insider": {
+      "detected": 28,
+      "total": 54,
+      "median_hours": 15.5,
+      "p90_hours": 22.52
+    }
+  },
+  "response": {
+    "mtta": {
+      "n": 0,
+      "median_hours": null
+    },
+    "mttr": {
+      "n": 0,
+      "median_hours": null
+    },
+    "approval_wait": {
+      "n": 0,
+      "median_hours": null
+    }
+  }
+}

@@ -520,7 +520,16 @@ def soc_metrics():
                 res.append(L.lanl_seconds(done[-1]["replay_ts"], BASE) - end)
     stat = lambda v: {"n": len(v), "median_hours": round(sorted(v)[len(v) // 2] / 3600, 2) if v else None}  # noqa: E731
     mttd = json.loads(SOC_TIMES.read_text(encoding="utf-8")) if SOC_TIMES.exists() else None
-    return {"mtta": stat(ack), "mttr": stat(res), "mttd": mttd}
+    # Theo incident (giai đoạn 5): chỉ incident đã có người xử lý (gửi duyệt hoặc kết luận đổi trạng thái khỏi "new")
+    try:
+        touched = _sources(es.search(index=SOC_INCIDENTS, size=10000, source=["visible_at", "status", "verdict", "actions"],
+                                     query={"terms": {"status": ["investigating", "closed"]}}))
+    except NotFoundError:
+        touched = []
+    mttd_v3 = ROOT / "ml" / "reports" / "soc_times_v3.json"
+    return {"mtta": stat(ack), "mttr": stat(res), "mttd": mttd,
+            "incident": AP.response_times(touched),
+            "mttd_incident": json.loads(mttd_v3.read_text(encoding="utf-8")) if mttd_v3.exists() else None}
 
 
 # ---------- Incident, duyệt hai người, IOC (giai đoạn 5) ----------

@@ -1,6 +1,8 @@
 # Báo cáo hiện trạng dự án SOC/UEBA
 
-Cập nhật: 11/11/2026, 21:20 · Repo chỉ trên máy local (nhánh `feat/ml-pipeline`, không có remote) · Mô hình đóng băng ở commit `bed7bf5` (19:33:40), có dấu thời gian FreeTSA lúc 21:15:01
+Cập nhật: 08/12/2026 · Nhánh `feat/soc-expansion` · Mô hình v1 đóng băng ở commit `bed7bf5` (tag `v1-frozen`), có dấu thời gian FreeTSA; mô hình v2 đóng băng ở tag `v2-frozen`
+
+Bảng kết quả cuối, tách validation / test đã xem / test sạch: `ml/reports/final_results.md`. Phần mở rộng SOC (luật, điểm rủi ro, playbook, duyệt hai người, IOC): mục 11.
 
 ## Tóm tắt
 
@@ -20,7 +22,16 @@ Kết quả chính:
 | LANL: incident (25 user + 5 máy/ngày) | 94/97 tài khoản | 12/26 tài khoản, 30 incident/ngày |
 | CERT r4.2 | PR-AUC 0,113 | PR-AUC 0,046 (11,9 lần); 29/52 insider ở 5 mục/ngày |
 
-**Điểm yếu lớn nhất:** mọi số test hiện đều là "đã xem". Mô hình đã được đóng băng, có dấu thời gian của bên thứ ba, để chạy **test sạch trên CERT r5.2**, bộ dữ liệu chưa từng dùng. Test này đang chờ tải và giải nén dữ liệu.
+Test sạch (mô hình và tiêu chí khoá trước, mỗi test chạy một lần, kết quả giữ nguyên):
+
+| Test sạch | Kết quả | Kết luận |
+|---|---|---|
+| CERT r5.2 (nội gián, chưa từng xem), v1 | PR-AUC 0,0275 (lift 10,4×); top 5/ngày bắt 29/83 insider | **ĐẠT** |
+| Chèn log công cụ tấn công thật (OTRF) vào LANL, v1 | 0/140 lần chèn | không bắt được |
+| LANL ngày 30–57 có chèn mẫu tấn công, v2 | v2 bắt 10/120, v1 1/120; McNemar p = 0,002 | **ĐẠT** |
+| CERT r6.2, v2 | v2 bắt 1/3 insider; CI của chênh lệch chứa 0 | **KHÔNG ĐẠT** (n = 3) |
+
+Phần mở rộng SOC ở mục 11 chưa có test sạch: các số ở đó là validation hoặc test đã xem.
 
 ---
 
@@ -70,7 +81,10 @@ Tầng 2 – ĐIỀU TRA (theo giờ)
 | Lưu trữ log và alert | Elasticsearch, Kibana | index `lanl-auth`, `alerts-ueba` |
 | API và web | FastAPI, HTML/JavaScript thuần | `platform/api/`, `platform/web/` |
 | AI Agent | LangChain + Claude (`stali/claude-opus-5-5-medium`) | `platform/agent/` |
-| Rule | 6 rule kiểu Sigma | `platform/rules/` |
+| Luật | 24 luật Sigma v2 (cơ sở + tương quan), gắn mã ATT&CK; luật IOC | `platform/rules/` |
+| Điểm rủi ro luật + ML | Python | `platform/risk/` |
+| Playbook, D3FEND | Python, ánh xạ D3FEND chính thức lưu trong repo | `platform/playbook/` |
+| Index SOC (ECS) | Elasticsearch | `soc-events-*`, `soc-alerts`, `soc-incidents`, `soc-ioc`, `soc-audit` |
 
 ## 2. Dữ liệu và cách chia
 
@@ -103,7 +117,7 @@ Mô hình theo giờ trên web dùng một mẫu (toàn bộ user red team + 5% 
 Với mỗi máy nguồn trong ngày, đếm số tài khoản đăng nhập NTLM mà với chính họ máy đó là lạ. Con số được chuẩn hoá theo tỉ lệ toàn mạng bằng phân phối Poisson. Mỗi ngày đưa ra 5 máy.
 
 ### 3.3 Điểm rủi ro → incident (`risk_incidents.py`)
-R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 user rủi ro cao nhất cùng 5 máy bàn đạp. Tham số chọn trên validation. Trên LANL, rule không đóng góp gì: dùng một mình chỉ bắt 0/97.
+R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 user rủi ro cao nhất cùng 5 máy bàn đạp. Tham số chọn trên validation. Đây là mốc cũ chỉ dùng ML; bản luật + ML ở mục 11.2.
 
 ### 3.4 CERT (`cert_eval2.py`)
 - Feature theo user-ngày từ 5 nguồn: đăng nhập, USB, file, email, web.
@@ -170,45 +184,45 @@ R_u(ngày) = R_u(ngày trước) × 0,5 + điểm ML. Mỗi ngày đưa ra 25 us
 4. **Thử nghiệm thất bại được ghi lại:**
    - điểm theo cặp máy thắng trên validation nhưng thua trên test;
    - cửa sổ cho mọi feature của CERT làm loãng tín hiệu.
-5. **Rule không đủ.** Trên LANL, rule một mình bắt 0/97 tài khoản. Giá trị của rule nằm ở việc gắn nhãn cho alert, không ở phát hiện.
+5. **Rule không đủ.** Trên LANL, 6 rule ban đầu một mình bắt 0/97 tài khoản. Với 24 luật mới (mục 11.1), luật một mình bắt 11/97; luật cộng thêm vào ML có ích ở hàng đợi máy nguồn, không ở hàng đợi tài khoản (mục 11.2).
 
 ## 6. Hệ thống vận hành (web)
 
-- **Đăng nhập:** mật khẩu băm scrypt; 3 vai trò: viewer chỉ xem, analyst quyết định và chạy Agent, admin chạy lại Agent.
-- **Bảo vệ:** CSRF, CSP, khoá tài khoản sau 5 lần sai, nhật ký truy cập chỉ ghi thêm.
+- **Đăng nhập:** mật khẩu băm scrypt; 4 vai trò: viewer chỉ xem; analyst điều tra, kết luận, đề xuất và gửi duyệt hành động, chạy Agent; lead duyệt/từ chối hành động, quản lý IOC, xem nhật ký kiểm toán; admin quản trị.
+- **Bảo vệ:** CSRF; CSP nghiêm ngặt, không `'unsafe-inline'`; đổi mã phiên khi đăng nhập; khoá 15 phút sau 5 lần sai trong 15 phút; ghi có kiểm tra phiên bản (sửa đồng thời bị từ chối 409); nhật ký kiểm toán `soc-audit` nối chuỗi băm SHA-256, ghi cả lần bị từ chối quyền.
 - **Hàng đợi:** **Incidents** là tab mặc định (user rủi ro cao và máy bàn đạp của ngày gần nhất đã kết thúc); Hourly priority và Hourly watchlist (alert theo giờ) là tab phụ. Bấm vào user trong Incidents để mở trang điều tra.
 - **Thẻ chỉ số:** INCIDENTS (số incident của ngày gần nhất), HOURLY PRIORITY, OPEN, ANALYZED BY AGENT.
 - **Trang điều tra:** ô "Daily incident" (hạng, điểm rủi ro, điểm ML của cả ngày, rule), bằng chứng/IOC của giờ neo, đường đi đăng nhập, AI Agent, quyết định và nhật ký.
 - **Tra log và phát lại:** phát lại log theo giờ; web chỉ thấy dữ liệu trước mốc giờ phát lại.
-- **Chỉ số SOC:** MTTD, MTTA, MTTR theo giờ phát lại.
-- **Kiểm thử:** logic 35 test, Agent 12, bảo mật 10, rule, kiểm thử API đầu-cuối, bấm thử trên trình duyệt 22/22 (gồm mở incident và trang điều tra incident).
+- **Trang incident (giai đoạn 6):** danh sách incident theo đồng hồ phát lại, chi tiết incident (luật + ML + playbook + D3FEND, hành động), hàng đợi duyệt của lead, danh sách IOC, nhật ký kiểm toán.
+- **Chỉ số SOC:** MTTD, MTTA, MTTR theo giờ phát lại, cả theo alert giờ lẫn theo incident.
+- **Kiểm thử:** 9 bộ unit test (logic 35, bảo mật 15, duyệt hai người 16, Agent 12, SIEM 25, luật 7, IOC 2, điểm rủi ro 5, playbook 8), đều đạt; bấm thử trên trình duyệt 23/23 trên server cách ly và 16/16 chỉ đọc trên Elasticsearch thật, không có vi phạm CSP.
 
 ## 7. Tuân thủ giấy phép dữ liệu
 
 Dữ liệu CERT chỉ nằm trên máy local, ngoài repo. Repo chỉ chứa chỉ số tổng hợp, không chứa danh sách user hay sự kiện, theo đúng giấy phép của bộ dữ liệu.
 
-## 8. Đang làm: test sạch
+## 8. Test sạch (đã xong, không chạy lại)
 
-Mô hình, ngưỡng, chỉ số và tiêu chí đạt đã được ghi vào `ml/FROZEN.md` và commit (`bed7bf5`, lúc 19:33:40) trước khi tải bất kỳ dữ liệu test sạch nào.
+Mô hình, ngưỡng, chỉ số và tiêu chí đạt được ghi vào `ml/FROZEN.md` (v1) và `ml/FROZEN_v2.md` (v2) rồi commit trước khi tải dữ liệu test sạch.
 
 **Bằng chứng đóng băng** (`ml/freeze_proof/`):
 - Lịch sử git local có thể sửa được, nên thời điểm đóng băng được xác nhận thêm bởi bên thứ ba.
-- `ml/FROZEN.sha256` chứa mã băm SHA-256 của `FROZEN.md`, 14 file code và file mô hình. Code được băm từ nội dung lưu trong git, nên không lệch khi đổi kiểu xuống dòng.
-- FreeTSA ký dấu thời gian RFC 3161 cho danh sách này lúc **2026-11-11 14:15:01 GMT (21:15:01 giờ Việt Nam)**. Lúc đó dữ liệu CERT r5.2 chưa tải xong. Chỉ mã băm được gửi đi.
+- File `.sha256` chứa mã băm SHA-256 của tài liệu đóng băng, code và file mô hình. Code được băm từ nội dung lưu trong git, nên không lệch khi đổi kiểu xuống dòng.
+- FreeTSA ký dấu thời gian RFC 3161 cho danh sách này (v1: **2026-11-11 14:15:01 GMT**, trước khi tải xong CERT r5.2). Chỉ mã băm được gửi đi.
 - Kiểm tra bằng OpenSSL cho kết quả `Verification: OK`. Hướng dẫn tự kiểm tra nằm trong `ml/freeze_proof/README.md`, có thể chạy trực tiếp khi bảo vệ.
 
-| Test sạch | Dữ liệu | Trạng thái |
-|---|---|---|
-| CERT r5.2 | 2.000 nhân viên, 4 kịch bản (kịch bản 4 là kịch bản mới) | Đang tải: 7,3/11,1 GB, sau đó khoảng 2 giờ giải nén; còn phải viết phần đọc định dạng r5.2 |
-| Log công cụ tấn công chèn vào LANL ngày 30–57 | Mẫu OTRF | **Tạm dừng.** Có thể thay bằng log thật từ lab tự tấn công (Winlogbeat, `ecs_to_auth.py`) |
-
-Test sạch chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể cả kịch bản bắt kém.
+Kết quả ở bảng trong phần Tóm tắt; chi tiết: `cert_clean_test.md`, `inject_eval.md`, `v2_clean_lanl.md`, `v2_clean_cert.md`. Kết quả không đạt được giữ nguyên và báo cáo đầy đủ.
 
 ## 9. Hạn chế
 
 - **Chỉ phát hiện bất thường:** mọi IOC là ứng viên, cần analyst xác minh.
 - **LANL chỉ có một kẻ tấn công:** 94% sự kiện red team đi ra từ máy C17693.
-- **Số test hiện tại đều đã xem:** kết luận chính chờ test sạch.
+- **Phần mở rộng SOC chưa có test sạch:** luật, điểm rủi ro, playbook và vòng IOC chỉ có số validation và test đã xem; LANL ngày 30–57 đã dùng cho test sạch v2 nên không còn dữ liệu sạch cho chúng.
+- **Playbook LANL không tổng quát sang test:** validation đề xuất chặn 20/37 incident độc hại, test (đã xem) 0/13.
+- **Vòng IOC dựa trên một máy:** kết quả validation là mô phỏng với một máy red team duy nhất.
+- **MTTA/MTTR theo incident chưa có số:** cần analyst và lead xử lý incident trên web ở chế độ phát lại.
+- **CERT r6.2 không đạt** ở test sạch v2 (1/3 insider, n quá nhỏ để kết luận).
 - **CERT KB2 còn yếu:** 3/25.
 - **Chỉ có log xác thực** (với LANL): không có log tiến trình hay mạng để xác nhận.
 - **Phát lại, không phải thời gian thực:** web mô phỏng vận hành bằng cách phát lại log lịch sử.
@@ -217,11 +231,47 @@ Test sạch chạy đúng một lần. Báo cáo đủ mọi kịch bản, kể 
 
 ## 10. Việc tiếp theo
 
-1. Chạy test sạch CERT r5.2 ở mục 8 (đúng một lần).
-2. Đo lại Agent trên alert incident (nếu đồng ý chi phí API).
-3. Viết báo cáo 7 chương theo mẫu của trường, làm slide, tập dượt bảo vệ.
-4. Tuỳ chọn: lab tự tấn công (domain controller, Kali, Winlogbeat) làm test sạch cho phiên bản sau; CERT r6.2.
-5. Sau khi bảo vệ: đổi mật khẩu elastic và API key Stali.
+1. Xử lý một số incident trên web ở chế độ phát lại (analyst kết luận, lead duyệt) để có số MTTA/MTTR theo incident; chạy lại `platform/risk/soc_times_v3.py --es`.
+2. Đo lại Agent trên incident (nếu đồng ý chi phí API).
+3. Viết quyển đồ án theo mẫu của trường, làm slide, tập dượt bảo vệ.
+4. Sau khi bảo vệ: đổi mật khẩu elastic, mật khẩu các tài khoản dịch vụ, mật khẩu web và API key Stali.
+
+## 11. Mở rộng SOC (giai đoạn 1–7)
+
+Kế hoạch và tiến độ: `PLAN_SOC_EXPANSION.md`. Mô hình ML đã đóng băng giữ nguyên, không train lại.
+
+### 11.1 Luật phát hiện (`platform/rules/`)
+- 24 luật Sigma v2 (luật cơ sở + luật tương quan), mỗi luật gắn mã MITRE ATT&CK; engine Python chạy trên toàn bộ log.
+- Ngưỡng chọn **chỉ theo lưu lượng cảnh báo ở train** (≤ 3 cảnh báo/ngày/luật) kèm allowlist, không dùng nhãn.
+- Gộp mọi luật: LANL validation 11/97 tài khoản (19,75 cảnh báo/ngày), test (đã xem) 2/26; CERT validation 7/25 insider.
+
+### 11.2 Điểm rủi ro luật + ML (`platform/risk/`)
+- R(ngày) = R(hôm trước) × decay + Σ điểm luật (trọng số mức độ × hệ số độ ồn, gộp trùng theo luật/thực thể/ngày) + điểm ML; tham số chọn trên validation.
+- LANL gộp (25 tài khoản + tài khoản liên quan của 5 máy nguồn/ngày): validation 94/97 tài khoản với 44,8 tài khoản/ngày (mốc chỉ ML: 94/97 với 47/ngày); test (đã xem) 16/26 (mốc: 12/26). Phần tăng đến từ hàng đợi máy nguồn.
+- CERT 5 nhân viên/ngày: luật + ML bằng chỉ ML (validation 12/25, test đã xem 27/54).
+
+### 11.3 Playbook và D3FEND (`platform/playbook/`)
+- LANL: chuỗi lan truyền từ máy nguồn (tài khoản liên quan, máy bước 1–2), độ tin cậy so với chuỗi gặp ở train. CERT: dòng thời gian nội gián 4 pha, đánh dấu bước mới so với 30 ngày trước.
+- Mỗi hành động gắn mã D3FEND, kiểm tra tự động với ánh xạ chính thức. Playbook chỉ đề xuất, không tự thực thi.
+- LANL validation: đề xuất chặn 20/37 incident độc hại, 7,4% incident lành tính; chuỗi precision 0,75, recall 0,77. Test (đã xem): 0/13.
+- CERT: validation 10/33, test (đã xem) 27/59 incident độc hại được đề xuất chặn.
+
+### 11.4 Duyệt hai người và vòng IOC (`platform/api/approval.py`, `platform/rules/ioc.py`)
+- Hành động có tác động: analyst gửi duyệt → lead duyệt/từ chối; người duyệt phải khác người đề xuất và người gửi. Mọi bước ghi vào `soc-audit`.
+- Lead duyệt "chặn máy nguồn" → IOC trong `soc-ioc` → luật IOC bắt hoạt động từ máy đó, từ ngày đầu tiên sau lúc có hiệu lực.
+- Mô phỏng phát lại, validation: nếu lead chỉ duyệt đúng, 1 máy IOC bắt 113/113 tài khoản-ngày red team quay lại (87 không có trong hàng đợi), 4,2 cảnh báo lành tính/ngày; nếu duyệt tất cả, 2.051,6 cảnh báo lành tính/ngày. Bước lead duyệt là cần thiết.
+
+### 11.5 Thời gian phát hiện và phản ứng (`platform/risk/soc_times_v3.py`)
+
+| tập | mức | phát hiện | MTTD trung vị |
+|---|---|---|---|
+| validation | LANL, tài khoản | 95/97 | 10,14 giờ |
+| validation | CERT r4.2, insider | 13/25 | 14,28 giờ |
+| test (đã xem) | LANL, tài khoản | 7/26 | 10,13 giờ |
+| test (đã xem) | CERT r4.2, insider | 28/54 | 15,50 giờ |
+
+- MTTD theo incident dài hơn MTTD theo alert giờ (0,5–1,6 giờ) vì điểm rủi ro tính theo ngày: incident chỉ hiện ra ở cuối ngày.
+- MTTA, MTTR và thời gian chờ lead tính từ kết luận của analyst và lượt duyệt của lead theo giờ phát lại (`approval.response_times`, hiện trên dashboard). Chưa có incident nào được xử lý nên chưa có số; không tự tạo số liệu.
 
 ## Nguồn số liệu
 
@@ -229,7 +279,9 @@ Mọi số liệu được sinh tự động trong `ml/reports/`:
 - LANL: `lanl_userday_v2.md`, `risk_incidents.md`, `pivot.md`, `lanl_rarity_diag.md`, `soc_times.md`, `summary.md`, `robustness.md`, `bootstrap.md`;
 - CERT: `cert2.md`;
 - Agent: `agent_eval.md`;
-- Incident cho điều tra: `incident_alerts.json` (`incident_alerts.py`).
+- Incident cho điều tra: `incident_alerts.json` (`incident_alerts.py`);
+- Mở rộng SOC: `rules_eval.md`, `risk_v3.md`, `playbook_eval.md`, `ioc_replay.md`, `soc_times_v3.md`;
+- Bảng kết quả cuối: `final_results.md`.
 
 Chạy demo: `powershell -ExecutionPolicy Bypass -File .\platform\demo.ps1`, rồi mở http://127.0.0.1:8000 và đăng nhập. Lần đầu script hỏi tạo tài khoản admin (mật khẩu từ 10 ký tự, chỉ lưu bản băm trong `platform/api/users.json`, không vào git).
 

@@ -36,6 +36,18 @@ def lanl_events() -> pd.DataFrame:
     return df.drop(columns="time")
 
 
+def cert_events() -> pd.DataFrame:
+    """Thời điểm từng sự kiện độc hại của insider CERT r4.2 (user, ts giây từ 2010-01-01): để đo MTTD."""
+    rows = []
+    for p in sorted(ANSWERS.glob("r4.2-*/*.csv")):
+        with p.open(encoding="utf-8", errors="replace") as f:
+            for row in csv.reader(f):
+                if len(row) >= 4:
+                    t = pd.to_datetime(row[2], format="%m/%d/%Y %H:%M:%S")
+                    rows.append((row[3], (t - EPOCH).total_seconds()))
+    return pd.DataFrame(rows, columns=["user", "ts"])
+
+
 def cert() -> dict[str, set]:
     bad = set()
     for p in sorted(ANSWERS.glob("r4.2-*/*.csv")):

@@ -94,6 +94,18 @@ class TestWorkflow(unittest.TestCase):
         with self.assertRaises(ValueError):
             AP.set_verdict(self.inc, "maybe", "ana", "analyst", T0)
 
+    def test_response_times(self):
+        inc, _ = AP.submit(self.inc, self.block, "ana", "analyst", T0, replay_at="2026-10-15T02:00:00Z")
+        inc, _, _ = AP.decide(inc, self.block, "approved", "lead1", "lead", T0, replay_at="2026-10-15T05:00:00Z")
+        inc = AP.set_verdict(inc, "true_positive", "ana", "analyst", T0, replay_at="2026-10-15T08:00:00Z")
+        untouched = incident()
+        r = AP.response_times([inc, untouched])
+        self.assertEqual((r["mtta"]["n"], r["mtta"]["median_hours"]), (1, 2.0))          # visible_at 00:00 -> 02:00
+        self.assertEqual((r["mttr"]["n"], r["mttr"]["median_hours"]), (1, 8.0))
+        self.assertEqual((r["approval_wait"]["n"], r["approval_wait"]["median_hours"]), (1, 3.0))
+        no_replay, _ = AP.submit(self.inc, self.block, "ana", "analyst", T0)               # làm ngoài chế độ phát lại: không tính
+        self.assertEqual(AP.response_times([no_replay])["mtta"]["n"], 0)
+
     def test_revoke_ioc(self):
         ioc = {"ioc_id": "x", "active": True, "note": None}
         with self.assertRaises(AP.Forbidden):

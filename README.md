@@ -46,6 +46,18 @@ có mã băm SHA-256 và dấu thời gian RFC 3161 của bên thứ ba (FreeTSA
 Kết quả không đạt được giữ nguyên và báo cáo đầy đủ. Chi tiết: `ml/reports/cert_clean_test.md`, `inject_eval.md`,
 `v2_clean_lanl.md`, `v2_clean_cert.md`.
 
+Phần mở rộng SOC (luật, điểm rủi ro, playbook, duyệt hai người, IOC) chưa có test sạch; số dưới đây là validation và
+test đã xem:
+
+| Đánh giá | Validation | Test (đã xem) |
+|---|---|---|
+| LANL, hàng đợi incident luật + ML (25 tài khoản + 5 máy nguồn/ngày) | 94/97 tài khoản, 44,8 tài khoản/ngày | 16/26 tài khoản |
+| CERT r4.2, 5 nhân viên/ngày, luật + ML | 12/25 insider | 27/54 insider |
+| LANL, playbook đề xuất chặn: incident độc hại / tỉ lệ lành tính | 20/37, 7,4% | 0/13, 8,0% |
+| MTTD theo incident, trung vị (LANL tài khoản / CERT insider) | 10,1 giờ / 14,3 giờ | 10,1 giờ / 15,5 giờ |
+
+Bảng đầy đủ, tách validation / test đã xem / test sạch: `ml/reports/final_results.md`.
+
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |

@@ -112,9 +112,15 @@ Code: `platform/api/approval.py` (quy trình), các endpoint `/api/soc/*` trong 
 
 ## Giai đoạn 7. Đo lại và cập nhật tài liệu (0,5–1 ngày)
 
-- [ ] MTTD theo incident; MTTA/MTTR theo kết luận analyst và lượt duyệt lead.
-- [ ] Bảng kết quả cuối, tách rõ: validation / test đã xem / test sạch (giữ nguyên kết quả cũ).
-- [ ] Cập nhật: báo cáo hiện trạng, tài liệu kỹ thuật bảo mật, đề cương, slide.
+Code: `platform/risk/soc_times_v3.py`, `approval.response_times()`. Kết quả: `ml/reports/soc_times_v3.md`, `ml/reports/final_results.md`.
+
+- [x] MTTD theo incident; MTTA/MTTR theo kết luận analyst và lượt duyệt lead (hiện trên dashboard qua `/api/metrics`).
+- [x] Bảng kết quả cuối, tách rõ: validation / test đã xem / test sạch (giữ nguyên kết quả cũ).
+- [x] Cập nhật: báo cáo hiện trạng, README, tài liệu kỹ thuật bảo mật. Đề cương và slide chưa có trên máy nên chưa cập nhật.
+
+- **Kết quả:** MTTD theo incident, trung vị: LANL tài khoản 10,14 giờ (validation, 95/97), 10,13 giờ (test đã xem, 7/26);
+  CERT insider 14,28 giờ (validation, 13/25), 15,50 giờ (test đã xem, 28/54). Dài hơn MTTD theo alert giờ vì incident chỉ hiện
+  ra cuối ngày. MTTA/MTTR theo incident chưa có số: chưa có incident nào được xử lý trên web ở chế độ phát lại.
 
 ## Song song: viết quyển đồ án
 
