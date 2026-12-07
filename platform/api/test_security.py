@@ -111,6 +111,49 @@ class TestSecurity(unittest.TestCase):
         self.assertEqual(events, ["login_failed", "login"])
         self.assertNotIn("analyst-pass-1", text)
 
+    def test_session_fixation(self):
+        """Mã phiên có trước khi đăng nhập (kể cả mã của phiên hợp lệ khác) không dùng được sau khi đăng nhập."""
+        first = self.login("ana", "analyst-pass-1")
+        old_tok, old_csrf = self.c.cookies.get(S.COOKIE), first.json()["csrf"]
+        second = self.login("ana", "analyst-pass-1")
+        new_tok = self.c.cookies.get(S.COOKIE)
+        self.assertNotEqual(old_tok, new_tok)
+        self.assertNotEqual(old_csrf, second.json()["csrf"])
+        self.assertNotIn(old_tok, self.sec.sessions)
+        other = TestClient(self.app, cookies={S.COOKIE: old_tok})
+        self.assertEqual(other.get("/api/data").status_code, 401)
+
+    def test_lockout_lasts_15_minutes(self):
+        self.assertEqual((S.MAX_FAIL, S.LOCK_SECONDS), (5, 900))
+        for _ in range(S.MAX_FAIL):
+            self.login("ana", "bad")
+        until = self.sec.locked["ana"]
+        self.assertAlmostEqual(until - __import__("time").time(), 900, delta=5)
+        self.sec.locked["ana"] = until - 899.0 - 60  # đã qua 15 phút
+        self.assertEqual(self.login("ana", "analyst-pass-1").status_code, 200)
+
+    def test_csp_has_no_unsafe_inline(self):
+        csp = self.c.get("/").headers["content-security-policy"]
+        self.assertNotIn("unsafe-inline", csp)
+        self.assertNotIn("unsafe-eval", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+
+    def test_web_has_no_inline_style_or_script(self):
+        """CSP chặn style/script inline: giao diện không được dùng thuộc tính style, thẻ <style>, <script> inline hay onclick=."""
+        web = Path(__file__).resolve().parents[1] / "web"
+        import re
+        for f in ("index.html", "app.js"):
+            text = (web / f).read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"\sstyle\s*=", text), f)
+            self.assertIsNone(re.search(r"<style[\s>]", text), f)
+            self.assertIsNone(re.search(r"\son[a-z]+\s*=\s*[\"']", text), f)
+        self.assertIsNone(re.search(r"<script(?![^>]*\ssrc=)[^>]*>", (web / "index.html").read_text(encoding="utf-8")))
+        self.assertNotIn("setAttribute('style'", (web / "app.js").read_text(encoding="utf-8"))
+
+    def test_lead_role_ranks(self):
+        self.assertEqual(S.ROLES, ("viewer", "analyst", "lead", "admin"))
+        self.assertTrue(S.RANK["analyst"] < S.RANK["lead"] < S.RANK["admin"])
+
 
 if __name__ == "__main__":
     unittest.main()

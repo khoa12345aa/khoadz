@@ -99,7 +99,7 @@ def audit(action: str, request: Request, target: str | None = None, outcome: str
         AUDIT.write(action, request.state.user, role=request.state.role, target=target, outcome=outcome, ip=ip, **detail)
 # Quy tắc quyền: khớp đầu tiên thắng; còn lại cần ít nhất viewer. Quy tắc hai người kiểm tra thêm trong approval.py.
 SEC.install(app, [("POST", "/api/alerts/status", "analyst"), ("POST", "/api/alerts/", "analyst"),
-                  ("POST", "/api/soc/approvals/", "lead"), ("POST", "/api/soc/ioc/", "lead"), ("GET", "/api/soc/audit", "lead"),
+                  ("POST", "/api/soc/approvals/", "lead"), ("GET", "/api/soc/approvals", "lead"), ("POST", "/api/soc/ioc/", "lead"), ("GET", "/api/soc/audit", "lead"),
                   ("POST", "/api/soc/", "analyst")])
 
 
@@ -655,7 +655,7 @@ def soc_submit(incident_id: str, action_id: str, body: Note, request: Request):
 
 @app.get("/api/soc/approvals")
 def soc_approvals(dataset: str | None = None):
-    """Hàng đợi duyệt: incident có hành động đang chờ lead."""
+    """Hàng đợi duyệt của lead: incident có hành động đang chờ duyệt."""
     flt = [{"nested": {"path": "actions", "query": {"term": {"actions.status": "pending"}}}}]
     if dataset:
         flt.append({"term": {"event.dataset": dataset}})

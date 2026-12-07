@@ -209,6 +209,22 @@ class TestApi(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertFalse(r.json()["active"])
 
+    def test_approval_queue_lead_only(self):
+        self.assertEqual(self.as_("ana").get("/api/soc/approvals").status_code, 403)
+        self.assertEqual(self.as_("view").get("/api/soc/approvals").status_code, 403)
+        self.assertEqual(self.as_("lead1").get("/api/soc/approvals").status_code, 200)
+
+    def test_audit_tamper_detected(self):
+        self.as_("ana").post(f"/api/soc/incidents/{INC_ID}/actions/{self.block}/submit", json={"note": "gốc"})
+        lines = self.audit_path.read_text(encoding="utf-8").splitlines()
+        rec = json.loads(lines[-1])
+        rec["actor"] = "someone-else"  # sửa trực tiếp file, như người có quyền ghi đè
+        self.audit_path.write_text("\n".join(lines[:-1] + [json.dumps(rec, ensure_ascii=False)]) + "\n", encoding="utf-8")
+        a = self.as_("lead1").get("/api/soc/audit").json()
+        self.assertFalse(a["chain_ok"])
+        self.audit_path.unlink()  # các test sau bắt đầu chuỗi mới
+        self.main.AUDIT._head = None
+
     def test_add_action_checks_catalogue(self):
         url = f"/api/soc/incidents/{INC_ID}/actions"
         self.assertEqual(self.as_("ana").post(url, json={"type": "wipe_disk", "target": "C1"}).status_code, 400)

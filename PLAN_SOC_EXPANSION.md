@@ -99,10 +99,16 @@ Code: `platform/api/approval.py` (quy trình), các endpoint `/api/soc/*` trong 
 
 ## Giai đoạn 6. Bảo mật và giao diện (1–1,5 ngày)
 
-- [ ] Đổi mã phiên khi đăng nhập (chống session fixation); khoá 15 phút sau 5 lần sai.
-- [ ] CSP nghiêm ngặt: bỏ `'unsafe-inline'` cho style (chuyển style inline của giao diện sang lớp CSS).
-- [ ] Trang mới: danh sách incident (LANL và CERT), chi tiết incident (luật + ML + playbook + D3FEND), hàng đợi duyệt của lead, danh sách IOC, nhật ký kiểm toán.
-- [ ] Mở rộng test bảo mật (phân quyền lead/analyst, không tự duyệt, kiểm toán chỉ ghi thêm) và bấm thử trên trình duyệt.
+- [x] Đổi mã phiên khi đăng nhập (chống session fixation): mã phiên cũ trình duyệt đang giữ bị huỷ, cấp mã phiên và mã CSRF mới;
+  khoá 15 phút sau 5 lần sai trong 15 phút.
+- [x] CSP nghiêm ngặt: bỏ `'unsafe-inline'` cho style. 90 style tĩnh chuyển sang lớp CSS trong `app.css`; 20 giá trị động
+  (chiều cao cột, màu theo mức độ) đặt bằng CSSOM (`style.setProperty`), cách CSP cho phép. Test chặn style/script inline quay lại.
+- [x] Trang mới: danh sách incident (LANL theo đồng hồ phát lại, CERT), chi tiết incident (luật + ML + playbook + D3FEND, hành động,
+  kết luận), hàng đợi duyệt của lead, danh sách IOC (thu hồi), nhật ký kiểm toán (kiểm tra chuỗi băm). Mục chỉ dành cho lead bị ẩn
+  với vai trò thấp hơn; máy chủ vẫn kiểm tra quyền (hàng đợi duyệt và nhật ký trả 403 cho analyst).
+- [x] Mở rộng test bảo mật (đổi mã phiên, khoá 15 phút, CSP, không style inline, hàng đợi duyệt chỉ cho lead, phát hiện sửa nhật ký
+  kiểm toán) và bấm thử trên trình duyệt: Chrome headless qua DevTools Protocol, 23/23 bước của quy trình hai người trên server thử
+  (ES giả, tài khoản tạm) và 16/16 kiểm tra chỉ đọc mọi trang trên ES thật, không vi phạm CSP, không lỗi JavaScript.
 
 ## Giai đoạn 7. Đo lại và cập nhật tài liệu (0,5–1 ngày)
 

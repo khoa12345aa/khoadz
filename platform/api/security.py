@@ -8,7 +8,8 @@ Bốn vai trò, vai trò sau có mọi quyền của vai trò trước:
   admin    như lead, thêm chạy lại Agent dù đã có kết quả (tốn phí API)
 
 Phiên đăng nhập giữ trong bộ nhớ, cookie HttpOnly + SameSite=Strict. Mọi request ghi (POST) phải kèm
-header X-CSRF-Token khớp với phiên. Sai mật khẩu 5 lần trong 5 phút thì khoá tài khoản đó 5 phút.
+header X-CSRF-Token khớp với phiên. Sai mật khẩu 5 lần trong 15 phút thì khoá tài khoản đó 15 phút.
+Mỗi lần đăng nhập cấp mã phiên và mã CSRF mới, huỷ mã phiên cũ trình duyệt đang giữ (chống session fixation).
 Sự kiện đăng nhập, đăng xuất, từ chối quyền được ghi vào nhật ký kiểm toán chỉ ghi thêm, nối chuỗi băm
 (platform/siem/audit.py: index soc-audit hoặc file), hoặc access.log nếu không cấu hình nhật ký kiểm toán.
 
@@ -40,10 +41,10 @@ ROLES = ("viewer", "analyst", "lead", "admin")
 RANK = {r: i for i, r in enumerate(ROLES)}
 COOKIE = "ueba_session"
 SESSION_TTL = 8 * 3600
-MAX_FAIL, FAIL_WINDOW, LOCK_SECONDS = 5, 300, 300
+MAX_FAIL, FAIL_WINDOW, LOCK_SECONDS = 5, 900, 900  # 5 lần sai trong 15 phút -> khoá 15 phút
 PUBLIC = {"/api/login", "/api/session"}
 MIN_PASSWORD = 10
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
        "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
        "base-uri 'none'; form-action 'self'")
 HEADERS = {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
@@ -101,6 +102,10 @@ class Security:
 
     def login(self, name: str, password: str, request: Request) -> tuple[str, dict]:
         now = time.time()
+        old = request.cookies.get(COOKIE) if request is not None else None
+        if old:  # chống session fixation: mã phiên có sẵn trước khi đăng nhập không bao giờ được dùng tiếp
+            with self.lock:
+                self.sessions.pop(old, None)
         with self.lock:
             if self.locked.get(name, 0) > now:
                 locked = True
